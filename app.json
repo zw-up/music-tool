@@ -1,0 +1,18 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/fretboard/fretboard",
+    "pages/rhythm/rhythm",
+    "pages/metronome/metronome",
+    "pages/staffreading/staffreading",
+    "pages/eartraining/eartraining"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#1a1a2e",
+    "navigationBarTitleText": "胡大王音乐工具",
+    "navigationBarTextStyle": "white"
+  },
+  "resizable": true,
+  "sitemapLocation": "sitemap.json"
+}

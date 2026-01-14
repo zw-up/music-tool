@@ -1,0 +1,393 @@
+/* pages/staffreading/staffreading.wxss */
+
+page {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  min-height: 100vh;
+}
+
+.container {
+  padding: 20rpx;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* 顶部栏 */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  margin-bottom: 20rpx;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 16rpx 24rpx;
+  background: rgba(255,255,255,0.1);
+  border-radius: 12rpx;
+  color: #fff;
+  font-size: 28rpx;
+}
+
+.back-icon {
+  font-size: 32rpx;
+}
+
+.title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.placeholder {
+  width: 120rpx;
+}
+
+/* 模式切换 */
+.mode-switch {
+  display: flex;
+  justify-content: center;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.mode-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16rpx 40rpx;
+  background: rgba(255,255,255,0.1);
+  border-radius: 30rpx;
+  color: rgba(255,255,255,0.6);
+  font-size: 28rpx;
+  transition: all 0.3s;
+}
+
+.mode-btn.active {
+  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  color: #fff;
+}
+
+/* 谱号切换 */
+.clef-switch {
+  display: flex;
+  justify-content: center;
+  gap: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.clef-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20rpx 40rpx;
+  background: rgba(255,255,255,0.1);
+  border-radius: 16rpx;
+  color: rgba(255,255,255,0.6);
+  transition: all 0.3s;
+}
+
+.clef-btn.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}
+
+.clef-symbol {
+  font-size: 48rpx;
+  line-height: 1.2;
+}
+
+/* 五线谱区域 */
+.staff-area {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 40rpx;
+  margin-bottom: 30rpx;
+}
+
+.keysig-area {
+  padding-bottom: 20rpx;
+}
+
+.staff {
+  position: relative;
+  height: 200rpx;
+  display: flex;
+  align-items: center;
+}
+
+.clef-display {
+  width: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clef-large {
+  font-size: 120rpx;
+  color: #333;
+  line-height: 1;
+}
+
+/* 五线谱线条 */
+.staff-lines {
+  flex: 1;
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20rpx 0;
+}
+
+.staff-line {
+  height: 2rpx;
+  background: #333;
+  width: 100%;
+}
+
+/* 音符容器 */
+.note-container {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60rpx;
+  height: 100%;
+}
+
+/* 加线 */
+.ledger-line {
+  position: absolute;
+  width: 80rpx;
+  height: 2rpx;
+  background: #333;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.ledger-below {
+  bottom: 0rpx;
+}
+
+.ledger-above {
+  top: 0rpx;
+}
+
+/* 音符 */
+.note {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+}
+
+.note-head {
+  width: 36rpx;
+  height: 28rpx;
+  background: #333;
+  border-radius: 50%;
+  transform: rotate(-20deg);
+}
+
+.note-stem {
+  position: absolute;
+  left: 30rpx;
+  bottom: 10rpx;
+  width: 4rpx;
+  height: 80rpx;
+  background: #333;
+}
+
+.note.correct .note-head {
+  background: #43e97b;
+}
+
+.note.wrong .note-head {
+  background: #ff6b6b;
+}
+
+/* 调号显示 */
+.key-signature {
+  position: absolute;
+  left: 100rpx;
+  width: 200rpx;
+  height: 100%;
+}
+
+.accidental-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.accidental {
+  position: absolute;
+  font-size: 48rpx;
+  color: #333;
+  font-weight: bold;
+}
+
+.accidental.sharp {
+  color: #333;
+}
+
+.accidental.flat {
+  color: #333;
+}
+
+.accidental.correct {
+  color: #43e97b;
+}
+
+.accidental.wrong {
+  color: #ff6b6b;
+}
+
+/* 调号提示 */
+.keysig-hint {
+  text-align: center;
+  padding-top: 16rpx;
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 统计栏 */
+.stats-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: rgba(255,255,255,0.1);
+  border-radius: 16rpx;
+  padding: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-label {
+  font-size: 24rpx;
+  color: rgba(255,255,255,0.6);
+}
+
+.stat-value {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.stat-value.highlight {
+  color: #43e97b;
+}
+
+.action-btn {
+  padding: 16rpx 32rpx;
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+  border-radius: 12rpx;
+  color: #fff;
+  font-size: 26rpx;
+}
+
+/* 答案区域 */
+.answer-section {
+  text-align: center;
+}
+
+.answer-prompt {
+  font-size: 32rpx;
+  color: #fff;
+  margin-bottom: 20rpx;
+}
+
+.answer-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16rpx;
+  margin-bottom: 30rpx;
+}
+
+.keysig-grid {
+  gap: 12rpx;
+}
+
+.answer-btn {
+  width: 100rpx;
+  height: 100rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.15);
+  border-radius: 16rpx;
+  color: #fff;
+  font-size: 40rpx;
+  font-weight: bold;
+  transition: all 0.2s;
+}
+
+.keysig-answer {
+  width: auto;
+  min-width: 140rpx;
+  height: 80rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+}
+
+.answer-btn:active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  transform: scale(0.95);
+}
+
+.play-btn {
+  display: inline-block;
+  padding: 20rpx 60rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50rpx;
+  color: #fff;
+  font-size: 28rpx;
+}
+
+/* 反馈区域 */
+.feedback-section {
+  text-align: center;
+}
+
+.feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  padding: 30rpx;
+  border-radius: 16rpx;
+  margin-bottom: 30rpx;
+  font-size: 32rpx;
+  color: #fff;
+}
+
+.feedback.correct {
+  background: linear-gradient(135deg, rgba(67, 233, 123, 0.3), rgba(56, 249, 215, 0.3));
+}
+
+.feedback.wrong {
+  background: linear-gradient(135deg, rgba(255, 107, 107, 0.3), rgba(238, 90, 36, 0.3));
+}
+
+.feedback-icon {
+  font-size: 48rpx;
+}
+
+.next-btn {
+  display: inline-block;
+  padding: 24rpx 80rpx;
+  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  border-radius: 50rpx;
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: bold;
+}

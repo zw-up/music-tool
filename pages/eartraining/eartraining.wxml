@@ -1,0 +1,137 @@
+<!--pages/eartraining/eartraining.wxml-->
+<view class="container">
+  <!-- 顶部栏 -->
+  <view class="header">
+    <view class="back-btn" bindtap="goBack">
+      <text class="back-icon">←</text>
+      <text>返回</text>
+    </view>
+    <view class="title">钢琴听音</view>
+    <view class="placeholder"></view>
+  </view>
+
+  <!-- 模式切换 -->
+  <view class="mode-switch">
+    <view
+      class="mode-btn {{mode === item.value ? 'active' : ''}}"
+      wx:for="{{modes}}"
+      wx:key="value"
+      bindtap="switchMode"
+      data-mode="{{item.value}}"
+    >{{item.label}}</view>
+  </view>
+
+  <!-- 八度范围选择 -->
+  <view class="octave-section">
+    <view class="section-label">音域范围</view>
+    <view class="octave-options">
+      <view
+        class="octave-btn {{octaveRange === item.value ? 'active' : ''}}"
+        wx:for="{{octaveOptions}}"
+        wx:key="value"
+        bindtap="switchOctaveRange"
+        data-range="{{item.value}}"
+      >
+        <text class="octave-label">{{item.label}}</text>
+        <text class="octave-desc">{{item.desc}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="stats-bar">
+    <view class="stat-item">
+      <text class="stat-label">正确</text>
+      <text class="stat-value">{{stats.correct}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">总计</text>
+      <text class="stat-value">{{stats.total}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">正确率</text>
+      <text class="stat-value highlight">{{accuracy}}%</text>
+    </view>
+    <view class="action-btn" bindtap="resetStats">重置</view>
+  </view>
+
+  <!-- 练习区域 -->
+  <view class="practice-area">
+    <!-- 未开始 -->
+    <view wx:if="{{!currentQuestion}}" class="start-section">
+      <view class="start-icon">🎹</view>
+      <view class="start-text">{{mode === 'note' ? '听音辨别音名' : '听两个音辨别音程'}}</view>
+      <view class="start-btn" bindtap="startPractice">开始练习</view>
+    </view>
+
+    <!-- 答题中 -->
+    <view wx:if="{{currentQuestion && !answered}}" class="question-section">
+      <view class="question-prompt">
+        <text wx:if="{{mode === 'note'}}">请听这个音，它是哪个音？</text>
+        <text wx:else>请听这两个音，它们的音程是？</text>
+      </view>
+
+      <view class="replay-btn" bindtap="replay">
+        <text class="replay-icon">🔊</text>
+        <text>再听一次</text>
+      </view>
+
+      <!-- 单音答案选项 -->
+      <view wx:if="{{mode === 'note'}}" class="answer-grid note-answers">
+        <view
+          class="answer-btn"
+          wx:for="{{noteOptions}}"
+          wx:key="*this"
+          bindtap="selectNoteAnswer"
+          data-note="{{item}}"
+        >{{item}}</view>
+      </view>
+
+      <!-- 音程答案选项 -->
+      <view wx:if="{{mode === 'interval'}}" class="answer-grid interval-answers">
+        <view
+          class="answer-btn interval-btn"
+          wx:for="{{intervalOptions}}"
+          wx:key="name"
+          bindtap="selectIntervalAnswer"
+          data-interval="{{item.name}}"
+        >{{item.name}}</view>
+      </view>
+    </view>
+
+    <!-- 答题结果 -->
+    <view wx:if="{{answered}}" class="result-section">
+      <view class="feedback {{isCorrect ? 'correct' : 'wrong'}}">
+        <text class="feedback-icon">{{isCorrect ? '✓' : '✗'}}</text>
+        <text wx:if="{{isCorrect}}">回答正确！</text>
+        <text wx:else>回答错误，正确答案是: {{correctAnswer}}</text>
+      </view>
+      <view class="next-btn" bindtap="nextQuestion">下一题</view>
+    </view>
+  </view>
+
+  <!-- 钢琴键盘 (辅助) -->
+  <view class="piano-section">
+    <view class="piano-label">参考键盘 (点击可发音)</view>
+    <scroll-view class="piano-scroll" scroll-x="true">
+      <view class="piano-keyboard">
+        <block wx:for="{{pianoKeys}}" wx:key="midi">
+          <view
+            wx:if="{{item.type === 'white'}}"
+            class="piano-key white-key"
+            bindtap="onKeyTap"
+            data-frequency="{{item.frequency}}"
+          >
+            <text class="key-label">{{item.note}}{{item.octave}}</text>
+          </view>
+          <view
+            wx:if="{{item.type === 'black'}}"
+            class="piano-key black-key"
+            bindtap="onKeyTap"
+            data-frequency="{{item.frequency}}"
+          ></view>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+</view>

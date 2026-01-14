@@ -1,0 +1,96 @@
+<!--pages/rhythm/rhythm.wxml-->
+<view class="container">
+  <!-- 顶部标题栏 -->
+  <view class="header">
+    <view class="header-left" bindtap="goBack">
+      <text class="back-icon">←</text>
+    </view>
+    <view class="header-title">节奏练习</view>
+    <view class="header-right">
+      <view class="reset-btn" bindtap="resetStats">重置</view>
+    </view>
+  </view>
+
+  <!-- BPM 控制 -->
+  <view class="bpm-control">
+    <view class="bpm-btn" bindtap="adjustBpm" data-action="decrease">-</view>
+    <view class="bpm-display">
+      <text class="bpm-value">{{bpm}}</text>
+      <text class="bpm-label">BPM</text>
+    </view>
+    <view class="bpm-btn" bindtap="adjustBpm" data-action="increase">+</view>
+  </view>
+
+  <!-- 当前节奏显示 -->
+  <view class="rhythm-display" wx:if="{{currentPattern || currentExercise}}">
+    <view class="rhythm-name">{{currentPattern.name || currentExercise.name}}</view>
+    <view class="rhythm-pattern">{{currentPattern.display || currentExercise.description}}</view>
+    <view class="beat-indicator">
+      <view
+        class="beat-dot {{currentBeat === index ? 'active' : ''}}"
+        wx:for="{{currentPattern.beats || currentExercise.pattern}}"
+        wx:key="index"
+        wx:if="{{item > 0}}"
+      ></view>
+    </view>
+  </view>
+
+  <!-- 播放控制 -->
+  <view class="play-control">
+    <view class="play-btn {{isPlaying ? 'playing' : ''}}" bindtap="playRhythm">
+      <text>{{isPlaying ? '停止' : '播放'}}</text>
+    </view>
+  </view>
+
+  <!-- 基础节奏型 -->
+  <view class="section">
+    <view class="section-title">基础节奏型</view>
+    <view class="pattern-grid">
+      <view
+        class="pattern-card {{currentPattern === item ? 'active' : ''}}"
+        wx:for="{{patterns}}"
+        wx:key="name"
+        bindtap="selectPattern"
+        data-index="{{index}}"
+      >
+        <view class="pattern-name">{{item.name}}</view>
+        <view class="pattern-display">{{item.display}}</view>
+        <view class="pattern-difficulty">
+          <text class="star" wx:for="{{item.difficulty}}" wx:key="*this">★</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 实用练习 -->
+  <view class="section">
+    <view class="section-title">实用练习</view>
+    <view class="exercise-list">
+      <view
+        class="exercise-card {{currentExercise === item ? 'active' : ''}}"
+        wx:for="{{exercises}}"
+        wx:key="name"
+        bindtap="selectExercise"
+        data-index="{{index}}"
+      >
+        <view class="exercise-info">
+          <view class="exercise-name">{{item.name}}</view>
+          <view class="exercise-desc">{{item.description}}</view>
+        </view>
+        <view class="exercise-bpm">{{item.bpm}} BPM</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="stats-card">
+    <view class="stat-item">
+      <text class="stat-num">{{stats.total}}</text>
+      <text class="stat-label">练习次数</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-num highlight">{{accuracy}}%</text>
+      <text class="stat-label">正确率</text>
+    </view>
+  </view>
+</view>

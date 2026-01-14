@@ -1,0 +1,134 @@
+<!--pages/index/index.wxml-->
+<view class="container">
+  <!-- 顶部Banner - 显示指板图片 -->
+  <view class="banner">
+    <image class="banner-img" src="/pic/yamaha.jpg" mode="aspectFill"></image>
+    <view class="banner-overlay">
+      <view class="banner-title">吉他指板练习</view>
+      <view class="banner-subtitle">Guitar Fretboard Trainer</view>
+    </view>
+  </view>
+
+  <!-- 练习统计总览 -->
+  <view class="stats-overview">
+    <view class="stat-box">
+      <text class="stat-value">{{totalPractice}}</text>
+      <text class="stat-label">总练习次数</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-box">
+      <text class="stat-value highlight">{{overallAccuracy}}%</text>
+      <text class="stat-label">综合正确率</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-box">
+      <text class="stat-value">{{practiceMinutes}}</text>
+      <text class="stat-label">练习分钟</text>
+    </view>
+  </view>
+
+  <!-- 实战训练 -->
+  <view class="section">
+    <view class="section-header">
+      <view class="section-title">实战训练</view>
+      <view class="section-subtitle">配合吉他练习</view>
+    </view>
+    <view class="practice-grid">
+      <view class="practice-card" bindtap="goToFretboard">
+        <view class="practice-icon fretboard-icon">
+          <text>F</text>
+        </view>
+        <view class="practice-name">指板找音</view>
+        <view class="practice-desc">熟悉指板音位</view>
+      </view>
+      <view class="practice-card" bindtap="goToRhythm">
+        <view class="practice-icon rhythm-icon">
+          <text>R</text>
+        </view>
+        <view class="practice-name">节奏拨弦</view>
+        <view class="practice-desc">练习节奏型</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 基础训练 -->
+  <view class="section">
+    <view class="section-header">
+      <view class="section-title">基础训练</view>
+      <view class="section-subtitle">随时随地练习</view>
+    </view>
+    <view class="practice-grid">
+      <view class="practice-card" bindtap="goToFretboard" data-mode="test">
+        <view class="practice-icon note-icon">
+          <text>N</text>
+        </view>
+        <view class="practice-name">定位音名</view>
+        <view class="practice-desc">找到目标音</view>
+      </view>
+      <view class="practice-card" bindtap="goToStaffReading">
+        <view class="practice-icon staff-icon">
+          <text>S</text>
+        </view>
+        <view class="practice-name">五线谱识谱</view>
+        <view class="practice-desc">识别音符</view>
+      </view>
+      <view class="practice-card" bindtap="goToEarTraining">
+        <view class="practice-icon ear-icon">
+          <text>E</text>
+        </view>
+        <view class="practice-name">钢琴听音</view>
+        <view class="practice-desc">听音辨音</view>
+      </view>
+      <view class="practice-card" bindtap="goToInterval">
+        <view class="practice-icon interval-icon">
+          <text>I</text>
+        </view>
+        <view class="practice-name">分辨音程</view>
+        <view class="practice-desc">敬请期待</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 其他工具 -->
+  <view class="section">
+    <view class="section-header">
+      <view class="section-title">其他工具</view>
+      <view class="section-subtitle">实用辅助功能</view>
+    </view>
+    <view class="tools-grid">
+      <view class="tool-card" bindtap="goToMetronome">
+        <view class="tool-icon metronome-icon">
+          <text>M</text>
+        </view>
+        <view class="tool-name">节拍器</view>
+      </view>
+      <view class="tool-card" bindtap="goToTuner">
+        <view class="tool-icon tuner-icon">
+          <text>T</text>
+        </view>
+        <view class="tool-name">调音器</view>
+      </view>
+      <view class="tool-card" bindtap="goToFretboard" data-show="true">
+        <view class="tool-icon fretimg-icon">
+          <text>G</text>
+        </view>
+        <view class="tool-name">指板图</view>
+      </view>
+      <view class="tool-card" bindtap="goToChord">
+        <view class="tool-icon chord-icon">
+          <text>C</text>
+        </view>
+        <view class="tool-name">和弦查询</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 今日练习建议 -->
+  <view class="daily-tip">
+    <view class="tip-icon">💡</view>
+    <view class="tip-content">
+      <view class="tip-title">今日建议</view>
+      <view class="tip-text">每天坚持练习15分钟，一个月后你会发现明显进步！</view>
+    </view>
+  </view>
+</view>

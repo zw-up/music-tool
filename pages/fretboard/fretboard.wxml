@@ -1,0 +1,187 @@
+<!--pages/fretboard/fretboard.wxml-->
+<view class="container">
+  <!-- 左侧控制区 -->
+  <view class="left-panel">
+    <!-- 返回按钮 -->
+    <view class="back-btn" bindtap="goBack">
+      <text class="back-icon">←</text>
+      <text>返回</text>
+    </view>
+
+    <!-- 设置区 -->
+    <view class="settings-panel">
+      <view class="setting-item">
+        <text class="setting-title">显示</text>
+        <view class="toggle-group">
+          <view
+            class="toggle-btn {{noteMode === item.value ? 'active' : ''}}"
+            wx:for="{{noteModes}}"
+            wx:key="value"
+            bindtap="switchNoteMode"
+            data-notemode="{{item.value}}"
+          >{{item.label}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 统计 -->
+    <view class="stats-panel">
+      <view class="stat-row">
+        <text class="stat-label">正确</text>
+        <text class="stat-value">{{stats.correct}}</text>
+      </view>
+      <view class="stat-row">
+        <text class="stat-label">总计</text>
+        <text class="stat-value">{{stats.total}}</text>
+      </view>
+      <view class="stat-row">
+        <text class="stat-label">正确率</text>
+        <text class="stat-value highlight">{{accuracy}}%</text>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="action-btns">
+      <view class="action-btn show-btn" bindtap="toggleShowNotes">
+        {{showNotes ? '隐藏' : '显示'}}
+      </view>
+      <view class="action-btn reset-btn" bindtap="resetStats">重置</view>
+    </view>
+
+    <!-- 开始训练按钮 -->
+    <view class="test-btns">
+      <view class="test-btn primary" bindtap="generateTestNote">
+        {{testNote ? '下一题' : '开始训练'}}
+      </view>
+      <view class="test-btn secondary" bindtap="playTestNoteSound" wx:if="{{testNote && !answered}}">
+        播放
+      </view>
+    </view>
+  </view>
+
+  <!-- 中间指板区 -->
+  <view class="center-panel">
+    <!-- 提示区域 -->
+    <view class="hint-bar" wx:if="{{testNote && !answered}}">
+      <text>请找到: </text>
+      <block wx:if="{{noteMode === 'jianpu'}}">
+        <view class="target-jianpu">
+          <view class="target-dots-top" wx:if="{{testNote.jianpuDots > 0}}">
+            <text class="target-dot" wx:for="{{testNote.jianpuDotsArray}}" wx:key="index">●</text>
+          </view>
+          <view class="target-num-row">
+            <text class="target-sharp" wx:if="{{testNote.jianpuSharp}}">#</text>
+            <text class="target-num">{{testNote.jianpuDisplay}}</text>
+          </view>
+          <view class="target-dots-bottom" wx:if="{{testNote.jianpuDots < 0}}">
+            <text class="target-dot" wx:for="{{testNote.jianpuDotsArray}}" wx:key="index">●</text>
+          </view>
+        </view>
+      </block>
+      <text wx:else class="target-note">{{testNote.noteName}}</text>
+      <text class="octave-hint">({{testNote.octaveText}})</text>
+      <view class="position-info">
+        <text class="position-count">共{{totalPositions}}个位置</text>
+        <text class="position-found" wx:if="{{foundPositions.length > 0}}">已找到{{foundPositions.length}}个</text>
+      </view>
+    </view>
+
+    <!-- 未开始提示 -->
+    <view class="hint-bar start-hint" wx:if="{{!testNote}}">
+      <text>点击左侧「开始训练」按钮开始练习</text>
+    </view>
+
+    <!-- 吉他指板 -->
+    <view class="fretboard">
+      <!-- 品位标记 -->
+      <view class="fret-markers">
+        <view class="fret-num" wx:for="{{fretNumbers}}" wx:key="*this">{{item === 0 ? '' : item}}</view>
+      </view>
+
+      <!-- 弦 -->
+      <view class="strings">
+        <view class="string-row" wx:for="{{strings}}" wx:key="stringNum" wx:for-item="string">
+          <view class="string-label">{{string.stringNum}}</view>
+          <view class="frets">
+            <view
+              class="fret {{fretIndex === 0 ? 'nut' : ''}}"
+              wx:for="{{string.notes}}"
+              wx:key="index"
+              wx:for-index="fretIndex"
+              bindtap="onFretTap"
+              data-string="{{string.stringNum}}"
+              data-fret="{{fretIndex}}"
+              data-note="{{item}}"
+            >
+              <view class="note-dot {{noteClassMap[string.stringNum + '-' + fretIndex] || ''}}">
+                <block wx:if="{{showNotes || revealedMap[string.stringNum + '-' + fretIndex]}}">
+                  <block wx:if="{{noteMode === 'jianpu'}}">
+                    <view class="jianpu-note">
+                      <view class="jianpu-dots-top" wx:if="{{item.jianpuDots > 0}}">
+                        <text class="jianpu-dot" wx:for="{{item.jianpuDotsArray}}" wx:key="index">●</text>
+                      </view>
+                      <view class="jianpu-num-row">
+                        <text class="jianpu-sharp" wx:if="{{item.jianpuSharp}}">#</text>
+                        <text class="jianpu-number">{{item.jianpuDisplay}}</text>
+                      </view>
+                      <view class="jianpu-dots-bottom" wx:if="{{item.jianpuDots < 0}}">
+                        <text class="jianpu-dot" wx:for="{{item.jianpuDotsArray}}" wx:key="index">●</text>
+                      </view>
+                    </view>
+                  </block>
+                  <text wx:else>{{item.noteName}}</text>
+                </block>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 品位点 -->
+      <view class="fret-dots">
+        <view class="dot-cell" wx:for="{{14}}" wx:key="*this" wx:for-index="idx">
+          <view class="dot" wx:if="{{idx === 3 || idx === 5 || idx === 7 || idx === 9}}"></view>
+          <view class="double-dot" wx:if="{{idx === 12}}">
+            <view class="dot"></view>
+            <view class="dot"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 反馈区域 -->
+    <view wx:if="{{answered}}" class="feedback-container">
+      <view class="feedback-result {{isCorrect ? 'correct' : 'wrong'}}">
+        <text class="feedback-icon">{{isCorrect ? '✓' : '✗'}}</text>
+        <block wx:if="{{isCorrect}}">
+          <text>全部找到! ({{foundPositions.length}}/{{totalPositions}})</text>
+        </block>
+        <block wx:else>
+          <text wx:if="{{showCorrectAnswer}}">已显示全部{{totalPositions}}个位置</text>
+          <text wx:else>错误! 已找到{{foundPositions.length}}/{{totalPositions}}</text>
+        </block>
+      </view>
+
+      <!-- 错误时的操作按钮 -->
+      <view class="feedback-actions" wx:if="{{!isCorrect && !showCorrectAnswer}}">
+        <view class="action-item retry" bindtap="retryQuestion">
+          <text class="action-icon">↻</text>
+          <text>重试</text>
+        </view>
+        <view class="action-item reveal" bindtap="revealAnswer">
+          <text class="action-icon">?</text>
+          <text>答案</text>
+        </view>
+        <view class="action-item next" bindtap="nextQuestion">
+          <text class="action-icon">→</text>
+          <text>下一题</text>
+        </view>
+      </view>
+
+      <!-- 正确或已显示答案后的继续按钮 -->
+      <view class="continue-btn" bindtap="nextQuestion" wx:if="{{isCorrect || showCorrectAnswer}}">
+        继续 →
+      </view>
+    </view>
+  </view>
+</view>

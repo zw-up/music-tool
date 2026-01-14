@@ -1,0 +1,161 @@
+<!--pages/staffreading/staffreading.wxml-->
+<view class="container">
+  <!-- 顶部栏 -->
+  <view class="header">
+    <view class="back-btn" bindtap="goBack">
+      <text class="back-icon">←</text>
+      <text>返回</text>
+    </view>
+    <view class="title">五线谱识谱</view>
+    <view class="placeholder"></view>
+  </view>
+
+  <!-- 模式切换 -->
+  <view class="mode-switch">
+    <view class="mode-btn {{mode === 'note' ? 'active' : ''}}" bindtap="switchMode" data-mode="note">
+      <text>音符识别</text>
+    </view>
+    <view class="mode-btn {{mode === 'keysig' ? 'active' : ''}}" bindtap="switchMode" data-mode="keysig">
+      <text>调号识别</text>
+    </view>
+  </view>
+
+  <!-- 谱号切换 (仅音符模式显示) -->
+  <view class="clef-switch" wx:if="{{mode === 'note'}}">
+    <view class="clef-btn {{clef === 'treble' ? 'active' : ''}}" bindtap="switchClef" data-clef="treble">
+      <text class="clef-symbol">𝄞</text>
+      <text>高音谱</text>
+    </view>
+    <view class="clef-btn {{clef === 'bass' ? 'active' : ''}}" bindtap="switchClef" data-clef="bass">
+      <text class="clef-symbol">𝄢</text>
+      <text>低音谱</text>
+    </view>
+  </view>
+
+  <!-- 五线谱区域 - 音符模式 -->
+  <view class="staff-area" wx:if="{{mode === 'note'}}">
+    <view class="staff">
+      <!-- 谱号 -->
+      <view class="clef-display">
+        <text class="clef-large">{{clef === 'treble' ? '𝄞' : '𝄢'}}</text>
+      </view>
+
+      <!-- 五线谱线条 -->
+      <view class="staff-lines">
+        <view class="staff-line" wx:for="{{staffLines}}" wx:key="*this"></view>
+      </view>
+
+      <!-- 音符显示 -->
+      <view class="note-container" wx:if="{{currentNote}}">
+        <!-- 下加线 -->
+        <view class="ledger-line ledger-below" wx:if="{{notePosition < 0}}"></view>
+        <!-- 上加线 -->
+        <view class="ledger-line ledger-above" wx:if="{{notePosition > 8}}"></view>
+        <!-- 音符 -->
+        <view class="note {{answered ? (isCorrect ? 'correct' : 'wrong') : ''}}" style="bottom: {{20 + notePosition * 15}}rpx;">
+          <view class="note-head"></view>
+          <view class="note-stem"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 五线谱区域 - 调号模式 -->
+  <view class="staff-area keysig-area" wx:if="{{mode === 'keysig' && currentKeySignature}}">
+    <view class="staff">
+      <!-- 谱号 -->
+      <view class="clef-display">
+        <text class="clef-large">𝄞</text>
+      </view>
+
+      <!-- 五线谱线条 -->
+      <view class="staff-lines">
+        <view class="staff-line" wx:for="{{staffLines}}" wx:key="*this"></view>
+      </view>
+
+      <!-- 调号显示 -->
+      <view class="key-signature">
+        <view class="accidental-container">
+          <block wx:if="{{currentKeySignature.isSharp}}">
+            <text
+              class="accidental sharp {{answered ? (isCorrect ? 'correct' : 'wrong') : ''}}"
+              wx:for="{{currentKeySignature.positions}}"
+              wx:key="*this"
+              style="bottom: {{20 + item * 15}}rpx; left: {{index * 28 + 20}}rpx;"
+            >♯</text>
+          </block>
+          <block wx:else>
+            <text
+              class="accidental flat {{answered ? (isCorrect ? 'correct' : 'wrong') : ''}}"
+              wx:for="{{currentKeySignature.positions}}"
+              wx:key="*this"
+              style="bottom: {{20 + item * 15}}rpx; left: {{index * 28 + 20}}rpx;"
+            >♭</text>
+          </block>
+        </view>
+      </view>
+    </view>
+
+    <!-- 调号提示 -->
+    <view class="keysig-hint">
+      <text wx:if="{{currentKeySignature.isSharp}}">{{currentKeySignature.sharps || currentKeySignature.positions.length}}个升号</text>
+      <text wx:else>{{currentKeySignature.flats || currentKeySignature.positions.length}}个降号</text>
+    </view>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="stats-bar">
+    <view class="stat-item">
+      <text class="stat-label">正确</text>
+      <text class="stat-value">{{stats.correct}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">总计</text>
+      <text class="stat-value">{{stats.total}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">正确率</text>
+      <text class="stat-value highlight">{{accuracy}}%</text>
+    </view>
+    <view class="action-btn" bindtap="resetStats">重置</view>
+  </view>
+
+  <!-- 答案选项 - 音符模式 -->
+  <view class="answer-section" wx:if="{{mode === 'note' && !answered}}">
+    <view class="answer-prompt">这个音是？</view>
+    <view class="answer-grid">
+      <view
+        class="answer-btn"
+        wx:for="{{['C', 'D', 'E', 'F', 'G', 'A', 'B']}}"
+        wx:key="*this"
+        bindtap="selectAnswer"
+        data-note="{{item}}"
+      >{{item}}</view>
+    </view>
+    <view class="play-btn" bindtap="playCurrentNote">播放音符</view>
+  </view>
+
+  <!-- 答案选项 - 调号模式 -->
+  <view class="answer-section" wx:if="{{mode === 'keysig' && !answered && currentKeySignature}}">
+    <view class="answer-prompt">这是什么调？</view>
+    <view class="answer-grid keysig-grid">
+      <view
+        class="answer-btn keysig-answer"
+        wx:for="{{keySignatureOptions}}"
+        wx:key="*this"
+        bindtap="selectKeyAnswer"
+        data-key="{{item}}"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 反馈区域 -->
+  <view class="feedback-section" wx:if="{{answered}}">
+    <view class="feedback {{isCorrect ? 'correct' : 'wrong'}}">
+      <text class="feedback-icon">{{isCorrect ? '✓' : '✗'}}</text>
+      <text wx:if="{{isCorrect}}">正确！答案是 {{correctAnswer}}</text>
+      <text wx:else>错误！正确答案是 {{correctAnswer}}</text>
+    </view>
+    <view class="next-btn" bindtap="nextQuestion">下一题</view>
+  </view>
+</view>
