@@ -47,12 +47,12 @@
 
       <!-- 音符显示 -->
       <view class="note-container" wx:if="{{currentNote}}">
-        <!-- 下加线 -->
-        <view class="ledger-line ledger-below" wx:if="{{notePosition < 0}}"></view>
-        <!-- 上加线 -->
-        <view class="ledger-line ledger-above" wx:if="{{notePosition > 8}}"></view>
+        <!-- 下加线 (position -2 时显示) -->
+        <view class="ledger-line" wx:if="{{notePosition <= -2}}" style="bottom: {{20 + (-2) * 20}}rpx;"></view>
+        <!-- 上加线 (position 10 时显示) -->
+        <view class="ledger-line" wx:if="{{notePosition >= 10}}" style="bottom: {{20 + 10 * 20}}rpx;"></view>
         <!-- 音符 -->
-        <view class="note {{answered ? (isCorrect ? 'correct' : 'wrong') : ''}}" style="bottom: {{20 + notePosition * 15}}rpx;">
+        <view class="note {{answered ? (isCorrect ? 'correct' : 'wrong') : ''}}" style="bottom: {{20 + notePosition * 20}}rpx;">
           <view class="note-head"></view>
           <view class="note-stem"></view>
         </view>
@@ -81,7 +81,7 @@
               class="accidental sharp {{answered ? (isCorrect ? 'correct' : 'wrong') : ''}}"
               wx:for="{{currentKeySignature.positions}}"
               wx:key="*this"
-              style="bottom: {{20 + item * 15}}rpx; left: {{index * 28 + 20}}rpx;"
+              style="bottom: {{20 + item * 20}}rpx; left: {{index * 28 + 20}}rpx;"
             >♯</text>
           </block>
           <block wx:else>
@@ -89,7 +89,7 @@
               class="accidental flat {{answered ? (isCorrect ? 'correct' : 'wrong') : ''}}"
               wx:for="{{currentKeySignature.positions}}"
               wx:key="*this"
-              style="bottom: {{20 + item * 15}}rpx; left: {{index * 28 + 20}}rpx;"
+              style="bottom: {{20 + item * 20}}rpx; left: {{index * 28 + 20}}rpx;"
             >♭</text>
           </block>
         </view>
@@ -123,6 +123,11 @@
   <!-- 答案选项 - 音符模式 -->
   <view class="answer-section" wx:if="{{mode === 'note' && !answered}}">
     <view class="answer-prompt">这个音是？</view>
+    <view class="position-hint" wx:if="{{currentNote}}">
+      <text class="hint-label">位置提示：</text>
+      <text class="hint-value {{currentNote.onLine ? 'on-line' : 'in-space'}}">{{currentNote.posDesc}}</text>
+      <text class="hint-type">({{currentNote.onLine ? '线上' : '线间'}})</text>
+    </view>
     <view class="answer-grid">
       <view
         class="answer-btn"

@@ -141,7 +141,9 @@ Page({
     wrongPosition: null,      // 错误点击的位置
     // 用于模板渲染的 map
     revealedMap: {},          // 显示音符的位置 map
-    noteClassMap: {}          // CSS 类 map
+    noteClassMap: {},         // CSS 类 map
+    // 时间记录
+    answerTime: 0             // 本次答题用时（秒）
   },
 
   onLoad(options) {
@@ -496,6 +498,13 @@ Page({
 
   // 下一题
   nextQuestion() {
+    // 如果这道题答错了，在点击下一题时记录用时
+    if (this.questionStartTime && this.data.answered && !this.data.isCorrect) {
+      const answerTimeMs = Date.now() - this.questionStartTime
+      const answerTime = (answerTimeMs / 1000).toFixed(1)
+      this.setData({ answerTime })
+    }
+
     this.setData({
       selectedNote: null,
       testNote: null,
@@ -611,6 +620,9 @@ Page({
     console.log('目标音符:', note.noteName, note.octaveText, '位置数:', allCorrectPositions.length)
     console.log('所有位置:', allCorrectPositions)
 
+    // 记录答题开始时间
+    this.questionStartTime = Date.now()
+
     this.setData({
       testNote: note,
       answered: false,
@@ -632,6 +644,10 @@ Page({
 
   // 全部找到
   handleAllFound(foundPositions) {
+    // 计算答题用时
+    const answerTimeMs = Date.now() - this.questionStartTime
+    const answerTime = (answerTimeMs / 1000).toFixed(1)
+
     const stats = { ...this.data.stats }
     stats.total++
     stats.correct++
@@ -642,7 +658,8 @@ Page({
       foundPositions,
       stats,
       accuracy: Math.round(stats.correct / stats.total * 100),
-      wrongPosition: null
+      wrongPosition: null,
+      answerTime
     }, () => {
       this.updateDisplayMaps()
     })
@@ -690,7 +707,7 @@ Page({
       success: (res) => {
         if (res.confirm) {
           const stats = { total: 0, correct: 0 }
-          this.setData({ stats, accuracy: 0 })
+          this.setData({ stats, accuracy: 0, answerTime: 0 })
           wx.setStorageSync('fretboardStats', stats)
         }
       }

@@ -38,6 +38,10 @@
         <text class="stat-label">正确率</text>
         <text class="stat-value highlight">{{accuracy}}%</text>
       </view>
+      <view class="stat-row" wx:if="{{answerTime > 0}}">
+        <text class="stat-label">上一题</text>
+        <text class="stat-value time">{{answerTime}}s</text>
+      </view>
     </view>
 
     <!-- 操作按钮 -->
@@ -137,9 +141,9 @@
         </view>
       </view>
 
-      <!-- 品位点 -->
+      <!-- 品位点 (3、5、7、9品单点，12品双点) -->
       <view class="fret-dots">
-        <view class="dot-cell" wx:for="{{14}}" wx:key="*this" wx:for-index="idx">
+        <view class="dot-cell" wx:for="{{fretNumbers}}" wx:key="*this" wx:for-index="idx">
           <view class="dot" wx:if="{{idx === 3 || idx === 5 || idx === 7 || idx === 9}}"></view>
           <view class="double-dot" wx:if="{{idx === 12}}">
             <view class="dot"></view>
@@ -161,6 +165,9 @@
           <text wx:else>错误! 已找到{{foundPositions.length}}/{{totalPositions}}</text>
         </block>
       </view>
+
+      <!-- 答题用时 -->
+      <view class="answer-time">用时: {{answerTime}}秒</view>
 
       <!-- 错误时的操作按钮 -->
       <view class="feedback-actions" wx:if="{{!isCorrect && !showCorrectAnswer}}">

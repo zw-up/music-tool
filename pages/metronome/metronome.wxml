@@ -24,22 +24,26 @@
     <!-- 基础节奏型模式：显示所有细分点 -->
     <view class="beat-dots rhythm-dots" wx:if="{{currentBasicRhythm}}">
       <view
-        class="beat-dot {{(currentBeat * currentBasicRhythm.subdivision.length + currentSubBeat) === index && isPlaying ? 'active' : ''}} {{index % currentBasicRhythm.subdivision.length === 0 ? 'strong' : 'weak'}}"
+        class="beat-dot {{(currentBeat * currentBasicRhythm.subdivision.length + currentSubBeat) === index && isPlaying ? 'active' : ''}} {{rhythmBeatPattern[index]}} {{editingBeat ? 'editable' : ''}}"
         wx:for="{{totalSubdivisionDots}}"
         wx:key="index"
-      ></view>
+        bindtap="onRhythmBeatTap"
+        data-index="{{index}}"
+      >
+        <text class="beat-type-label" wx:if="{{editingBeat}}">{{rhythmBeatPattern[index] === 'strong' ? '强' : (rhythmBeatPattern[index] === 'medium' ? '中' : '弱')}}</text>
+      </view>
     </view>
     <!-- 普通模式：显示可编辑的节拍 -->
     <view class="beat-dots" wx:else>
       <view
-        class="beat-dot {{currentBeat === index ? 'active' : ''}} {{beatPattern[index]}}"
-        wx:for="{{beatPattern.length}}"
+        class="beat-dot {{currentBeat === index ? 'active' : ''}} {{item}} {{editingBeat ? 'editable' : ''}}"
+        wx:for="{{beatPattern}}"
         wx:key="index"
-        bindtap="{{editingBeat ? 'cycleBeatType' : ''}}"
+        bindtap="onBeatTap"
         data-index="{{index}}"
       >
         <text class="beat-num">{{index + 1}}</text>
-        <text class="beat-type-label" wx:if="{{editingBeat}}">{{beatPattern[index] === 'strong' ? '强' : (beatPattern[index] === 'medium' ? '中' : '弱')}}</text>
+        <text class="beat-type-label" wx:if="{{editingBeat}}">{{item === 'strong' ? '强' : (item === 'medium' ? '中' : '弱')}}</text>
       </view>
     </view>
     <view class="time-signature">{{currentTimeSignature.display}}</view>
@@ -164,15 +168,15 @@
     <view class="legend-items">
       <view class="legend-item">
         <view class="legend-dot strong"></view>
-        <text>重音 (1200Hz)</text>
+        <text>重音 (1800Hz)</text>
       </view>
       <view class="legend-item">
         <view class="legend-dot medium"></view>
-        <text>次强音 (1000Hz)</text>
+        <text>次强音 (1200Hz)</text>
       </view>
       <view class="legend-item">
         <view class="legend-dot weak"></view>
-        <text>弱音 (800Hz)</text>
+        <text>弱音 (700Hz)</text>
       </view>
     </view>
   </view>
@@ -181,5 +185,30 @@
   <view class="stats-section">
     <text class="stats-label">累计练习时间</text>
     <text class="stats-value">{{totalPracticeTime}} 分钟</text>
+  </view>
+
+  <!-- 强弱选择弹窗 -->
+  <view class="beat-type-modal" wx:if="{{showBeatTypeSelector}}" bindtap="closeBeatTypeSelector">
+    <view class="beat-type-content" catchtap="">
+      <view class="beat-type-title">选择第 {{selectedBeatIndex + 1}} 个音的强弱</view>
+      <view class="beat-type-options">
+        <view class="beat-type-option strong" bindtap="selectBeatType" data-type="strong">
+          <view class="option-dot strong"></view>
+          <text class="option-label">强</text>
+          <text class="option-desc">重音 (1800Hz)</text>
+        </view>
+        <view class="beat-type-option medium" bindtap="selectBeatType" data-type="medium">
+          <view class="option-dot medium"></view>
+          <text class="option-label">次强</text>
+          <text class="option-desc">次强音 (1200Hz)</text>
+        </view>
+        <view class="beat-type-option weak" bindtap="selectBeatType" data-type="weak">
+          <view class="option-dot weak"></view>
+          <text class="option-label">弱</text>
+          <text class="option-desc">弱音 (700Hz)</text>
+        </view>
+      </view>
+      <view class="beat-type-cancel" bindtap="closeBeatTypeSelector">取消</view>
+    </view>
   </view>
 </view>

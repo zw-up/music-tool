@@ -21,6 +21,49 @@
     >{{item.label}}</view>
   </view>
 
+  <!-- 音程选项 (仅在音程模式下显示) -->
+  <view wx:if="{{mode === 'interval'}}" class="interval-settings">
+    <!-- 输入方式 -->
+    <view class="setting-row">
+      <view class="setting-label">方式</view>
+      <view class="setting-options">
+        <view
+          class="setting-btn {{intervalInputType === item.value ? 'active' : ''}}"
+          wx:for="{{intervalInputTypes}}"
+          wx:key="value"
+          bindtap="switchIntervalInputType"
+          data-type="{{item.value}}"
+        >{{item.label}}</view>
+      </view>
+    </view>
+    <!-- 音程方向 (仅听音模式) -->
+    <view class="setting-row" wx:if="{{intervalInputType === 'listen'}}">
+      <view class="setting-label">方向</view>
+      <view class="setting-options">
+        <view
+          class="setting-btn {{intervalDirection === item.value ? 'active' : ''}}"
+          wx:for="{{intervalDirections}}"
+          wx:key="value"
+          bindtap="switchIntervalDirection"
+          data-direction="{{item.value}}"
+        >{{item.label}}</view>
+      </view>
+    </view>
+    <!-- 音程难度 -->
+    <view class="setting-row">
+      <view class="setting-label">难度</view>
+      <view class="setting-options">
+        <view
+          class="setting-btn {{intervalLevel === item.value ? 'active' : ''}}"
+          wx:for="{{intervalLevels}}"
+          wx:key="value"
+          bindtap="switchIntervalLevel"
+          data-level="{{item.value}}"
+        >{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
   <!-- 八度范围选择 -->
   <view class="octave-section">
     <view class="section-label">音域范围</view>
@@ -52,6 +95,10 @@
       <text class="stat-label">正确率</text>
       <text class="stat-value highlight">{{accuracy}}%</text>
     </view>
+    <view class="stat-item">
+      <text class="stat-label">平均用时</text>
+      <text class="stat-value time">{{avgAnswerTime}}s</text>
+    </view>
     <view class="action-btn" bindtap="resetStats">重置</view>
   </view>
 
@@ -68,10 +115,40 @@
     <view wx:if="{{currentQuestion && !answered}}" class="question-section">
       <view class="question-prompt">
         <text wx:if="{{mode === 'note'}}">请听这个音，它是哪个音？</text>
-        <text wx:else>请听这两个音，它们的音程是？</text>
+        <text wx:elif="{{mode === 'interval' && intervalInputType === 'visual'}}">请看五线谱，这两个音的音程是？</text>
+        <text wx:elif="{{intervalDirection === 'ascending'}}">请听上行音程，它们的音程是？</text>
+        <text wx:elif="{{intervalDirection === 'descending'}}">请听下行音程，它们的音程是？</text>
+        <text wx:else>请听和声音程，它们的音程是？</text>
       </view>
 
-      <view class="replay-btn" bindtap="replay">
+      <!-- 看谱模式：显示五线谱 -->
+      <view wx:if="{{mode === 'interval' && intervalInputType === 'visual'}}" class="staff-display">
+        <view class="staff-container">
+          <!-- 高音谱号 -->
+          <view class="clef treble-clef">𝄞</view>
+          <!-- 五线谱 -->
+          <view class="staff-lines">
+            <view class="staff-line" wx:for="{{staffLines}}" wx:key="*this"></view>
+          </view>
+          <!-- 加线 (音符1) -->
+          <view class="ledger-line note1-ledger"
+            wx:for="{{note1LedgerLines}}"
+            wx:key="*this"
+            style="bottom: {{item * 12 + 48}}rpx"></view>
+          <!-- 加线 (音符2) -->
+          <view class="ledger-line note2-ledger"
+            wx:for="{{note2LedgerLines}}"
+            wx:key="*this"
+            style="bottom: {{item * 12 + 48}}rpx"></view>
+          <!-- 音符1 (基音) -->
+          <view class="note-head note1" style="bottom: {{note1Position * 12 + 44}}rpx">●</view>
+          <!-- 音符2 (目标音) -->
+          <view class="note-head note2" style="bottom: {{note2Position * 12 + 44}}rpx">●</view>
+        </view>
+      </view>
+
+      <!-- 听音模式：播放按钮 -->
+      <view class="replay-btn" bindtap="replay" wx:if="{{mode === 'note' || intervalInputType === 'listen'}}">
         <text class="replay-icon">🔊</text>
         <text>再听一次</text>
       </view>
@@ -106,32 +183,25 @@
         <text wx:if="{{isCorrect}}">回答正确！</text>
         <text wx:else>回答错误，正确答案是: {{correctAnswer}}</text>
       </view>
+      <view class="answer-time">用时: {{answerTime}}秒</view>
       <view class="next-btn" bindtap="nextQuestion">下一题</view>
     </view>
   </view>
 
-  <!-- 钢琴键盘 (辅助) -->
+  <!-- 参考键盘 - 每组 Do 键用于相对音感练习 -->
   <view class="piano-section">
-    <view class="piano-label">参考键盘 (点击可发音)</view>
-    <scroll-view class="piano-scroll" scroll-x="true">
-      <view class="piano-keyboard">
-        <block wx:for="{{pianoKeys}}" wx:key="midi">
-          <view
-            wx:if="{{item.type === 'white'}}"
-            class="piano-key white-key"
-            bindtap="onKeyTap"
-            data-frequency="{{item.frequency}}"
-          >
-            <text class="key-label">{{item.note}}{{item.octave}}</text>
-          </view>
-          <view
-            wx:if="{{item.type === 'black'}}"
-            class="piano-key black-key"
-            bindtap="onKeyTap"
-            data-frequency="{{item.frequency}}"
-          ></view>
-        </block>
+    <view class="piano-label">参考音 Do (点击可发音)</view>
+    <view class="piano-keyboard do-keys">
+      <view
+        class="do-key"
+        wx:for="{{pianoKeys}}"
+        wx:key="midi"
+        bindtap="onKeyTap"
+        data-frequency="{{item.frequency}}"
+      >
+        <text class="do-label">{{item.label}}</text>
+        <text class="do-octave">{{item.note}}{{item.octave}}</text>
       </view>
-    </scroll-view>
+    </view>
   </view>
 </view>

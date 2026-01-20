@@ -12,7 +12,16 @@
       "outputPath": ""
     },
     "useCompilerPlugins": false,
-    "minifyWXML": true
+    "minifyWXML": true,
+    "compileWorklet": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "minifyWXSS": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "condition": false,
+    "swc": false,
+    "disableSWC": true
   },
   "compileType": "miniprogram",
   "simulatorPluginLibVersion": {},
@@ -22,7 +31,7 @@
   },
   "appid": "wx4673474879f23417",
   "editorSetting": {},
-  "libVersion": "3.3.4",
+  "libVersion": "3.13.1",
   "projectname": "hudawang-music-theory",
   "description": "胡大王音乐工具",
   "cloudfunctionRoot": "",

@@ -176,6 +176,15 @@ page {
   font-size: 20rpx;
 }
 
+.rhythm-dots .beat-dot.editable {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.rhythm-dots .beat-dot .beat-type-label {
+  font-size: 16rpx;
+}
+
 .rhythm-dots .beat-dot.active {
   transform: scale(1.3);
 }
@@ -672,4 +681,121 @@ page {
 
 .legend-dot.weak {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* 可编辑的节拍点 */
+.beat-dot.editable {
+  cursor: pointer;
+  border-width: 3rpx;
+  border-style: dashed;
+}
+
+.beat-dot.editable:active {
+  transform: scale(0.9);
+  opacity: 0.8;
+}
+
+/* 强弱选择弹窗 */
+.beat-type-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.beat-type-content {
+  width: 560rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.2);
+}
+
+.beat-type-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  text-align: center;
+  margin-bottom: 32rpx;
+}
+
+.beat-type-options {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.beat-type-option {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  background: #f5f5f5;
+  transition: all 0.2s;
+}
+
+.beat-type-option:active {
+  transform: scale(0.98);
+  opacity: 0.8;
+}
+
+.beat-type-option.strong {
+  background: rgba(255, 107, 107, 0.15);
+  border: 2rpx solid rgba(255, 107, 107, 0.3);
+}
+
+.beat-type-option.medium {
+  background: rgba(255, 193, 7, 0.15);
+  border: 2rpx solid rgba(255, 193, 7, 0.3);
+}
+
+.beat-type-option.weak {
+  background: rgba(102, 126, 234, 0.15);
+  border: 2rpx solid rgba(102, 126, 234, 0.3);
+}
+
+.option-dot {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+}
+
+.option-dot.strong {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+}
+
+.option-dot.medium {
+  background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+}
+
+.option-dot.weak {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.option-label {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-right: 16rpx;
+}
+
+.option-desc {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.beat-type-cancel {
+  margin-top: 24rpx;
+  padding: 20rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #999;
+  border-top: 1rpx solid #eee;
 }

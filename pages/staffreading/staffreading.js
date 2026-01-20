@@ -1,37 +1,38 @@
 // pages/staffreading/staffreading.js
 
 // 音符数据 - 高音谱表常见音符位置
+// onLine: true表示在线上，false表示在线间
 const TREBLE_NOTES = [
-  { note: 'C4', name: 'C', octave: 4, position: -2, ledgerLines: 1 },   // 下加一线
-  { note: 'D4', name: 'D', octave: 4, position: -1, ledgerLines: 0 },   // 下加一间
-  { note: 'E4', name: 'E', octave: 4, position: 0, ledgerLines: 0 },    // 第一线
-  { note: 'F4', name: 'F', octave: 4, position: 1, ledgerLines: 0 },    // 第一间
-  { note: 'G4', name: 'G', octave: 4, position: 2, ledgerLines: 0 },    // 第二线
-  { note: 'A4', name: 'A', octave: 4, position: 3, ledgerLines: 0 },    // 第二间
-  { note: 'B4', name: 'B', octave: 4, position: 4, ledgerLines: 0 },    // 第三线
-  { note: 'C5', name: 'C', octave: 5, position: 5, ledgerLines: 0 },    // 第三间
-  { note: 'D5', name: 'D', octave: 5, position: 6, ledgerLines: 0 },    // 第四线
-  { note: 'E5', name: 'E', octave: 5, position: 7, ledgerLines: 0 },    // 第四间
-  { note: 'F5', name: 'F', octave: 5, position: 8, ledgerLines: 0 },    // 第五线
-  { note: 'G5', name: 'G', octave: 5, position: 9, ledgerLines: 0 },    // 上加一间
-  { note: 'A5', name: 'A', octave: 5, position: 10, ledgerLines: 1 }    // 上加一线
+  { note: 'C4', name: 'C', octave: 4, position: -2, ledgerLines: 1, onLine: true, posDesc: '下加一线' },
+  { note: 'D4', name: 'D', octave: 4, position: -1, ledgerLines: 0, onLine: false, posDesc: '下加一间' },
+  { note: 'E4', name: 'E', octave: 4, position: 0, ledgerLines: 0, onLine: true, posDesc: '第一线' },
+  { note: 'F4', name: 'F', octave: 4, position: 1, ledgerLines: 0, onLine: false, posDesc: '第一间' },
+  { note: 'G4', name: 'G', octave: 4, position: 2, ledgerLines: 0, onLine: true, posDesc: '第二线' },
+  { note: 'A4', name: 'A', octave: 4, position: 3, ledgerLines: 0, onLine: false, posDesc: '第二间' },
+  { note: 'B4', name: 'B', octave: 4, position: 4, ledgerLines: 0, onLine: true, posDesc: '第三线' },
+  { note: 'C5', name: 'C', octave: 5, position: 5, ledgerLines: 0, onLine: false, posDesc: '第三间' },
+  { note: 'D5', name: 'D', octave: 5, position: 6, ledgerLines: 0, onLine: true, posDesc: '第四线' },
+  { note: 'E5', name: 'E', octave: 5, position: 7, ledgerLines: 0, onLine: false, posDesc: '第四间' },
+  { note: 'F5', name: 'F', octave: 5, position: 8, ledgerLines: 0, onLine: true, posDesc: '第五线' },
+  { note: 'G5', name: 'G', octave: 5, position: 9, ledgerLines: 0, onLine: false, posDesc: '上加一间' },
+  { note: 'A5', name: 'A', octave: 5, position: 10, ledgerLines: 1, onLine: true, posDesc: '上加一线' }
 ]
 
 // 低音谱表音符位置
 const BASS_NOTES = [
-  { note: 'E2', name: 'E', octave: 2, position: -2, ledgerLines: 1 },
-  { note: 'F2', name: 'F', octave: 2, position: -1, ledgerLines: 0 },
-  { note: 'G2', name: 'G', octave: 2, position: 0, ledgerLines: 0 },
-  { note: 'A2', name: 'A', octave: 2, position: 1, ledgerLines: 0 },
-  { note: 'B2', name: 'B', octave: 2, position: 2, ledgerLines: 0 },
-  { note: 'C3', name: 'C', octave: 3, position: 3, ledgerLines: 0 },
-  { note: 'D3', name: 'D', octave: 3, position: 4, ledgerLines: 0 },
-  { note: 'E3', name: 'E', octave: 3, position: 5, ledgerLines: 0 },
-  { note: 'F3', name: 'F', octave: 3, position: 6, ledgerLines: 0 },
-  { note: 'G3', name: 'G', octave: 3, position: 7, ledgerLines: 0 },
-  { note: 'A3', name: 'A', octave: 3, position: 8, ledgerLines: 0 },
-  { note: 'B3', name: 'B', octave: 3, position: 9, ledgerLines: 0 },
-  { note: 'C4', name: 'C', octave: 4, position: 10, ledgerLines: 1 }
+  { note: 'E2', name: 'E', octave: 2, position: -2, ledgerLines: 1, onLine: true, posDesc: '下加一线' },
+  { note: 'F2', name: 'F', octave: 2, position: -1, ledgerLines: 0, onLine: false, posDesc: '下加一间' },
+  { note: 'G2', name: 'G', octave: 2, position: 0, ledgerLines: 0, onLine: true, posDesc: '第一线' },
+  { note: 'A2', name: 'A', octave: 2, position: 1, ledgerLines: 0, onLine: false, posDesc: '第一间' },
+  { note: 'B2', name: 'B', octave: 2, position: 2, ledgerLines: 0, onLine: true, posDesc: '第二线' },
+  { note: 'C3', name: 'C', octave: 3, position: 3, ledgerLines: 0, onLine: false, posDesc: '第二间' },
+  { note: 'D3', name: 'D', octave: 3, position: 4, ledgerLines: 0, onLine: true, posDesc: '第三线' },
+  { note: 'E3', name: 'E', octave: 3, position: 5, ledgerLines: 0, onLine: false, posDesc: '第三间' },
+  { note: 'F3', name: 'F', octave: 3, position: 6, ledgerLines: 0, onLine: true, posDesc: '第四线' },
+  { note: 'G3', name: 'G', octave: 3, position: 7, ledgerLines: 0, onLine: false, posDesc: '第四间' },
+  { note: 'A3', name: 'A', octave: 3, position: 8, ledgerLines: 0, onLine: true, posDesc: '第五线' },
+  { note: 'B3', name: 'B', octave: 3, position: 9, ledgerLines: 0, onLine: false, posDesc: '上加一间' },
+  { note: 'C4', name: 'C', octave: 4, position: 10, ledgerLines: 1, onLine: true, posDesc: '上加一线' }
 ]
 
 // 调号数据 - 升号调
