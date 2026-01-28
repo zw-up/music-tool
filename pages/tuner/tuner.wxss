@@ -1,0 +1,511 @@
+/* pages/tuner/tuner.wxss */
+
+page {
+  background: #1a1a2e;
+  min-height: 100vh;
+}
+
+.container {
+  padding: 20rpx;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* 顶部 */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.back-btn, .settings-btn {
+  display: flex;
+  align-items: center;
+  padding: 10rpx 20rpx;
+  background: rgba(255,255,255,0.1);
+  border-radius: 8rpx;
+  color: #fff;
+  font-size: 24rpx;
+}
+
+.back-icon {
+  margin-right: 8rpx;
+  font-size: 28rpx;
+}
+
+.title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+/* 设置面板 */
+.settings-panel {
+  background: rgba(255,255,255,0.08);
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin-bottom: 16rpx;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.setting-row:last-child {
+  margin-bottom: 0;
+}
+
+.setting-label {
+  font-size: 26rpx;
+  color: rgba(255,255,255,0.8);
+}
+
+.freq-adjust {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.adjust-btn {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.15);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 32rpx;
+}
+
+.freq-adjust .freq-value {
+  font-size: 28rpx;
+  color: #43e97b;
+  font-weight: bold;
+  min-width: 120rpx;
+  text-align: center;
+}
+
+.tuning-modes {
+  display: flex;
+  gap: 12rpx;
+}
+
+.tuning-mode {
+  padding: 8rpx 20rpx;
+  background: rgba(255,255,255,0.1);
+  border-radius: 6rpx;
+  color: rgba(255,255,255,0.6);
+  font-size: 22rpx;
+}
+
+.tuning-mode.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}
+
+/* 调弦显示 */
+.tuning-display {
+  background: rgba(255,255,255,0.05);
+  border-radius: 12rpx;
+  padding: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.tuning-strings {
+  display: flex;
+  justify-content: space-between;
+}
+
+.string-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12rpx 8rpx;
+  border-radius: 8rpx;
+  min-width: 90rpx;
+  transition: all 0.3s;
+}
+
+.string-item.active {
+  background: rgba(102, 126, 234, 0.3);
+  border: 2rpx solid #667eea;
+}
+
+.string-item.in-tune {
+  background: rgba(67, 233, 123, 0.2);
+}
+
+.string-num {
+  font-size: 20rpx;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 4rpx;
+}
+
+.string-note {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.string-item.active .string-note {
+  color: #667eea;
+}
+
+.string-item.in-tune .string-note {
+  color: #43e97b;
+}
+
+.string-freq {
+  font-size: 18rpx;
+  color: rgba(255,255,255,0.4);
+  margin-top: 4rpx;
+}
+
+/* 主调音区域 */
+.tuner-main {
+  background: linear-gradient(180deg, rgba(26, 26, 46, 0.8) 0%, rgba(40, 40, 70, 0.8) 100%);
+  border-radius: 20rpx;
+  padding: 30rpx 20rpx;
+  margin-bottom: 20rpx;
+}
+
+/* 音符显示 */
+.note-display {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  margin-bottom: 20rpx;
+}
+
+.detected-note {
+  font-size: 100rpx;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 4rpx 20rpx rgba(0,0,0,0.3);
+  transition: color 0.3s;
+}
+
+.detected-note.flat {
+  color: #4facfe;
+}
+
+.detected-note.sharp {
+  color: #ff6b6b;
+}
+
+.detected-note.in-tune {
+  color: #43e97b;
+}
+
+.detected-octave {
+  font-size: 40rpx;
+  color: rgba(255,255,255,0.6);
+  margin-left: 8rpx;
+}
+
+/* 调音仪表盘 */
+.meter-container {
+  position: relative;
+  height: 200rpx;
+  margin: 20rpx 0;
+}
+
+/* 刻度 */
+.meter-scale {
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 60rpx;
+}
+
+.scale-mark {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+}
+
+.mark-line {
+  width: 4rpx;
+  height: 24rpx;
+  background: rgba(255,255,255,0.3);
+  border-radius: 2rpx;
+}
+
+.mark-line.center {
+  height: 36rpx;
+  background: #43e97b;
+  width: 6rpx;
+}
+
+.mark-label {
+  font-size: 18rpx;
+  color: rgba(255,255,255,0.5);
+  margin-top: 6rpx;
+}
+
+/* 指针 */
+.needle-container {
+  position: absolute;
+  top: 70rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200rpx;
+  height: 100rpx;
+}
+
+.needle {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 6rpx;
+  height: 90rpx;
+  background: linear-gradient(180deg, #ff6b6b 0%, #fff 100%);
+  border-radius: 3rpx;
+  transform-origin: bottom center;
+  transform: rotate(0deg);
+  transition: transform 0.15s ease-out;
+  box-shadow: 0 0 10rpx rgba(255,107,107,0.5);
+}
+
+.needle-center {
+  position: absolute;
+  bottom: -10rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24rpx;
+  height: 24rpx;
+  background: radial-gradient(circle, #fff 0%, #ccc 100%);
+  border-radius: 50%;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.3);
+}
+
+/* 状态指示灯 */
+.status-lights {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 40rpx;
+}
+
+.light {
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  transition: all 0.3s;
+}
+
+.light.flat {
+  background: rgba(79, 172, 254, 0.2);
+}
+
+.light.flat.active {
+  background: #4facfe;
+  box-shadow: 0 0 20rpx #4facfe;
+}
+
+.light.in-tune {
+  background: rgba(67, 233, 123, 0.2);
+}
+
+.light.in-tune.active {
+  background: #43e97b;
+  box-shadow: 0 0 20rpx #43e97b;
+}
+
+.light.sharp {
+  background: rgba(255, 107, 107, 0.2);
+}
+
+.light.sharp.active {
+  background: #ff6b6b;
+  box-shadow: 0 0 20rpx #ff6b6b;
+}
+
+/* 偏差显示 */
+.cents-display {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  margin: 16rpx 0;
+}
+
+.cents-value {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #fff;
+  font-family: 'Courier New', monospace;
+}
+
+.cents-value.flat {
+  color: #4facfe;
+}
+
+.cents-value.sharp {
+  color: #ff6b6b;
+}
+
+.cents-value.in-tune {
+  color: #43e97b;
+}
+
+.cents-unit {
+  font-size: 24rpx;
+  color: rgba(255,255,255,0.5);
+  margin-left: 8rpx;
+}
+
+/* 频率显示 */
+.frequency-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.freq-label {
+  font-size: 24rpx;
+  color: rgba(255,255,255,0.5);
+}
+
+.frequency-display .freq-value {
+  font-size: 28rpx;
+  color: #ffd93d;
+  font-weight: bold;
+}
+
+/* 调音提示 */
+.tune-hint {
+  text-align: center;
+  font-size: 28rpx;
+  padding: 12rpx 24rpx;
+  border-radius: 20rpx;
+  background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.6);
+}
+
+.tune-hint.flat {
+  background: rgba(79, 172, 254, 0.15);
+  color: #4facfe;
+}
+
+.tune-hint.sharp {
+  background: rgba(255, 107, 107, 0.15);
+  color: #ff6b6b;
+}
+
+.tune-hint.in-tune {
+  background: rgba(67, 233, 123, 0.15);
+  color: #43e97b;
+}
+
+/* 控制按钮 */
+.control-section {
+  display: flex;
+  justify-content: center;
+  margin: 24rpx 0;
+}
+
+.control-btn {
+  border-radius: 50%;
+  padding: 8rpx;
+}
+
+.control-btn.start .btn-inner {
+  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.control-btn.listening .btn-inner {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+  animation: pulse 1.5s infinite;
+}
+
+.btn-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 50%;
+  color: #fff;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.4); }
+  50% { transform: scale(1.05); box-shadow: 0 0 0 20rpx rgba(255, 107, 107, 0); }
+}
+
+.btn-icon {
+  font-size: 36rpx;
+  margin-bottom: 4rpx;
+}
+
+.btn-text {
+  font-size: 20rpx;
+  font-weight: bold;
+}
+
+/* 音量指示 */
+.volume-indicator {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 16rpx 20rpx;
+  background: rgba(255,255,255,0.05);
+  border-radius: 8rpx;
+  margin-bottom: 16rpx;
+}
+
+.volume-label {
+  font-size: 22rpx;
+  color: rgba(255,255,255,0.5);
+  min-width: 100rpx;
+}
+
+.volume-bar {
+  flex: 1;
+  height: 12rpx;
+  background: rgba(255,255,255,0.1);
+  border-radius: 6rpx;
+  overflow: hidden;
+}
+
+.volume-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #43e97b 0%, #ffd93d 50%, #ff6b6b 100%);
+  border-radius: 6rpx;
+  transition: width 0.1s;
+}
+
+/* 使用说明 */
+.tips {
+  background: rgba(255,255,255,0.05);
+  border-radius: 12rpx;
+  padding: 16rpx;
+}
+
+.tip-title {
+  display: block;
+  font-size: 22rpx;
+  color: rgba(255,255,255,0.7);
+  margin-bottom: 10rpx;
+}
+
+.tip-item {
+  display: block;
+  font-size: 20rpx;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.8;
+}

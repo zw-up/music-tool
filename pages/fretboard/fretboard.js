@@ -86,7 +86,8 @@ function getNoteInfo(stringNum, fret) {
 }
 
 // 生成吉他指板数据
-function generateFretboard(fretCount = 12) {
+// 从1弦到6弦排列（1弦在顶部，6弦在底部）
+function generateFretboard(fretCount = 13) {
   const strings = []
   for (let s = 1; s <= 6; s++) {
     const notes = []
@@ -147,9 +148,9 @@ Page({
   },
 
   onLoad(options) {
-    const strings = generateFretboard(12)
+    const strings = generateFretboard(13)
     const fretNumbers = []
-    for (let i = 0; i <= 12; i++) {
+    for (let i = 0; i <= 13; i++) {
       fretNumbers.push(i)
     }
 
@@ -602,13 +603,13 @@ Page({
   // 生成测试题
   generateTestNote() {
     const stringNum = Math.floor(Math.random() * 6) + 1
-    const fret = Math.floor(Math.random() * 13)
+    const fret = Math.floor(Math.random() * 14)
     const note = getNoteInfo(stringNum, fret)
 
     // 找出指板上所有相同音符的位置（相同音名和八度）
     const allCorrectPositions = []
     for (let s = 1; s <= 6; s++) {
-      for (let f = 0; f <= 12; f++) {
+      for (let f = 0; f <= 13; f++) {
         const checkNote = getNoteInfo(s, f)
         // 匹配相同的MIDI音高（即相同的音名和八度）
         if (checkNote.midi === note.midi) {

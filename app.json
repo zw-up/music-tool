@@ -5,7 +5,9 @@
     "pages/rhythm/rhythm",
     "pages/metronome/metronome",
     "pages/staffreading/staffreading",
-    "pages/eartraining/eartraining"
+    "pages/eartraining/eartraining",
+    "pages/spectrum/spectrum",
+    "pages/tuner/tuner"
   ],
   "window": {
     "backgroundTextStyle": "dark",

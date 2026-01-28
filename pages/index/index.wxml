@@ -58,12 +58,12 @@
       <view class="section-subtitle">随时随地练习</view>
     </view>
     <view class="practice-grid">
-      <view class="practice-card" bindtap="goToFretboard" data-mode="test">
+      <view class="practice-card" bindtap="goToSpectrum">
         <view class="practice-icon note-icon">
-          <text>N</text>
+          <text>A</text>
         </view>
-        <view class="practice-name">定位音名</view>
-        <view class="practice-desc">找到目标音</view>
+        <view class="practice-name">频率分析</view>
+        <view class="practice-desc">分析声音频率</view>
       </view>
       <view class="practice-card" bindtap="goToStaffReading">
         <view class="practice-icon staff-icon">

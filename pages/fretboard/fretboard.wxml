@@ -11,7 +11,7 @@
     <!-- 设置区 -->
     <view class="settings-panel">
       <view class="setting-item">
-        <text class="setting-title">显示</text>
+        <text class="setting-title">模式</text>
         <view class="toggle-group">
           <view
             class="toggle-btn {{noteMode === item.value ? 'active' : ''}}"
@@ -97,6 +97,12 @@
 
     <!-- 吉他指板 -->
     <view class="fretboard">
+      <!-- 空弦提示箭头 -->
+      <view class="open-string-hint">
+        <text class="arrow-label">空弦</text>
+        <text class="arrow-down">↓</text>
+      </view>
+
       <!-- 品位标记 -->
       <view class="fret-markers">
         <view class="fret-num" wx:for="{{fretNumbers}}" wx:key="*this">{{item === 0 ? '' : item}}</view>
@@ -141,14 +147,41 @@
         </view>
       </view>
 
-      <!-- 品位点 (3、5、7、9品单点，12品双点) -->
-      <view class="fret-dots">
-        <view class="dot-cell" wx:for="{{fretNumbers}}" wx:key="*this" wx:for-index="idx">
-          <view class="dot" wx:if="{{idx === 3 || idx === 5 || idx === 7 || idx === 9}}"></view>
-          <view class="double-dot" wx:if="{{idx === 12}}">
-            <view class="dot"></view>
-            <view class="dot"></view>
-          </view>
+      <!-- 品位点嵌入指板 - 在弦之间显示 -->
+      <view class="fret-inlays">
+        <!-- 单点品位: 3, 5, 9 - 在3弦和4弦之间（中间50%位置） -->
+        <view class="inlay-dot single" style="left: 25%;">
+          <view class="dot" style="top: 50%;"></view>
+        </view>
+        <view class="inlay-dot single" style="left: 39.29%;">
+          <view class="dot" style="top: 50%;"></view>
+        </view>
+        <view class="inlay-dot single" style="left: 67.86%;">
+          <view class="dot" style="top: 50%;"></view>
+        </view>
+        <!-- 双点品位: 7, 12 - 在2弦和3弦之间(30%)，4弦和5弦之间(70%) -->
+        <view class="inlay-dot double" style="left: 53.57%;">
+          <view class="dot" style="top: 30%;"></view>
+          <view class="dot" style="top: 70%;"></view>
+        </view>
+        <view class="inlay-dot double" style="left: 89.29%;">
+          <view class="dot" style="top: 30%;"></view>
+          <view class="dot" style="top: 70%;"></view>
+        </view>
+      </view>
+
+      <!-- 底部品位标记 - 在1弦下方 -->
+      <view class="fret-markers-bottom">
+        <view class="bottom-dot single" style="left: 25%;"></view>
+        <view class="bottom-dot single" style="left: 39.29%;"></view>
+        <view class="bottom-dot double" style="left: 53.57%;">
+          <view class="dot-inner"></view>
+          <view class="dot-inner"></view>
+        </view>
+        <view class="bottom-dot single" style="left: 67.86%;"></view>
+        <view class="bottom-dot double" style="left: 89.29%;">
+          <view class="dot-inner"></view>
+          <view class="dot-inner"></view>
         </view>
       </view>
     </view>

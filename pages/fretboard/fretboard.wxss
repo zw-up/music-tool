@@ -19,9 +19,9 @@ page {
 
 /* 左侧控制区 - 固定宽度，紧凑布局 */
 .left-panel {
-  width: 100rpx;
-  min-width: 100rpx;
-  max-width: 100rpx;
+  width: 90rpx;
+  min-width: 90rpx;
+  max-width: 90rpx;
   display: flex;
   flex-direction: column;
   gap: 6rpx;
@@ -41,38 +41,34 @@ page {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 8rpx 4rpx;
+  padding: 4rpx 2rpx;
   background: rgba(255,255,255,0.15);
-  border-radius: 6rpx;
+  border-radius: 4rpx;
   color: #fff;
-  font-size: 16rpx;
+  font-size: 12rpx;
   flex-shrink: 0;
 }
 
 .back-icon {
-  font-size: 20rpx;
+  font-size: 14rpx;
 }
 
-/* 设置面板 - 紧凑 */
+/* 设置面板 */
 .settings-panel {
   background: rgba(255,255,255,0.1);
-  border-radius: 6rpx;
-  padding: 6rpx 4rpx;
+  border-radius: 4rpx;
+  padding: 4rpx 3rpx;
   flex-shrink: 0;
 }
 
 .setting-item {
-  margin-bottom: 6rpx;
-}
-
-.setting-item:last-child {
   margin-bottom: 0;
 }
 
 .setting-title {
-  font-size: 12rpx;
+  font-size: 10rpx;
   color: rgba(255,255,255,0.6);
-  margin-bottom: 4rpx;
+  margin-bottom: 3rpx;
   display: block;
   text-align: center;
 }
@@ -87,9 +83,9 @@ page {
 }
 
 .toggle-btn {
-  padding: 6rpx 2rpx;
+  padding: 5rpx 2rpx;
   text-align: center;
-  font-size: 14rpx;
+  font-size: 12rpx;
   color: rgba(255,255,255,0.6);
   border-radius: 4rpx;
   transition: all 0.3s;
@@ -100,11 +96,11 @@ page {
   color: #fff;
 }
 
-/* 统计面板 - 紧凑 */
+/* 统计面板 */
 .stats-panel {
   background: rgba(255,255,255,0.1);
-  border-radius: 6rpx;
-  padding: 6rpx 4rpx;
+  border-radius: 4rpx;
+  padding: 4rpx 3rpx;
   flex-shrink: 0;
 }
 
@@ -112,7 +108,7 @@ page {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 4rpx;
+  margin-bottom: 2rpx;
 }
 
 .stat-row:last-child {
@@ -120,12 +116,12 @@ page {
 }
 
 .stat-label {
-  font-size: 10rpx;
+  font-size: 9rpx;
   color: rgba(255,255,255,0.5);
 }
 
 .stat-value {
-  font-size: 14rpx;
+  font-size: 13rpx;
   font-weight: bold;
   color: #fff;
 }
@@ -138,19 +134,19 @@ page {
   color: #ffd93d;
 }
 
-/* 操作按钮 - 紧凑 */
+/* 操作按钮 */
 .action-btns {
   display: flex;
   flex-direction: column;
-  gap: 4rpx;
+  gap: 3rpx;
   flex-shrink: 0;
 }
 
 .action-btn {
-  padding: 8rpx 2rpx;
+  padding: 6rpx 2rpx;
   text-align: center;
   border-radius: 4rpx;
-  font-size: 12rpx;
+  font-size: 11rpx;
   color: #fff;
 }
 
@@ -166,15 +162,15 @@ page {
 .test-btns {
   display: flex;
   flex-direction: column;
-  gap: 4rpx;
+  gap: 3rpx;
   flex-shrink: 0;
 }
 
 .test-btn {
-  padding: 10rpx 4rpx;
+  padding: 6rpx 2rpx;
   text-align: center;
   border-radius: 4rpx;
-  font-size: 14rpx;
+  font-size: 11rpx;
   color: #fff;
 }
 
@@ -201,15 +197,15 @@ page {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8rpx;
-  padding: 8rpx;
+  gap: 6rpx;
+  padding: 4rpx;
   background: rgba(255,255,255,0.1);
-  border-radius: 6rpx;
-  margin-bottom: 6rpx;
+  border-radius: 4rpx;
+  margin-bottom: 4rpx;
   color: #fff;
-  font-size: 22rpx;
+  font-size: 14rpx;
   flex-shrink: 0;
-  min-height: 48rpx;
+  min-height: 28rpx;
 }
 
 .target-jianpu {
@@ -227,7 +223,7 @@ page {
 }
 
 .target-dot {
-  font-size: 14rpx;
+  font-size: 10rpx;
 }
 
 .target-num-row {
@@ -236,25 +232,25 @@ page {
 }
 
 .target-sharp {
-  font-size: 22rpx;
+  font-size: 16rpx;
   color: #43e97b;
   margin-right: 2rpx;
 }
 
 .target-num {
-  font-size: 36rpx;
+  font-size: 22rpx;
   font-weight: bold;
   color: #43e97b;
 }
 
 .target-note {
-  font-size: 36rpx;
+  font-size: 22rpx;
   font-weight: bold;
   color: #43e97b;
 }
 
 .octave-hint {
-  font-size: 18rpx;
+  font-size: 12rpx;
   color: rgba(255,255,255,0.6);
 }
 
@@ -268,6 +264,34 @@ page {
   flex-direction: column;
   overflow: hidden;
   min-height: 0;
+  position: relative;
+}
+
+/* 空弦提示箭头 */
+.open-string-hint {
+  position: absolute;
+  top: 0;
+  left: 44rpx; /* 36rpx弦号 + 8rpx左padding */
+  width: calc((100% - 52rpx) / 14); /* (总宽-左右padding-弦号宽度)/14品 */
+  text-align: center;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.open-string-hint .arrow-label {
+  display: block;
+  font-size: 14rpx;
+  color: rgba(255, 100, 100, 0.9);
+  line-height: 1.2;
+  margin-bottom: 2rpx;
+  font-weight: bold;
+}
+
+.open-string-hint .arrow-down {
+  display: block;
+  font-size: 18rpx;
+  color: rgba(255, 100, 100, 0.9);
+  line-height: 1;
 }
 
 /* 品位号 */
@@ -294,7 +318,9 @@ page {
   flex-direction: column;
   min-height: 0;
   justify-content: space-between;
-  padding: 4rpx 0;
+  padding: 8rpx 0;
+  position: relative;
+  z-index: 1;
 }
 
 /* 每根弦 - 均匀分布 */
@@ -331,17 +357,125 @@ page {
   align-items: center;
   justify-content: center;
   position: relative;
-  border-right: 2rpx solid #666;
   min-width: 0;
   height: 100%;
   /* 确保整个品位区域可点击 */
   z-index: 10;
 }
 
-/* 琴枕 (第0品) */
+/* 品柱线 - 使用伪元素，只在弦之间显示 */
+.fret::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 2rpx;
+  background: #666;
+  z-index: 0;
+}
+
+/* 第一行(6弦)：品柱线从弦位置开始向下 */
+.string-row:first-child .fret::after {
+  top: 50%;
+}
+
+/* 最后一行(1弦)：品柱线在弦位置结束 */
+.string-row:last-child .fret::after {
+  bottom: 50%;
+}
+
+/* 琴枕 (第0品) - 空弦位置，无白色底色 */
 .fret.nut {
-  background: linear-gradient(90deg, #f8f5e6, #ede8d0);
-  border-right: 4rpx solid #d4cfa0;
+  background: transparent;
+}
+
+.fret.nut::after {
+  width: 4rpx;
+  background: #d4cfa0;
+}
+
+/* 第一行琴枕的品柱线 */
+.string-row:first-child .fret.nut::after {
+  top: 50%;
+}
+
+/* 最后一行琴枕的品柱线 */
+.string-row:last-child .fret.nut::after {
+  bottom: 50%;
+}
+
+/* 琴枕上显示弦线 - 为每根弦设置样式 */
+.string-row:nth-child(1) .fret.nut::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  height: 2rpx;
+  background: linear-gradient(90deg, #d0c8b0, #fff8e0, #d0c8b0);
+}
+
+.string-row:nth-child(2) .fret.nut::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  height: 2rpx;
+  background: linear-gradient(90deg, #c8c0a8, #f0e8d0, #c8c0a8);
+}
+
+.string-row:nth-child(3) .fret.nut::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  height: 3rpx;
+  background: linear-gradient(90deg, #b09070, #d8c098, #b09070);
+}
+
+.string-row:nth-child(4) .fret.nut::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  height: 4rpx;
+  background: linear-gradient(90deg, #a08060, #c8b088, #a08060);
+}
+
+.string-row:nth-child(5) .fret.nut::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  height: 5rpx;
+  background: linear-gradient(90deg, #806048, #b09070, #806048);
+}
+
+.string-row:nth-child(6) .fret.nut::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  height: 6rpx;
+  background: linear-gradient(90deg, #705838, #987858, #705838);
 }
 
 /* 弦线 - 不同粗细 */
@@ -355,7 +489,7 @@ page {
   z-index: 1;
 }
 
-/* 1弦最细 */
+/* 1弦最细（顶部第1行） */
 .string-row:nth-child(1) .fret::before {
   height: 2rpx;
   background: linear-gradient(90deg, #d0c8b0, #fff8e0, #d0c8b0);
@@ -380,7 +514,7 @@ page {
   height: 5rpx;
   background: linear-gradient(90deg, #806048, #b09070, #806048);
 }
-/* 6弦最粗 */
+/* 6弦最粗（底部第6行） */
 .string-row:nth-child(6) .fret::before {
   height: 6rpx;
   background: linear-gradient(90deg, #705838, #987858, #705838);
@@ -388,18 +522,27 @@ page {
 
 /* 音符点 */
 .note-dot {
-  width: 32rpx;
-  height: 32rpx;
+  width: 28rpx;
+  height: 28rpx;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11rpx;
+  font-size: 10rpx;
   font-weight: bold;
   z-index: 2;
   background: transparent;
   color: #fff;
   flex-shrink: 0;
+}
+
+/* 空弦(琴枕)处的音符点 - 小圆圈样式 */
+.fret.nut .note-dot {
+  width: 18rpx;
+  height: 18rpx;
+  background: rgba(255, 255, 255, 0.25);
+  border: 1rpx solid rgba(255, 255, 255, 0.6);
+  font-size: 8rpx;
 }
 
 /* 简谱显示 */
@@ -418,7 +561,7 @@ page {
 }
 
 .jianpu-dot {
-  font-size: 5rpx;
+  font-size: 4rpx;
 }
 
 .jianpu-num-row {
@@ -427,29 +570,29 @@ page {
 }
 
 .jianpu-sharp {
-  font-size: 7rpx;
+  font-size: 6rpx;
   margin-right: 1rpx;
 }
 
 .jianpu-number {
-  font-size: 11rpx;
+  font-size: 10rpx;
   font-weight: bold;
 }
 
 /* 选中状态 */
 .note-dot.selected {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  box-shadow: 0 0 10rpx rgba(102, 126, 234, 0.8);
+  box-shadow: 0 0 8rpx rgba(102, 126, 234, 0.8);
 }
 
 .note-dot.correct {
   background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-  box-shadow: 0 0 10rpx rgba(67, 233, 123, 0.8);
+  box-shadow: 0 0 8rpx rgba(67, 233, 123, 0.8);
 }
 
 .note-dot.wrong {
   background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
-  box-shadow: 0 0 10rpx rgba(255, 107, 107, 0.8);
+  box-shadow: 0 0 8rpx rgba(255, 107, 107, 0.8);
 }
 
 .note-dot.target {
@@ -463,32 +606,81 @@ page {
   50% { transform: scale(1.15); }
 }
 
-/* 品位点标记 */
-.fret-dots {
-  display: flex;
-  height: 20rpx;
-  margin-left: 36rpx;
-  flex-shrink: 0;
+/* 品位点嵌入标记 - 在弦之间显示 */
+.fret-inlays {
+  position: absolute;
+  top: 24rpx; /* 跳过品位号区域 */
+  bottom: 16rpx; /* 给底部标记留空间 */
+  left: 44rpx; /* 36rpx弦号 + 8rpx左padding */
+  right: 8rpx;
+  pointer-events: none;
+  z-index: 0;
 }
 
-.dot-cell {
-  flex: 1;
+.inlay-dot {
+  position: absolute;
+  width: 0;
+  height: 100%;
+}
+
+.inlay-dot .dot {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 30% 30%, #fff8f0, #c0a880);
+  box-shadow: 0 1rpx 3rpx rgba(0,0,0,0.3);
+}
+
+/* 单点品位的圆点位置 - 居中于3弦和4弦之间 */
+.inlay-dot.single .dot {
+  top: 58%;
+}
+
+/* 底部品位标记 */
+.fret-markers-bottom {
+  position: absolute;
+  bottom: 2rpx;
+  left: 44rpx; /* 36rpx弦号 + 8rpx左padding */
+  right: 8rpx;
+  height: 18rpx;
+  pointer-events: none;
+}
+
+/* 单圆点 */
+.bottom-dot.single {
+  position: absolute;
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 30% 30%, #fff8f0, #c0a880);
+  box-shadow: 0 1rpx 2rpx rgba(0,0,0,0.2);
+  transform: translateX(-50%);
+  top: 50%;
+  margin-top: -4rpx;
+}
+
+/* 双圆点容器 */
+.bottom-dot.double {
+  position: absolute;
+  width: 8rpx;
+  height: 18rpx;
+  transform: translateX(-50%);
+  top: 0;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  justify-content: space-between;
   align-items: center;
 }
 
-.dot {
-  width: 10rpx;
-  height: 10rpx;
+.bottom-dot.double .dot-inner {
+  width: 8rpx;
+  height: 8rpx;
   border-radius: 50%;
   background: radial-gradient(ellipse at 30% 30%, #fff8f0, #c0a880);
-}
-
-.double-dot {
-  display: flex;
-  flex-direction: column;
-  gap: 6rpx;
+  box-shadow: 0 1rpx 2rpx rgba(0,0,0,0.2);
 }
 
 /* 反馈容器 */
@@ -497,24 +689,24 @@ page {
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 16rpx;
-  padding: 8rpx 12rpx;
+  gap: 10rpx;
+  padding: 4rpx 8rpx;
   background: rgba(0, 0, 0, 0.3);
-  border-radius: 8rpx;
-  margin-top: 6rpx;
+  border-radius: 6rpx;
+  margin-top: 4rpx;
   flex-shrink: 0;
-  min-height: 50rpx;
+  min-height: 36rpx;
 }
 
 /* 反馈结果 */
 .feedback-result {
   display: flex;
   align-items: center;
-  gap: 6rpx;
-  padding: 6rpx 14rpx;
-  border-radius: 16rpx;
+  gap: 4rpx;
+  padding: 4rpx 10rpx;
+  border-radius: 12rpx;
   color: #fff;
-  font-size: 18rpx;
+  font-size: 13rpx;
   font-weight: bold;
 }
 
@@ -527,23 +719,23 @@ page {
 }
 
 .feedback-icon {
-  font-size: 20rpx;
+  font-size: 14rpx;
 }
 
 /* 答题用时 */
 .answer-time {
-  font-size: 16rpx;
+  font-size: 12rpx;
   color: #ffd93d;
-  padding: 4rpx 12rpx;
+  padding: 3rpx 8rpx;
   background: rgba(255, 217, 61, 0.15);
-  border-radius: 12rpx;
+  border-radius: 10rpx;
 }
 
 /* 操作按钮组 */
 .feedback-actions {
   display: flex;
   justify-content: center;
-  gap: 12rpx;
+  gap: 8rpx;
 }
 
 .action-item {
@@ -551,11 +743,11 @@ page {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 56rpx;
-  height: 56rpx;
+  width: 40rpx;
+  height: 40rpx;
   border-radius: 50%;
   color: #fff;
-  font-size: 12rpx;
+  font-size: 9rpx;
   transition: transform 0.2s;
 }
 
@@ -564,8 +756,8 @@ page {
 }
 
 .action-item .action-icon {
-  font-size: 20rpx;
-  margin-bottom: 1rpx;
+  font-size: 14rpx;
+  margin-bottom: 0;
 }
 
 .action-item.retry {
@@ -582,11 +774,11 @@ page {
 
 /* 继续按钮 */
 .continue-btn {
-  padding: 6rpx 24rpx;
+  padding: 4rpx 16rpx;
   background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-  border-radius: 20rpx;
+  border-radius: 14rpx;
   color: #fff;
-  font-size: 18rpx;
+  font-size: 13rpx;
   font-weight: bold;
 }
 
@@ -597,27 +789,27 @@ page {
 /* 开始提示 */
 .start-hint {
   color: rgba(255, 255, 255, 0.6);
-  font-size: 20rpx;
+  font-size: 13rpx;
 }
 
 /* 位置信息 */
 .position-info {
   display: flex;
   align-items: center;
-  gap: 12rpx;
-  margin-left: 12rpx;
-  padding-left: 12rpx;
+  gap: 8rpx;
+  margin-left: 8rpx;
+  padding-left: 8rpx;
   border-left: 2rpx solid rgba(255, 255, 255, 0.3);
 }
 
 .position-count {
-  font-size: 18rpx;
+  font-size: 12rpx;
   color: #ffd700;
   font-weight: bold;
 }
 
 .position-found {
-  font-size: 18rpx;
+  font-size: 12rpx;
   color: #43e97b;
   font-weight: bold;
 }

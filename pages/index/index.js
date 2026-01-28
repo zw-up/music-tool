@@ -76,12 +76,14 @@ Page({
     wx.navigateTo({ url: '/pages/eartraining/eartraining' })
   },
 
-  // 跳转到调音器 (敬请期待)
+  // 跳转到频率分析
+  goToSpectrum() {
+    wx.navigateTo({ url: '/pages/spectrum/spectrum' })
+  },
+
+  // 跳转到调音器
   goToTuner() {
-    wx.showToast({
-      title: '敬请期待',
-      icon: 'none'
-    })
+    wx.navigateTo({ url: '/pages/tuner/tuner' })
   },
 
   // 跳转到和弦查询 (敬请期待)

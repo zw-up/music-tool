@@ -1,0 +1,182 @@
+<!--pages/spectrum/spectrum.wxml-->
+<view class="container">
+  <!-- 顶部信息区 -->
+  <view class="header">
+    <view class="back-btn" bindtap="goBack">
+      <text class="back-icon">←</text>
+      <text>返回</text>
+    </view>
+    <view class="title">频率分析</view>
+  </view>
+
+  <!-- 模式切换 -->
+  <view class="mode-tabs">
+    <view class="mode-tab {{mode === 'free' ? 'active' : ''}}" bindtap="switchMode" data-mode="free">
+      自由分析
+    </view>
+    <view class="mode-tab {{mode === 'test' ? 'active' : ''}}" bindtap="switchMode" data-mode="test">
+      音高测试
+    </view>
+  </view>
+
+  <!-- 音高测试模式 - 目标音选择 -->
+  <view class="target-section" wx:if="{{mode === 'test'}}">
+    <view class="target-header">
+      <text class="target-title">选择目标音</text>
+      <text class="target-hint">选择你要测试的音高</text>
+    </view>
+
+    <!-- 音名选择 -->
+    <view class="note-selector">
+      <view
+        class="note-btn {{targetNote === item ? 'active' : ''}}"
+        wx:for="{{noteList}}"
+        wx:key="*this"
+        bindtap="selectNote"
+        data-note="{{item}}"
+      >{{item}}</view>
+    </view>
+
+    <!-- 八度选择 -->
+    <view class="octave-selector">
+      <view
+        class="octave-btn {{targetOctave === item ? 'active' : ''}}"
+        wx:for="{{octaveList}}"
+        wx:key="*this"
+        bindtap="selectOctave"
+        data-octave="{{item}}"
+      >{{item}}</view>
+    </view>
+
+    <!-- 目标频率显示 -->
+    <view class="target-freq-display">
+      <text class="target-note-name">{{targetNote}}{{targetOctave}}</text>
+      <text class="target-freq-value">目标: {{targetFrequency}} Hz</text>
+    </view>
+  </view>
+
+  <!-- 频率显示区 -->
+  <view class="frequency-display {{mode === 'test' ? 'test-mode' : ''}}">
+    <view class="freq-main">
+      <text class="freq-value">{{frequency}}</text>
+      <text class="freq-unit">Hz</text>
+    </view>
+
+    <!-- 音高测试模式 - 对比显示 -->
+    <view class="comparison" wx:if="{{mode === 'test' && isRecording && frequency !== '---'}}">
+      <view class="diff-meter">
+        <view class="meter-labels">
+          <text>-50</text>
+          <text>0</text>
+          <text>+50</text>
+        </view>
+        <view class="meter-bar">
+          <view class="meter-center"></view>
+          <view class="meter-indicator" style="left: {{meterPosition}}%;"></view>
+        </view>
+        <view class="meter-unit">cents</view>
+      </view>
+
+      <view class="diff-info">
+        <view class="diff-row">
+          <text class="diff-label">目标频率:</text>
+          <text class="diff-value target">{{targetFrequency}} Hz</text>
+        </view>
+        <view class="diff-row">
+          <text class="diff-label">实际频率:</text>
+          <text class="diff-value actual">{{frequency}} Hz</text>
+        </view>
+        <view class="diff-row">
+          <text class="diff-label">偏差:</text>
+          <text class="diff-value {{diffCents > 5 ? 'high' : diffCents < -5 ? 'low' : 'good'}}">
+            {{diffCents > 0 ? '+' : ''}}{{diffCents}} cents
+            {{diffCents > 5 ? '(偏高)' : diffCents < -5 ? '(偏低)' : '(准确)'}}
+          </text>
+        </view>
+      </view>
+
+      <!-- 准确度指示 -->
+      <view class="accuracy-indicator {{absDiffCents <= 5 ? 'perfect' : absDiffCents <= 15 ? 'good' : 'off'}}">
+        <text class="accuracy-icon">{{absDiffCents <= 5 ? '✓' : absDiffCents <= 15 ? '○' : '✗'}}</text>
+        <text class="accuracy-text">{{absDiffCents <= 5 ? '非常准确!' : absDiffCents <= 15 ? '接近目标' : '需要调整'}}</text>
+      </view>
+    </view>
+
+    <!-- 自由模式 - 音符信息 -->
+    <view class="note-info" wx:if="{{mode === 'free' && noteName}}">
+      <text class="note-name">{{noteName}}</text>
+      <text class="note-octave">{{octaveText}}</text>
+      <text class="note-cents" wx:if="{{cents !== 0}}" style="color: {{cents > 0 ? '#43e97b' : '#ff6b6b'}}">
+        {{cents > 0 ? '+' : ''}}{{cents}} cents
+      </text>
+    </view>
+    <view class="status-text">{{statusText}}</view>
+  </view>
+
+  <!-- 频谱图 -->
+  <view class="spectrum-section">
+    <view class="section-title">频谱分析图</view>
+    <view class="canvas-container">
+      <canvas
+        type="2d"
+        id="spectrumCanvas"
+        class="spectrum-canvas"
+      ></canvas>
+      <!-- 目标频率标记线 -->
+      <view class="target-line" wx:if="{{mode === 'test' && isRecording}}" style="left: {{targetLinePosition}}%;">
+        <view class="target-line-marker"></view>
+        <text class="target-line-label">{{targetNote}}{{targetOctave}}</text>
+      </view>
+      <!-- 坐标轴标签 -->
+      <view class="axis-labels">
+        <view class="y-axis-label">响度 (dB)</view>
+        <view class="x-axis-label">频率 (Hz)</view>
+      </view>
+    </view>
+    <!-- 频率刻度 -->
+    <view class="freq-scale">
+      <text>0</text>
+      <text>500</text>
+      <text>1k</text>
+      <text>2k</text>
+      <text>4k</text>
+      <text>8k</text>
+    </view>
+  </view>
+
+  <!-- 波形图 -->
+  <view class="waveform-section">
+    <view class="section-title">波形图</view>
+    <view class="canvas-container small">
+      <canvas
+        type="2d"
+        id="waveformCanvas"
+        class="waveform-canvas"
+      ></canvas>
+    </view>
+  </view>
+
+  <!-- 控制按钮 -->
+  <view class="control-section">
+    <view class="control-btn {{isRecording ? 'recording' : 'start'}}" bindtap="toggleRecording">
+      <text class="btn-icon">{{isRecording ? '■' : '●'}}</text>
+      <text class="btn-text">{{isRecording ? '停止分析' : '开始分析'}}</text>
+    </view>
+  </view>
+
+  <!-- 说明 -->
+  <view class="tips">
+    <text class="tip-title">使用说明</text>
+    <block wx:if="{{mode === 'free'}}">
+      <text class="tip-item">1. 点击"开始分析"按钮启动麦克风</text>
+      <text class="tip-item">2. 对着手机发出声音或播放音乐</text>
+      <text class="tip-item">3. 查看实时频率和频谱图</text>
+    </block>
+    <block wx:else>
+      <text class="tip-item">1. 选择你要测试的目标音（如C4）</text>
+      <text class="tip-item">2. 点击"开始分析"按钮</text>
+      <text class="tip-item">3. 弹奏或唱出该音，查看偏差</text>
+      <text class="tip-item">4. ±5 cents内为准确，±15 cents内为接近</text>
+    </block>
+  </view>
+</view>
