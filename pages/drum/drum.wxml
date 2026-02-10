@@ -1,0 +1,98 @@
+<!--pages/drum/drum.wxml-->
+<view class="container">
+
+  <!-- 标题区域 -->
+  <view class="page-header">
+    <text class="page-title">鼓声体验</text>
+    <text class="page-subtitle">点击鼓面试听音色，选择节奏型感受律动</text>
+  </view>
+
+  <!-- 鼓面打击区 -->
+  <view class="drum-pad-section">
+    <view class="section-label">打击乐器</view>
+    <view class="drum-pad-grid">
+      <view
+        class="drum-pad {{activeDrum === item.id ? 'active' : ''}}"
+        wx:for="{{drums}}"
+        wx:key="id"
+        bindtap="tapDrum"
+        data-id="{{item.id}}"
+        style="background: {{item.color}};"
+      >
+        <text class="drum-emoji">{{item.emoji}}</text>
+        <text class="drum-name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 节奏型选择 -->
+  <view class="rhythm-section">
+    <view class="section-label">节奏型</view>
+    <view class="rhythm-list">
+      <view
+        class="rhythm-item {{currentPattern === index ? 'active' : ''}}"
+        wx:for="{{patterns}}"
+        wx:key="index"
+        bindtap="selectPattern"
+        data-index="{{index}}"
+      >
+        <view class="rhythm-info">
+          <text class="rhythm-name">{{item.name}}</text>
+          <text class="rhythm-desc">{{item.desc}}</text>
+        </view>
+        <text class="rhythm-time">{{item.timeSignature}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 速度控制 -->
+  <view class="tempo-section">
+    <view class="tempo-row">
+      <text class="section-label">速度</text>
+      <text class="tempo-value">{{bpm}} BPM</text>
+    </view>
+    <slider
+      class="tempo-slider"
+      min="60"
+      max="180"
+      value="{{bpm}}"
+      step="5"
+      activeColor="#ff6b9d"
+      backgroundColor="rgba(255,255,255,0.15)"
+      block-size="24"
+      bindchange="onBpmChange"
+    />
+    <view class="tempo-presets">
+      <view class="preset-btn {{bpm === 80 ? 'active' : ''}}" bindtap="setBpm" data-bpm="80">慢速</view>
+      <view class="preset-btn {{bpm === 100 ? 'active' : ''}}" bindtap="setBpm" data-bpm="100">中速</view>
+      <view class="preset-btn {{bpm === 120 ? 'active' : ''}}" bindtap="setBpm" data-bpm="120">快速</view>
+    </view>
+  </view>
+
+  <!-- 播放控制 -->
+  <view class="play-section">
+    <view class="play-btn {{isPlaying ? 'playing' : ''}}" bindtap="togglePlay">
+      <text class="play-icon">{{isPlaying ? '■' : '▶'}}</text>
+      <text class="play-text">{{isPlaying ? '停止' : '播放节奏'}}</text>
+    </view>
+  </view>
+
+  <!-- 节奏可视化 -->
+  <view class="beat-visual" wx:if="{{isPlaying}}">
+    <view class="beat-row" wx:for="{{currentBeats}}" wx:key="index" wx:for-item="row">
+      <text class="beat-label">{{row.label}}</text>
+      <view class="beat-cells">
+        <view
+          class="beat-cell {{cell ? 'on' : ''}} {{currentStep === cellIdx && isPlaying ? 'current' : ''}}"
+          wx:for="{{row.cells}}"
+          wx:for-item="cell"
+          wx:for-index="cellIdx"
+          wx:key="cellIdx"
+        >
+          <view class="cell-dot"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view>

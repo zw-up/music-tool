@@ -1,0 +1,1128 @@
+/* pages/interval/interval.wxss */
+
+page {
+  background: linear-gradient(160deg, #0a1628 0%, #0d2235 40%, #0f2840 70%, #0d2235 100%);
+  min-height: 100vh;
+}
+
+.container {
+  padding: 16rpx;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* ===== 整合的设置面板 ===== */
+.settings-panel {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 20rpx;
+  padding: 16rpx 20rpx;
+  margin-bottom: 20rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.06);
+}
+
+.setting-row:last-child {
+  border-bottom: none;
+}
+
+.setting-label {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.5);
+  width: 80rpx;
+  flex-shrink: 0;
+}
+
+.setting-options {
+  flex: 1;
+  display: flex;
+  gap: 10rpx;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.option-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  padding: 10rpx 18rpx;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 20rpx;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 24rpx;
+  transition: all 0.2s;
+  border: 1rpx solid transparent;
+}
+
+.option-btn.active {
+  background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%);
+  color: #fff;
+  box-shadow: 0 2rpx 12rpx rgba(0, 180, 216, 0.3);
+}
+
+.option-btn.display-option.active {
+  background: linear-gradient(135deg, #48cae4 0%, #00b4d8 100%);
+  box-shadow: 0 2rpx 12rpx rgba(72, 202, 228, 0.3);
+}
+
+.option-btn.difficulty-option.basic-active {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  box-shadow: 0 2rpx 12rpx rgba(34, 197, 94, 0.3);
+}
+
+.option-btn.difficulty-option.advanced-active {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  box-shadow: 0 2rpx 12rpx rgba(245, 158, 11, 0.3);
+}
+
+.option-icon {
+  font-size: 26rpx;
+}
+
+.help-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40rpx;
+  height: 40rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 22rpx;
+  font-weight: bold;
+  margin-left: 8rpx;
+}
+
+/* 收藏操作行 */
+.favorite-row {
+  justify-content: flex-end;
+  padding-top: 8rpx;
+}
+
+.favorite-actions {
+  display: flex;
+  gap: 12rpx;
+  align-items: center;
+}
+
+.fav-btn {
+  display: flex;
+  align-items: center;
+  padding: 8rpx 16rpx;
+  background: rgba(255, 215, 0, 0.12);
+  border-radius: 16rpx;
+  color: #ffd700;
+  font-size: 22rpx;
+  border: 1rpx solid rgba(255, 215, 0, 0.25);
+  transition: all 0.2s;
+}
+
+.fav-btn.active {
+  background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+  color: #1a1020;
+  border-color: #ffd700;
+  font-weight: bold;
+}
+
+.fav-btn.save {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.6);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.fav-btn.save:active {
+  background: rgba(255, 215, 0, 0.2);
+  color: #ffd700;
+}
+
+.sound-toggle {
+  display: flex;
+  align-items: center;
+  padding: 8rpx 16rpx;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 16rpx;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 24rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.15);
+}
+
+.sound-toggle.on {
+  background: rgba(0, 180, 216, 0.2);
+  color: #00b4d8;
+  border-color: rgba(0, 180, 216, 0.3);
+}
+
+/* 统计栏 */
+.stats-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 12rpx;
+  padding: 16rpx;
+  margin-bottom: 20rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-label {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.stat-value {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.stat-value.highlight {
+  color: #00b4d8;
+}
+
+.action-btn {
+  padding: 16rpx 32rpx;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  border-radius: 12rpx;
+  color: #fff;
+  font-size: 26rpx;
+}
+
+/* 练习区域 */
+.practice-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20rpx 0;
+  min-height: 400rpx;
+}
+
+/* 开始界面 */
+.start-section {
+  text-align: center;
+}
+
+.start-icon {
+  font-size: 120rpx;
+  margin-bottom: 30rpx;
+}
+
+.start-text {
+  font-size: 32rpx;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 40rpx;
+}
+
+.start-btn {
+  display: inline-block;
+  padding: 24rpx 80rpx;
+  background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%);
+  border-radius: 50rpx;
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: bold;
+  box-shadow: 0 4rpx 20rpx rgba(0, 180, 216, 0.4);
+}
+
+/* 答题界面 */
+.question-section {
+  width: 100%;
+  text-align: center;
+}
+
+.question-prompt {
+  font-size: 32rpx;
+  color: #fff;
+  margin-bottom: 24rpx;
+}
+
+.question-prompt .interval-label {
+  color: #00b4d8;
+  font-weight: bold;
+}
+
+/* 音符显示 */
+.notes-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24rpx;
+  margin-bottom: 30rpx;
+}
+
+.notes-display.small {
+  margin-bottom: 20rpx;
+  gap: 16rpx;
+}
+
+.note-card {
+  width: 120rpx;
+  height: 120rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0077b6 0%, #023e8a 100%);
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 119, 182, 0.4);
+}
+
+.note-card.small {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 12rpx;
+}
+
+.note-card.empty {
+  background: rgba(255, 255, 255, 0.1);
+  border: 2rpx dashed rgba(255, 255, 255, 0.3);
+  box-shadow: none;
+}
+
+.note-card.correct {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  box-shadow: 0 8rpx 24rpx rgba(34, 197, 94, 0.4);
+}
+
+.note-card.wrong {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  box-shadow: 0 8rpx 24rpx rgba(239, 68, 68, 0.4);
+}
+
+.note-text {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.note-card.small .note-text {
+  font-size: 28rpx;
+}
+
+.arrow {
+  font-size: 36rpx;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.arrow.small {
+  font-size: 24rpx;
+}
+
+.interval-badge {
+  padding: 12rpx 24rpx;
+  background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%);
+  border-radius: 30rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+/* 播放按钮 */
+.replay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 20rpx 50rpx;
+  background: linear-gradient(135deg, #48cae4 0%, #00b4d8 100%);
+  border-radius: 50rpx;
+  color: #fff;
+  font-size: 28rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 16rpx rgba(72, 202, 228, 0.3);
+}
+
+.replay-icon {
+  font-size: 36rpx;
+}
+
+/* 答案网格 */
+.answer-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12rpx;
+  padding: 0 10rpx;
+}
+
+.answer-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 14rpx;
+  color: #fff;
+  font-weight: bold;
+  transition: all 0.2s;
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.answer-btn:active {
+  background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%);
+  transform: scale(0.95);
+}
+
+.interval-btn {
+  min-width: 140rpx;
+  height: 64rpx;
+  padding: 0 16rpx;
+  font-size: 24rpx;
+}
+
+.interval-answers {
+  max-height: 380rpx;
+  overflow-y: auto;
+}
+
+.note-btn {
+  width: 100rpx;
+  height: 100rpx;
+  font-size: 36rpx;
+  border-radius: 50%;
+}
+
+/* 结果界面 */
+.result-section {
+  text-align: center;
+}
+
+.feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  padding: 30rpx 50rpx;
+  border-radius: 20rpx;
+  margin-bottom: 30rpx;
+  font-size: 32rpx;
+  color: #fff;
+}
+
+.feedback.correct {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(16, 185, 129, 0.2));
+  border: 1rpx solid rgba(34, 197, 94, 0.3);
+}
+
+.feedback.wrong {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.2));
+  border: 1rpx solid rgba(239, 68, 68, 0.3);
+}
+
+.feedback-icon {
+  font-size: 48rpx;
+}
+
+.answer-display {
+  margin-bottom: 20rpx;
+}
+
+.next-btn {
+  display: inline-block;
+  padding: 24rpx 80rpx;
+  background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%);
+  border-radius: 50rpx;
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: bold;
+  box-shadow: 0 4rpx 20rpx rgba(0, 180, 216, 0.4);
+}
+
+/* 收藏面板 */
+.favorite-panel {
+  margin-bottom: 16rpx;
+  padding: 16rpx;
+  background: rgba(255, 215, 0, 0.08);
+  border-radius: 16rpx;
+  border: 1rpx solid rgba(255, 215, 0, 0.2);
+}
+
+.panel-title {
+  font-size: 24rpx;
+  color: #ffd700;
+  margin-bottom: 12rpx;
+  font-weight: bold;
+}
+
+.panel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.panel-item {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12rpx;
+  overflow: hidden;
+}
+
+.panel-item-main {
+  flex: 1;
+  padding: 14rpx 16rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel-item-main:active {
+  background: rgba(255, 215, 0, 0.15);
+}
+
+.panel-item-summary {
+  font-size: 26rpx;
+  color: #fff;
+}
+
+.panel-item-time {
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.panel-item-delete {
+  width: 56rpx;
+  height: 100%;
+  min-height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 107, 107, 0.3);
+  color: #ff6b6b;
+  font-size: 28rpx;
+}
+
+.panel-item-delete:active {
+  background: rgba(255, 107, 107, 0.5);
+}
+
+/* 音程参考表 */
+.reference-section {
+  margin-top: 20rpx;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 16rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.reference-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 24rpx;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.reference-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #00b4d8;
+}
+
+.reference-toggle {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.reference-content {
+  padding: 16rpx;
+}
+
+/* 音程表格 */
+.interval-table {
+  border-radius: 12rpx;
+  overflow: hidden;
+  margin-bottom: 16rpx;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.table-header {
+  display: flex;
+  background: rgba(0, 180, 216, 0.2);
+}
+
+.table-row {
+  display: flex;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.08);
+}
+
+.table-cell {
+  flex: 1;
+  padding: 12rpx 4rpx;
+  text-align: center;
+  font-size: 18rpx;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60rpx;
+}
+
+.header-cell {
+  font-weight: bold;
+  color: #00b4d8;
+  font-size: 20rpx;
+}
+
+.degree-cell {
+  background: rgba(0, 119, 182, 0.2);
+  color: #48cae4;
+  font-weight: bold;
+  flex: 0.8;
+}
+
+.empty-cell {
+  background: rgba(255, 255, 255, 0.02);
+  color: rgba(255, 255, 255, 0.2);
+}
+
+/* 音程类型颜色 */
+.dim-cell {
+  background: rgba(128, 128, 128, 0.15);
+  color: #aaa;
+}
+
+.minor-cell {
+  background: rgba(79, 172, 254, 0.15);
+  color: #4facfe;
+}
+
+.major-cell {
+  background: rgba(255, 193, 7, 0.15);
+  color: #ffc107;
+}
+
+.perfect-cell {
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+}
+
+.aug-cell {
+  background: rgba(255, 107, 157, 0.15);
+  color: #ff6b9d;
+}
+
+/* 三全音特殊标记 */
+.tritone-cell {
+  border: 2rpx solid #ff6b6b;
+}
+
+.semitone-label {
+  font-size: 14rpx;
+  color: rgba(255, 255, 255, 0.4);
+  margin-top: 2rpx;
+}
+
+/* 说明 */
+.reference-note {
+  text-align: center;
+  padding: 8rpx 0;
+  margin-bottom: 16rpx;
+}
+
+.reference-note .note-text {
+  font-size: 18rpx;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* 快速参考 */
+.quick-ref {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12rpx;
+  padding: 16rpx;
+}
+
+.quick-ref-title {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+  margin-bottom: 12rpx;
+}
+
+.quick-ref-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8rpx;
+}
+
+.quick-ref-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10rpx 4rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8rpx;
+}
+
+.ref-interval {
+  font-size: 18rpx;
+  color: #00b4d8;
+  font-weight: bold;
+}
+
+.ref-example {
+  font-size: 16rpx;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 2rpx;
+}
+
+/* 难度说明悬浮框 */
+.popup-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.popup-container {
+  width: 600rpx;
+  background: linear-gradient(160deg, #0a1628, #0d2235);
+  border-radius: 24rpx;
+  overflow: hidden;
+  border: 1rpx solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 16rpx 48rpx rgba(0, 0, 0, 0.5);
+}
+
+.popup-header {
+  padding: 28rpx 32rpx;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+}
+
+.popup-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #00b4d8;
+}
+
+.popup-body {
+  padding: 28rpx 32rpx;
+}
+
+.popup-level-item {
+  padding: 20rpx;
+  margin-bottom: 16rpx;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 14rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+}
+
+.popup-level-item:last-child {
+  margin-bottom: 0;
+}
+
+.popup-level-badge {
+  display: inline-block;
+  padding: 6rpx 20rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  font-weight: bold;
+  margin-bottom: 12rpx;
+}
+
+.popup-level-badge.basic {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  color: #fff;
+}
+
+.popup-level-badge.advanced {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #fff;
+}
+
+.popup-level-desc {
+  display: block;
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.6;
+}
+
+.popup-intervals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-top: 12rpx;
+}
+
+.popup-interval-tag {
+  font-size: 20rpx;
+  padding: 4rpx 10rpx;
+  background: rgba(0, 180, 216, 0.15);
+  border-radius: 8rpx;
+  color: #48cae4;
+}
+
+.popup-close-btn {
+  text-align: center;
+  padding: 24rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.1);
+  font-size: 28rpx;
+  color: #00b4d8;
+  font-weight: bold;
+}
+
+/* 历史记录 */
+.history-section {
+  margin-top: 24rpx;
+  padding: 20rpx;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 16rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.history-title {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 12rpx;
+}
+
+/* ===== 旋律识别模式样式 ===== */
+.melody-section {
+  width: 100%;
+}
+
+.melody-mode {
+  width: 100%;
+  text-align: center;
+}
+
+/* 五线谱容器 */
+.staff-container {
+  position: relative;
+  width: 100%;
+  height: 180rpx;
+  margin: 20rpx 0 30rpx;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 16rpx;
+  padding: 20rpx 10rpx;
+  box-sizing: border-box;
+}
+
+/* 高音谱号 */
+.treble-clef {
+  position: absolute;
+  left: 16rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 80rpx;
+  color: #00b4d8;
+  z-index: 2;
+}
+
+/* 五线谱线条 */
+.staff-lines {
+  position: absolute;
+  left: 60rpx;
+  right: 10rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 96rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.staff-line {
+  height: 2rpx;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+/* 加线 */
+.ledger-lines {
+  position: absolute;
+  left: 60rpx;
+  right: 10rpx;
+}
+
+.ledger-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2rpx;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* 音符容器 */
+.melody-notes-container {
+  position: absolute;
+  left: 60rpx;
+  right: 10rpx;
+  top: 50%;
+  height: 96rpx;
+  transform: translateY(-50%);
+}
+
+/* 音符项 */
+.melody-note-item {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateY(50%);
+}
+
+.note-head {
+  font-size: 36rpx;
+  color: #fff;
+  line-height: 1;
+}
+
+.melody-note-item.current .note-head {
+  color: #ffd700;
+  text-shadow: 0 0 10rpx rgba(255, 215, 0, 0.5);
+}
+
+.melody-note-item.correct .note-head {
+  color: #22c55e;
+}
+
+.melody-note-item.wrong .note-head {
+  color: #ef4444;
+}
+
+/* 音符加线 */
+.note-ledger {
+  position: absolute;
+  width: 50rpx;
+  height: 2rpx;
+  background: rgba(255, 255, 255, 0.4);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* 旋律进度 */
+.melody-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.progress-label {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.progress-dots {
+  display: flex;
+  gap: 12rpx;
+}
+
+.progress-dot {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8rpx;
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.5);
+  border: 2rpx solid transparent;
+}
+
+.progress-dot.current {
+  border-color: #ffd700;
+  color: #ffd700;
+}
+
+.progress-dot.filled {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+  border-color: rgba(34, 197, 94, 0.4);
+}
+
+/* 旋律答案按钮 */
+.melody-answers {
+  margin-bottom: 20rpx;
+}
+
+.melody-note-btn {
+  width: 80rpx;
+  height: 80rpx;
+  font-size: 32rpx;
+  border-radius: 50%;
+}
+
+/* 放弃按钮 */
+.giveup-btn {
+  display: inline-block;
+  padding: 16rpx 40rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 30rpx;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 26rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.15);
+}
+
+.giveup-btn:active {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* 旋律结果显示 */
+.melody-result {
+  margin-bottom: 20rpx;
+}
+
+.melody-answer-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+}
+
+.melody-answer-label {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.melody-answer-notes {
+  display: flex;
+  gap: 12rpx;
+}
+
+.melody-answer-note {
+  padding: 8rpx 16rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  color: #fff;
+}
+
+.melody-answer-note.correct {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+}
+
+.melody-answer-note.wrong {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+/* ===== 历史记录带删除按钮 ===== */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  background: rgba(0, 180, 216, 0.15);
+  border-radius: 12rpx;
+  border: 1rpx solid rgba(0, 180, 216, 0.3);
+  overflow: hidden;
+}
+
+.history-item-main {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14rpx 20rpx;
+}
+
+.history-item-main:active {
+  background: rgba(0, 180, 216, 0.25);
+}
+
+.history-item-delete {
+  width: 56rpx;
+  height: 100%;
+  min-height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 107, 107, 0.3);
+  color: #ff6b6b;
+  font-size: 28rpx;
+}
+
+.history-item-delete:active {
+  background: rgba(255, 107, 107, 0.5);
+}
+
+.history-item-summary {
+  font-size: 24rpx;
+  color: #fff;
+}
+
+.history-item-time {
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* ===== 训练说明 ===== */
+.training-description {
+  margin-top: 24rpx;
+  padding: 20rpx;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 16rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.desc-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #00b4d8;
+  margin-bottom: 16rpx;
+}
+
+.desc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.desc-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  padding: 16rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12rpx;
+}
+
+.desc-icon {
+  font-size: 36rpx;
+  flex-shrink: 0;
+}
+
+.desc-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.desc-name {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.desc-text {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.6);
+  line-height: 1.5;
+}

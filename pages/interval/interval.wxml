@@ -1,0 +1,520 @@
+<!--pages/interval/interval.wxml-->
+<view class="container">
+
+  <!-- 整合的设置面板 -->
+  <view class="settings-panel">
+    <!-- 训练模式 -->
+    <view class="setting-row">
+      <text class="setting-label">模式</text>
+      <view class="setting-options">
+        <view
+          class="option-btn {{mode === 'identify' ? 'active' : ''}}"
+          bindtap="switchMode"
+          data-mode="identify"
+        >识别音程</view>
+        <view
+          class="option-btn {{mode === 'select' ? 'active' : ''}}"
+          bindtap="switchMode"
+          data-mode="select"
+        >选择音符</view>
+        <view
+          class="option-btn {{mode === 'melody' ? 'active' : ''}}"
+          bindtap="switchMode"
+          data-mode="melody"
+        >旋律识别</view>
+      </view>
+    </view>
+
+    <!-- 显示方式 -->
+    <view class="setting-row">
+      <text class="setting-label">显示</text>
+      <view class="setting-options">
+        <view
+          class="option-btn display-option {{displayType === 'noteName' ? 'active' : ''}}"
+          bindtap="switchDisplayType"
+          data-type="noteName"
+        >音名</view>
+        <view
+          class="option-btn display-option {{displayType === 'solfa' ? 'active' : ''}}"
+          bindtap="switchDisplayType"
+          data-type="solfa"
+        >简谱</view>
+      </view>
+    </view>
+
+    <!-- 难度级别 -->
+    <view class="setting-row" wx:if="{{mode !== 'melody'}}">
+      <text class="setting-label">难度</text>
+      <view class="setting-options">
+        <view
+          class="option-btn difficulty-option {{difficulty === 'basic' ? 'active basic-active' : ''}}"
+          bindtap="switchDifficulty"
+          data-level="basic"
+        >
+          <text class="option-icon">☆</text>
+          <text>初级</text>
+        </view>
+        <view
+          class="option-btn difficulty-option {{difficulty === 'all' ? 'active advanced-active' : ''}}"
+          bindtap="switchDifficulty"
+          data-level="all"
+        >
+          <text class="option-icon">★</text>
+          <text>高级</text>
+        </view>
+        <view class="help-btn" bindtap="showDifficultyInfo">?</view>
+      </view>
+    </view>
+
+    <!-- 收藏与声音操作 -->
+    <view class="setting-row favorite-row">
+      <view class="favorite-actions">
+        <view class="sound-toggle {{playSound ? 'on' : ''}}" bindtap="toggleSound">
+          <text>{{playSound ? '🔊 声音开' : '🔇 声音关'}}</text>
+        </view>
+        <view class="fav-btn {{showFavoritePanel ? 'active' : ''}}" bindtap="toggleFavoritePanel" wx:if="{{favorites.length > 0}}">
+          <text>★ 收藏夹</text>
+        </view>
+        <view class="fav-btn save" bindtap="saveToFavorite">
+          <text>+ 收藏</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 收藏面板 -->
+  <view class="favorite-panel" wx:if="{{showFavoritePanel && favorites.length > 0}}">
+    <view class="panel-title">我的收藏</view>
+    <view class="panel-list">
+      <view class="panel-item" wx:for="{{favorites}}" wx:key="id">
+        <view class="panel-item-main" bindtap="loadFavorite" data-id="{{item.id}}">
+          <text class="panel-item-summary">{{item.summary}}</text>
+          <text class="panel-item-time">{{item.createTime}}</text>
+        </view>
+        <view class="panel-item-delete" catchtap="deleteFavorite" data-id="{{item.id}}">×</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="stats-bar">
+    <view class="stat-item">
+      <text class="stat-label">正确</text>
+      <text class="stat-value">{{stats.correct}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">总计</text>
+      <text class="stat-value">{{stats.total}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">正确率</text>
+      <text class="stat-value highlight">{{accuracy}}%</text>
+    </view>
+    <view class="action-btn" bindtap="resetStats">重置</view>
+  </view>
+
+  <!-- 练习区域 -->
+  <view class="practice-area">
+    <!-- 答题中 - 识别音程模式 -->
+    <view wx:if="{{currentQuestion && mode === 'identify' && !answered}}" class="question-section">
+      <view class="identify-mode">
+        <view class="question-prompt">请判断这两个音的音程关系</view>
+
+        <!-- 显示两个音 -->
+        <view class="notes-display">
+          <view class="note-card">
+            <text class="note-text">{{displayType === 'solfa' ? note1.solfa : note1.noteName}}</text>
+          </view>
+          <view class="arrow">→</view>
+          <view class="note-card">
+            <text class="note-text">{{displayType === 'solfa' ? note2.solfa : note2.noteName}}</text>
+          </view>
+        </view>
+
+        <!-- 播放按钮 -->
+        <view class="replay-btn" bindtap="replay" wx:if="{{playSound}}">
+          <text class="replay-icon">🔊</text>
+          <text>再听一次</text>
+        </view>
+
+        <!-- 音程选项 -->
+        <view class="answer-grid interval-answers">
+          <view
+            class="answer-btn interval-btn"
+            wx:for="{{intervalOptions}}"
+            wx:key="name"
+            bindtap="selectIntervalAnswer"
+            data-interval="{{item.name}}"
+          >{{item.name}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 答题中 - 选择音符模式 -->
+    <view wx:if="{{currentQuestion && mode === 'select' && !answered}}" class="question-section">
+      <view class="select-mode">
+        <view class="question-prompt">
+          <text>{{displayType === 'solfa' ? note1.solfa : note1.noteName}}</text>
+          <text class="interval-label"> 的{{currentQuestion.interval.name}}是哪个音?</text>
+        </view>
+
+        <!-- 显示第一个音和音程 -->
+        <view class="notes-display">
+          <view class="note-card">
+            <text class="note-text">{{displayType === 'solfa' ? note1.solfa : note1.noteName}}</text>
+          </view>
+          <view class="interval-badge">{{currentQuestion.interval.name}}</view>
+          <view class="note-card empty">
+            <text class="note-text">?</text>
+          </view>
+        </view>
+
+        <!-- 播放按钮 -->
+        <view class="replay-btn" bindtap="replay" wx:if="{{playSound}}">
+          <text class="replay-icon">🔊</text>
+          <text>播放起始音</text>
+        </view>
+
+        <!-- 音符选项 -->
+        <view class="answer-grid note-answers">
+          <view
+            class="answer-btn note-btn"
+            wx:for="{{noteOptions}}"
+            wx:key="index"
+            bindtap="selectNoteAnswer"
+            data-index="{{item.index}}"
+          >{{displayType === 'solfa' ? item.solfa : item.noteName}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 答题中 - 旋律识别模式 -->
+    <view wx:if="{{currentQuestion && mode === 'melody' && !answered}}" class="question-section melody-section">
+      <view class="melody-mode">
+        <view class="question-prompt">识别五线谱上的音符</view>
+
+        <!-- 五线谱显示区域 -->
+        <view class="staff-container">
+          <!-- 高音谱号 -->
+          <view class="treble-clef">𝄞</view>
+
+          <!-- 五线谱主线 -->
+          <view class="staff-lines">
+            <view class="staff-line" wx:for="{{mainStaffLines}}" wx:key="*this"></view>
+          </view>
+
+          <!-- 下加线 -->
+          <view class="ledger-lines lower" wx:if="{{lowerLedgerLines.length > 0}}">
+            <view class="ledger-line" wx:for="{{lowerLedgerLines}}" wx:key="*this" style="bottom: {{(item + 2) * 12}}rpx;"></view>
+          </view>
+
+          <!-- 上加线 -->
+          <view class="ledger-lines upper" wx:if="{{upperLedgerLines.length > 0}}">
+            <view class="ledger-line" wx:for="{{upperLedgerLines}}" wx:key="*this" style="top: {{(10 - item) * 12}}rpx;"></view>
+          </view>
+
+          <!-- 音符显示 -->
+          <view class="melody-notes-container">
+            <view
+              class="melody-note-item {{melodyAnswers[index] ? (melodyAnswers[index] === item.name ? 'correct' : 'wrong') : ''}} {{index === currentMelodyIndex && !melodyAnswers[index] ? 'current' : ''}}"
+              wx:for="{{melodyNotes}}"
+              wx:key="index"
+              style="left: {{80 + index * 100}}rpx; bottom: {{(item.position + 2) * 12}}rpx;"
+            >
+              <view class="note-head">●</view>
+              <!-- 单独的加线 -->
+              <view class="note-ledger" wx:if="{{item.position < 0 && item.onLine}}"></view>
+              <view class="note-ledger" wx:if="{{item.position > 8 && item.onLine}}"></view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 当前进度 -->
+        <view class="melody-progress">
+          <text class="progress-label">进度:</text>
+          <view class="progress-dots">
+            <view
+              class="progress-dot {{melodyAnswers[index] ? 'filled' : ''}} {{index === currentMelodyIndex ? 'current' : ''}}"
+              wx:for="{{melodyNotes}}"
+              wx:key="index"
+            >{{melodyAnswers[index] || '?'}}</view>
+          </view>
+        </view>
+
+        <!-- 播放按钮 -->
+        <view class="replay-btn" bindtap="replay" wx:if="{{playSound}}">
+          <text class="replay-icon">🔊</text>
+          <text>播放旋律</text>
+        </view>
+
+        <!-- 音符选项 -->
+        <view class="answer-grid melody-answers">
+          <view
+            class="answer-btn melody-note-btn"
+            wx:for="{{noteOptions}}"
+            wx:key="index"
+            bindtap="selectMelodyNote"
+            data-note="{{item.noteName}}"
+          >{{displayType === 'solfa' ? item.solfa : item.noteName}}</view>
+        </view>
+
+        <!-- 放弃按钮 -->
+        <view class="giveup-btn" bindtap="giveUpMelody">看答案</view>
+      </view>
+    </view>
+
+    <!-- 答题结果 -->
+    <view wx:if="{{answered}}" class="result-section">
+      <view class="feedback {{isCorrect ? 'correct' : 'wrong'}}">
+        <text class="feedback-icon">{{isCorrect ? '✓' : '✗'}}</text>
+        <text wx:if="{{isCorrect}}">回答正确!</text>
+        <text wx:elif="{{mode === 'melody'}}">正确答案: {{melodyCorrectNotes}}</text>
+        <text wx:else>回答错误，正确答案是: {{correctAnswer}}</text>
+      </view>
+
+      <!-- 显示完整答案 (识别和选择模式) -->
+      <view class="answer-display" wx:if="{{mode === 'select' && note2}}">
+        <view class="notes-display small">
+          <view class="note-card small">
+            <text class="note-text">{{displayType === 'solfa' ? note1.solfa : note1.noteName}}</text>
+          </view>
+          <view class="arrow small">→</view>
+          <view class="note-card small {{isCorrect ? 'correct' : 'wrong'}}">
+            <text class="note-text">{{displayType === 'solfa' ? note2.solfa : note2.noteName}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 旋律模式结果显示 -->
+      <view class="melody-result" wx:if="{{mode === 'melody'}}">
+        <view class="melody-answer-row">
+          <text class="melody-answer-label">你的答案:</text>
+          <view class="melody-answer-notes">
+            <text class="melody-answer-note {{melodyAnswers[index] === melodyCorrectNotes[index] ? 'correct' : 'wrong'}}" wx:for="{{melodyAnswers}}" wx:key="index">{{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="next-btn" bindtap="nextQuestion">下一题</view>
+    </view>
+  </view>
+
+  <!-- 音程参考表 -->
+  <view class="reference-section" wx:if="{{mode !== 'melody'}}">
+    <view class="reference-header" bindtap="toggleReference">
+      <text class="reference-title">音程参考表</text>
+      <text class="reference-toggle">{{showReference ? '收起 ▲' : '展开 ▼'}}</text>
+    </view>
+
+    <view class="reference-content" wx:if="{{showReference}}">
+      <!-- 音程总览表格 -->
+      <view class="interval-table">
+        <!-- 表头 -->
+        <view class="table-header">
+          <view class="table-cell header-cell">度数</view>
+          <view class="table-cell header-cell">减</view>
+          <view class="table-cell header-cell">小</view>
+          <view class="table-cell header-cell">纯/大</view>
+          <view class="table-cell header-cell">增</view>
+        </view>
+
+        <!-- 一度 -->
+        <view class="table-row">
+          <view class="table-cell degree-cell">一度</view>
+          <view class="table-cell empty-cell">-</view>
+          <view class="table-cell empty-cell">-</view>
+          <view class="table-cell perfect-cell">纯一度<text class="semitone-label">0</text></view>
+          <view class="table-cell aug-cell">增一度<text class="semitone-label">1</text></view>
+        </view>
+
+        <!-- 二度 -->
+        <view class="table-row">
+          <view class="table-cell degree-cell">二度</view>
+          <view class="table-cell dim-cell">减二度<text class="semitone-label">0</text></view>
+          <view class="table-cell minor-cell">小二度<text class="semitone-label">1</text></view>
+          <view class="table-cell major-cell">大二度<text class="semitone-label">2</text></view>
+          <view class="table-cell aug-cell">增二度<text class="semitone-label">3</text></view>
+        </view>
+
+        <!-- 三度 -->
+        <view class="table-row">
+          <view class="table-cell degree-cell">三度</view>
+          <view class="table-cell dim-cell">减三度<text class="semitone-label">2</text></view>
+          <view class="table-cell minor-cell">小三度<text class="semitone-label">3</text></view>
+          <view class="table-cell major-cell">大三度<text class="semitone-label">4</text></view>
+          <view class="table-cell aug-cell">增三度<text class="semitone-label">5</text></view>
+        </view>
+
+        <!-- 四度 -->
+        <view class="table-row">
+          <view class="table-cell degree-cell">四度</view>
+          <view class="table-cell dim-cell">减四度<text class="semitone-label">4</text></view>
+          <view class="table-cell empty-cell">-</view>
+          <view class="table-cell perfect-cell">纯四度<text class="semitone-label">5</text></view>
+          <view class="table-cell aug-cell tritone-cell">增四度<text class="semitone-label">6</text></view>
+        </view>
+
+        <!-- 五度 -->
+        <view class="table-row">
+          <view class="table-cell degree-cell">五度</view>
+          <view class="table-cell dim-cell tritone-cell">减五度<text class="semitone-label">6</text></view>
+          <view class="table-cell empty-cell">-</view>
+          <view class="table-cell perfect-cell">纯五度<text class="semitone-label">7</text></view>
+          <view class="table-cell aug-cell">增五度<text class="semitone-label">8</text></view>
+        </view>
+
+        <!-- 六度 -->
+        <view class="table-row">
+          <view class="table-cell degree-cell">六度</view>
+          <view class="table-cell dim-cell">减六度<text class="semitone-label">7</text></view>
+          <view class="table-cell minor-cell">小六度<text class="semitone-label">8</text></view>
+          <view class="table-cell major-cell">大六度<text class="semitone-label">9</text></view>
+          <view class="table-cell aug-cell">增六度<text class="semitone-label">10</text></view>
+        </view>
+
+        <!-- 七度 -->
+        <view class="table-row">
+          <view class="table-cell degree-cell">七度</view>
+          <view class="table-cell dim-cell">减七度<text class="semitone-label">9</text></view>
+          <view class="table-cell minor-cell">小七度<text class="semitone-label">10</text></view>
+          <view class="table-cell major-cell">大七度<text class="semitone-label">11</text></view>
+          <view class="table-cell aug-cell">增七度<text class="semitone-label">12</text></view>
+        </view>
+
+        <!-- 八度 -->
+        <view class="table-row">
+          <view class="table-cell degree-cell">八度</view>
+          <view class="table-cell dim-cell">减八度<text class="semitone-label">11</text></view>
+          <view class="table-cell empty-cell">-</view>
+          <view class="table-cell perfect-cell">纯八度<text class="semitone-label">12</text></view>
+          <view class="table-cell aug-cell">增八度<text class="semitone-label">13</text></view>
+        </view>
+      </view>
+
+      <!-- 说明 -->
+      <view class="reference-note">
+        <text class="note-text">数字表示半音数 | 红框为三全音(6半音)</text>
+      </view>
+
+      <!-- 快速参考 -->
+      <view class="quick-ref">
+        <view class="quick-ref-title">常用音程示例</view>
+        <view class="quick-ref-grid">
+          <view class="quick-ref-item">
+            <text class="ref-interval">小二度</text>
+            <text class="ref-example">Mi→Fa</text>
+          </view>
+          <view class="quick-ref-item">
+            <text class="ref-interval">大二度</text>
+            <text class="ref-example">Do→Re</text>
+          </view>
+          <view class="quick-ref-item">
+            <text class="ref-interval">小三度</text>
+            <text class="ref-example">Re→Fa</text>
+          </view>
+          <view class="quick-ref-item">
+            <text class="ref-interval">大三度</text>
+            <text class="ref-example">Do→Mi</text>
+          </view>
+          <view class="quick-ref-item">
+            <text class="ref-interval">纯四度</text>
+            <text class="ref-example">Do→Fa</text>
+          </view>
+          <view class="quick-ref-item">
+            <text class="ref-interval">增四度</text>
+            <text class="ref-example">Fa→Si</text>
+          </view>
+          <view class="quick-ref-item">
+            <text class="ref-interval">纯五度</text>
+            <text class="ref-example">Do→Sol</text>
+          </view>
+          <view class="quick-ref-item">
+            <text class="ref-interval">小六度</text>
+            <text class="ref-example">Mi→Do'</text>
+          </view>
+          <view class="quick-ref-item">
+            <text class="ref-interval">大六度</text>
+            <text class="ref-example">Do→La</text>
+          </view>
+          <view class="quick-ref-item">
+            <text class="ref-interval">小七度</text>
+            <text class="ref-example">Re→Do'</text>
+          </view>
+          <view class="quick-ref-item">
+            <text class="ref-interval">大七度</text>
+            <text class="ref-example">Do→Si</text>
+          </view>
+          <view class="quick-ref-item">
+            <text class="ref-interval">纯八度</text>
+            <text class="ref-example">Do→Do'</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 难度说明悬浮框 -->
+  <view class="popup-mask" wx:if="{{showDifficultyPopup}}" bindtap="hideDifficultyInfo">
+    <view class="popup-container" catchtap="">
+      <view class="popup-header">
+        <text class="popup-title">音程训练 - 练习范围</text>
+      </view>
+      <view class="popup-body">
+        <view class="popup-level-item">
+          <view class="popup-level-badge basic">☆ 初级</view>
+          <text class="popup-level-desc">{{difficultyDetails.basic.description}}</text>
+          <view class="popup-intervals">
+            <text class="popup-interval-tag" wx:for="{{difficultyDetails.basic.intervals}}" wx:key="*this">{{item}}</text>
+          </view>
+        </view>
+        <view class="popup-level-item">
+          <view class="popup-level-badge advanced">★ 高级</view>
+          <text class="popup-level-desc">{{difficultyDetails.all.description}}</text>
+        </view>
+      </view>
+      <view class="popup-close-btn" bindtap="hideDifficultyInfo">知道了</view>
+    </view>
+  </view>
+
+  <!-- 历史记录 -->
+  <view class="history-section" wx:if="{{historyRecords.length > 0}}">
+    <view class="history-title">最近练习</view>
+    <view class="history-list">
+      <view class="history-item" wx:for="{{historyRecords}}" wx:key="id">
+        <view class="history-item-main" bindtap="loadHistory" data-id="{{item.id}}">
+          <text class="history-item-summary">{{item.summary}}</text>
+          <text class="history-item-time">{{item.createTime}}</text>
+        </view>
+        <view class="history-item-delete" catchtap="deleteHistory" data-id="{{item.id}}">×</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 训练说明 -->
+  <view class="training-description">
+    <view class="desc-title">训练说明</view>
+    <view class="desc-list">
+      <view class="desc-item">
+        <view class="desc-icon">🎵</view>
+        <view class="desc-content">
+          <text class="desc-name">识别音程</text>
+          <text class="desc-text">听两个音，判断它们之间的音程关系</text>
+        </view>
+      </view>
+      <view class="desc-item">
+        <view class="desc-icon">🎹</view>
+        <view class="desc-content">
+          <text class="desc-name">选择音符</text>
+          <text class="desc-text">根据给定的音和音程，选择正确的目标音</text>
+        </view>
+      </view>
+      <view class="desc-item">
+        <view class="desc-icon">🎼</view>
+        <view class="desc-content">
+          <text class="desc-name">旋律识别</text>
+          <text class="desc-text">识别五线谱上显示的多个音符，练习视奏能力</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

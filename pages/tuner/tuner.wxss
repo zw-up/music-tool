@@ -1,7 +1,7 @@
 /* pages/tuner/tuner.wxss */
 
 page {
-  background: #1a1a2e;
+  background: linear-gradient(160deg, #0f1a1a 0%, #152528 40%, #0f1f1f 70%, #0f1a1a 100%);
   min-height: 100vh;
 }
 

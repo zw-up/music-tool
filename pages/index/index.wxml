@@ -1,11 +1,16 @@
 <!--pages/index/index.wxml-->
 <view class="container">
-  <!-- 顶部Banner - 显示指板图片 -->
+  <!-- 顶部Banner -->
   <view class="banner">
     <image class="banner-img" src="/pic/yamaha.jpg" mode="aspectFill"></image>
     <view class="banner-overlay">
-      <view class="banner-title">吉他指板练习</view>
-      <view class="banner-subtitle">Guitar Fretboard Trainer</view>
+      <view class="banner-credit">
+        <text class="credit-crafted">Crafted</text>
+        <text class="credit-by">by</text>
+        <text class="credit-name">ZW</text>
+        <text class="credit-love">♥</text>
+        <text class="credit-name">HXY</text>
+      </view>
     </view>
   </view>
 
@@ -31,60 +36,70 @@
   <view class="section">
     <view class="section-header">
       <view class="section-title">实战训练</view>
-      <view class="section-subtitle">配合吉他练习</view>
+      <view class="section-subtitle">配合乐器使用</view>
+    </view>
+    <view class="practice-grid">
+      <view class="practice-card" bindtap="goToMetronome">
+        <view class="practice-icon metronome-icon">
+          <text>M</text>
+        </view>
+        <view class="practice-name">节拍器</view>
+        <view class="practice-desc">速度/节奏型练习</view>
+      </view>
+      <view class="practice-card" bindtap="goToRhythm">
+        <view class="practice-icon rhythm-icon">
+          <text>R</text>
+        </view>
+        <view class="practice-name">节奏型训练</view>
+        <view class="practice-desc">自由组合节奏型</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 基础练习 -->
+  <view class="section">
+    <view class="section-header">
+      <view class="section-title">基础练习</view>
+      <view class="section-subtitle">随时随地练习</view>
     </view>
     <view class="practice-grid">
       <view class="practice-card" bindtap="goToFretboard">
         <view class="practice-icon fretboard-icon">
           <text>F</text>
         </view>
-        <view class="practice-name">指板找音</view>
+        <view class="practice-name">吉他指板训练</view>
         <view class="practice-desc">熟悉指板音位</view>
-      </view>
-      <view class="practice-card" bindtap="goToRhythm">
-        <view class="practice-icon rhythm-icon">
-          <text>R</text>
-        </view>
-        <view class="practice-name">节奏拨弦</view>
-        <view class="practice-desc">练习节奏型</view>
-      </view>
-    </view>
-  </view>
-
-  <!-- 基础训练 -->
-  <view class="section">
-    <view class="section-header">
-      <view class="section-title">基础训练</view>
-      <view class="section-subtitle">随时随地练习</view>
-    </view>
-    <view class="practice-grid">
-      <view class="practice-card" bindtap="goToSpectrum">
-        <view class="practice-icon note-icon">
-          <text>A</text>
-        </view>
-        <view class="practice-name">频率分析</view>
-        <view class="practice-desc">分析声音频率</view>
       </view>
       <view class="practice-card" bindtap="goToStaffReading">
         <view class="practice-icon staff-icon">
           <text>S</text>
         </view>
-        <view class="practice-name">五线谱识谱</view>
-        <view class="practice-desc">识别音符</view>
+        <view class="practice-name">五线谱训练</view>
+        <view class="practice-desc">辨识音符/调号/调内音</view>
       </view>
-      <view class="practice-card" bindtap="goToEarTraining">
-        <view class="practice-icon ear-icon">
-          <text>E</text>
-        </view>
-        <view class="practice-name">钢琴听音</view>
-        <view class="practice-desc">听音辨音</view>
-      </view>
+    </view>
+  </view>
+
+  <!-- 听感训练 -->
+  <view class="section">
+    <view class="section-header">
+      <view class="section-title">听感训练</view>
+      <view class="section-subtitle">培养好的音感</view>
+    </view>
+    <view class="practice-grid">
       <view class="practice-card" bindtap="goToInterval">
         <view class="practice-icon interval-icon">
           <text>I</text>
         </view>
-        <view class="practice-name">分辨音程</view>
-        <view class="practice-desc">敬请期待</view>
+        <view class="practice-name">音程训练</view>
+        <view class="practice-desc">分辨音程关系</view>
+      </view>
+      <view class="practice-card" bindtap="goToDrum">
+        <view class="practice-icon drum-icon">
+          <text>D</text>
+        </view>
+        <view class="practice-name">鼓声训练</view>
+        <view class="practice-desc">感受鼓声律动</view>
       </view>
     </view>
   </view>
@@ -96,12 +111,6 @@
       <view class="section-subtitle">实用辅助功能</view>
     </view>
     <view class="tools-grid">
-      <view class="tool-card" bindtap="goToMetronome">
-        <view class="tool-icon metronome-icon">
-          <text>M</text>
-        </view>
-        <view class="tool-name">节拍器</view>
-      </view>
       <view class="tool-card" bindtap="goToTuner">
         <view class="tool-icon tuner-icon">
           <text>T</text>
@@ -113,6 +122,12 @@
           <text>G</text>
         </view>
         <view class="tool-name">指板图</view>
+      </view>
+      <view class="tool-card" bindtap="goToSpectrum">
+        <view class="tool-icon spectrum-icon">
+          <text>P</text>
+        </view>
+        <view class="tool-name">频率分析</view>
       </view>
       <view class="tool-card" bindtap="goToChord">
         <view class="tool-icon chord-icon">
@@ -131,4 +146,5 @@
       <view class="tip-text">每天坚持练习15分钟，一个月后你会发现明显进步！</view>
     </view>
   </view>
+
 </view>

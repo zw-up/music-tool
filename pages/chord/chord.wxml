@@ -1,0 +1,135 @@
+<!--pages/chord/chord.wxml-->
+<view class="container">
+  <!-- 当前和弦显示 -->
+  <view class="chord-display">
+    <view class="chord-name">{{currentChord.name}}</view>
+    <view class="chord-fullname">{{currentChord.fullName}}</view>
+    <view class="chord-notes">
+      <text class="notes-label">组成音：</text>
+      <text class="notes-list">{{chordNotes}}</text>
+    </view>
+  </view>
+
+  <!-- 吉他指法图 -->
+  <view class="fretboard-section">
+    <view class="section-title">吉他指法</view>
+    <view class="guitar-diagram" wx:if="{{guitarShape}}">
+      <!-- 琴枕 -->
+      <view class="nut" wx:if="{{!guitarShape.barres.length || guitarShape.barres[0].fret > 1}}"></view>
+      <view class="fret-number-left" wx:if="{{guitarShape.barres.length && guitarShape.barres[0].fret > 1}}">
+        {{guitarShape.barres[0].fret}}
+      </view>
+
+      <!-- 指板 -->
+      <view class="fretboard">
+        <!-- 弦 -->
+        <view class="strings">
+          <view class="string" wx:for="{{6}}" wx:key="*this"></view>
+        </view>
+
+        <!-- 品柱 -->
+        <view class="frets">
+          <view class="fret" wx:for="{{5}}" wx:key="*this"></view>
+        </view>
+
+        <!-- 横按标记 -->
+        <view class="barre" wx:for="{{guitarShape.barres}}" wx:key="fret"
+              style="top: {{(item.from - 1) * 16.66}}%; height: {{(item.to - item.from + 1) * 16.66}}%; left: {{(item.fret - (guitarShape.barres[0].fret || 1)) * 20 + 10}}%;">
+        </view>
+
+        <!-- 按弦点 -->
+        <view class="finger-dots">
+          <view wx:for="{{guitarShape.frets}}" wx:key="index" wx:for-index="stringIdx">
+            <!-- 不弹标记 -->
+            <view class="mute-mark" wx:if="{{item === -1}}"
+                  style="top: {{stringIdx * 16.66 + 8.33}}%;">✕</view>
+            <!-- 空弦标记 -->
+            <view class="open-mark" wx:if="{{item === 0}}"
+                  style="top: {{stringIdx * 16.66 + 8.33}}%;">○</view>
+            <!-- 按弦点 -->
+            <view class="dot" wx:if="{{item > 0}}"
+                  style="top: {{stringIdx * 16.66 + 8.33}}%; left: {{(item - (guitarShape.barres[0].fret || 1) + 0.5) * 20 + 10}}%;">
+              <text class="finger-num" wx:if="{{guitarShape.fingers[stringIdx] > 0}}">{{guitarShape.fingers[stringIdx]}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 弦名标签 -->
+      <view class="string-labels">
+        <text wx:for="{{guitarTuning}}" wx:key="string">{{item.note}}</text>
+      </view>
+    </view>
+
+    <!-- 无指法提示 -->
+    <view class="no-shape" wx:if="{{!guitarShape}}">
+      <text>暂无此和弦的常用指法</text>
+      <text class="hint">可尝试使用移调夹或其他把位</text>
+    </view>
+
+    <!-- 播放按钮 -->
+    <view class="play-btn {{isPlaying ? 'playing' : ''}}" bindtap="playChord">
+      <text class="play-icon">{{isPlaying ? '♪' : '▶'}}</text>
+      <text>{{isPlaying ? '播放中...' : '播放和弦'}}</text>
+    </view>
+  </view>
+
+  <!-- 根音选择 -->
+  <view class="root-section">
+    <view class="section-title">根音</view>
+    <view class="root-grid">
+      <view class="root-btn {{selectedRoot === item ? 'active' : ''}}"
+            wx:for="{{rootNotes}}" wx:key="*this"
+            bindtap="selectRoot" data-root="{{item}}">
+        {{item}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 和弦类型分类 -->
+  <view class="category-section">
+    <scroll-view class="category-scroll" scroll-x>
+      <view class="category-btn {{selectedCategory === item.key ? 'active' : ''}}"
+            wx:for="{{chordCategories}}" wx:key="key"
+            bindtap="selectCategory" data-category="{{item.key}}">
+        {{item.name}}
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 和弦类型选择 -->
+  <view class="type-section">
+    <view class="section-title">和弦类型</view>
+    <view class="type-grid">
+      <view class="type-btn {{selectedChordType.name === item.name ? 'active' : ''}}"
+            wx:for="{{filteredChordTypes}}" wx:key="name"
+            bindtap="selectChordType" data-type="{{item.name}}">
+        <text class="type-symbol">{{selectedRoot}}{{item.name || 'M'}}</text>
+        <text class="type-name">{{item.fullName}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 和弦知识 -->
+  <view class="info-section">
+    <view class="info-title">和弦构成说明</view>
+    <view class="info-grid">
+      <view class="info-item">
+        <text class="info-label">大三和弦</text>
+        <text class="info-value">根音 + 大三度 + 纯五度</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">小三和弦</text>
+        <text class="info-value">根音 + 小三度 + 纯五度</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">属七和弦</text>
+        <text class="info-value">大三和弦 + 小七度</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">大七和弦</text>
+        <text class="info-value">大三和弦 + 大七度</text>
+      </view>
+    </view>
+  </view>
+</view>

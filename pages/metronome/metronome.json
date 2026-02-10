@@ -1,6 +1,4 @@
 {
   "usingComponents": {},
-  "navigationBarTitleText": "节拍器",
-  "navigationStyle": "custom",
-  "pageOrientation": "auto"
+  "navigationBarTitleText": "节拍器"
 }

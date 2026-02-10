@@ -1,34 +1,88 @@
 <!--pages/staffreading/staffreading.wxml-->
 <view class="container">
-  <!-- 顶部栏 -->
-  <view class="header">
-    <view class="back-btn" bindtap="goBack">
-      <text class="back-icon">←</text>
-      <text>返回</text>
-    </view>
-    <view class="title">五线谱识谱</view>
-    <view class="placeholder"></view>
-  </view>
 
-  <!-- 模式切换 -->
-  <view class="mode-switch">
+  <!-- 模式切换（一级目录，更显眼） -->
+  <view class="mode-switch-panel">
     <view class="mode-btn {{mode === 'note' ? 'active' : ''}}" bindtap="switchMode" data-mode="note">
-      <text>音符识别</text>
+      <text class="mode-icon">♪</text>
+      <text class="mode-name">辨识音符</text>
     </view>
     <view class="mode-btn {{mode === 'keysig' ? 'active' : ''}}" bindtap="switchMode" data-mode="keysig">
-      <text>调号识别</text>
+      <text class="mode-icon keysig-icon">𝄞</text>
+      <text class="mode-name">辨识调号</text>
+    </view>
+    <view class="mode-btn {{mode === 'scale' ? 'active' : ''}}" bindtap="switchMode" data-mode="scale">
+      <text class="mode-icon">🎹</text>
+      <text class="mode-name">辨识调内音</text>
     </view>
   </view>
 
-  <!-- 谱号切换 (仅音符模式显示) -->
-  <view class="clef-switch" wx:if="{{mode === 'note'}}">
-    <view class="clef-btn {{clef === 'treble' ? 'active' : ''}}" bindtap="switchClef" data-clef="treble">
-      <text class="clef-symbol">𝄞</text>
-      <text>高音谱</text>
+  <!-- 整合的设置面板 -->
+  <view class="settings-panel">
+    <!-- 模式选择（音符模式专用：音名/简谱） -->
+    <view class="setting-row" wx:if="{{mode === 'note'}}">
+      <text class="setting-label">模式</text>
+      <view class="setting-options">
+        <view class="option-btn display-option {{noteDisplayType === 'noteName' ? 'active' : ''}}" bindtap="switchNoteDisplayType" data-type="noteName">音名</view>
+        <view class="option-btn display-option {{noteDisplayType === 'solfa' ? 'active' : ''}}" bindtap="switchNoteDisplayType" data-type="solfa">简谱</view>
+      </view>
     </view>
-    <view class="clef-btn {{clef === 'bass' ? 'active' : ''}}" bindtap="switchClef" data-clef="bass">
-      <text class="clef-symbol">𝄢</text>
-      <text>低音谱</text>
+
+    <!-- 谱号选择 (音符识别和调号判断模式显示) -->
+    <view class="setting-row" wx:if="{{mode === 'note' || mode === 'keysig'}}">
+      <text class="setting-label">谱号</text>
+      <view class="setting-options">
+        <view class="option-btn clef-option {{clef === 'treble' ? 'active' : ''}}" bindtap="switchClef" data-clef="treble">
+          <text class="option-icon">𝄞</text>
+          <text>高音谱</text>
+        </view>
+        <view class="option-btn clef-option {{clef === 'bass' ? 'active' : ''}}" bindtap="switchClef" data-clef="bass">
+          <text class="option-icon">𝄢</text>
+          <text>低音谱</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 难度级别 -->
+    <view class="setting-row">
+      <text class="setting-label">难度</text>
+      <view class="setting-options">
+        <view class="option-btn difficulty-option {{difficulty === 'basic' ? 'active basic-active' : ''}}" bindtap="switchDifficulty" data-difficulty="basic">
+          <text class="option-icon">☆</text>
+          <text>初阶</text>
+        </view>
+        <view class="option-btn difficulty-option {{difficulty === 'advanced' ? 'active advanced-active' : ''}}" bindtap="switchDifficulty" data-difficulty="advanced">
+          <text class="option-icon">★</text>
+          <text>高阶</text>
+        </view>
+        <view class="help-btn" bindtap="showDifficultyInfo">?</view>
+      </view>
+    </view>
+
+    <!-- 收藏操作 -->
+    <view class="setting-row favorite-row">
+      <view class="favorite-actions">
+        <view class="fav-btn {{showFavoritePanel ? 'active' : ''}}" bindtap="toggleFavoritePanel" wx:if="{{favorites.length > 0}}">
+          <text>★ 收藏夹</text>
+        </view>
+        <view class="fav-btn save" bindtap="saveToFavorite">
+          <text>+ 收藏当前</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 收藏面板 -->
+  <view class="favorite-panel" wx:if="{{showFavoritePanel && favorites.length > 0}}">
+    <view class="panel-title">我的收藏</view>
+    <view class="panel-list">
+      <view class="panel-item" wx:for="{{favorites}}" wx:key="id">
+        <view class="panel-item-main" bindtap="loadFavorite" data-id="{{item.id}}">
+          <text class="panel-item-summary">{{item.summary}}</text>
+          <text class="panel-item-time">{{item.createTime}}</text>
+        </view>
+        <view class="panel-item-delete" catchtap="deleteFavorite" data-id="{{item.id}}">×</view>
+      </view>
     </view>
   </view>
 
@@ -40,58 +94,113 @@
         <text class="clef-large">{{clef === 'treble' ? '𝄞' : '𝄢'}}</text>
       </view>
 
-      <!-- 五线谱线条 -->
-      <view class="staff-lines">
-        <view class="staff-line" wx:for="{{staffLines}}" wx:key="*this"></view>
-      </view>
+      <!-- 五线谱线条容器 -->
+      <view class="staff-lines-container">
+        <!-- 上加线（橙色） -->
+        <view
+          class="staff-line ledger-line"
+          wx:for="{{upperLedgerLines}}"
+          wx:key="*this"
+          style="bottom: {{120 + item * 18}}rpx;"
+        ></view>
 
-      <!-- 音符显示 -->
-      <view class="note-container" wx:if="{{currentNote}}">
-        <!-- 下加线 (position -2 时显示) -->
-        <view class="ledger-line" wx:if="{{notePosition <= -2}}" style="bottom: {{20 + (-2) * 20}}rpx;"></view>
-        <!-- 上加线 (position 10 时显示) -->
-        <view class="ledger-line" wx:if="{{notePosition >= 10}}" style="bottom: {{20 + 10 * 20}}rpx;"></view>
-        <!-- 音符 -->
-        <view class="note {{answered ? (isCorrect ? 'correct' : 'wrong') : ''}}" style="bottom: {{20 + notePosition * 20}}rpx;">
-          <view class="note-head"></view>
-          <view class="note-stem"></view>
+        <!-- 五条主线（黑色） -->
+        <view
+          class="staff-line main-line"
+          wx:for="{{mainStaffLines}}"
+          wx:key="*this"
+          style="bottom: {{120 + item * 18}}rpx;"
+        ></view>
+
+        <!-- 下加线（橙色） -->
+        <view
+          class="staff-line ledger-line"
+          wx:for="{{lowerLedgerLines}}"
+          wx:key="*this"
+          style="bottom: {{120 + item * 18}}rpx;"
+        ></view>
+
+        <!-- 音符显示 -->
+        <view class="note-container" wx:if="{{currentNote}}">
+          <view class="note {{answered ? (isCorrect ? 'correct' : 'wrong') : ''}} {{currentNote.onLine ? 'on-line' : 'in-space'}}" style="bottom: {{120 + notePosition * 18}}rpx;">
+            <view class="note-head"></view>
+            <view class="note-stem"></view>
+          </view>
         </view>
       </view>
     </view>
   </view>
 
-  <!-- 五线谱区域 - 调号模式 -->
+  <!-- 五线谱区域 - 调号判断模式 -->
   <view class="staff-area keysig-area" wx:if="{{mode === 'keysig' && currentKeySignature}}">
     <view class="staff">
       <!-- 谱号 -->
       <view class="clef-display">
-        <text class="clef-large">𝄞</text>
+        <text class="clef-large">{{clef === 'treble' ? '𝄞' : '𝄢'}}</text>
       </view>
 
-      <!-- 五线谱线条 -->
-      <view class="staff-lines">
-        <view class="staff-line" wx:for="{{staffLines}}" wx:key="*this"></view>
-      </view>
+      <!-- 五线谱线条容器 -->
+      <view class="staff-lines-container">
+        <!-- 上加线（橙色） -->
+        <view
+          class="staff-line ledger-line"
+          wx:for="{{keysigUpperLedgerLines}}"
+          wx:key="*this"
+          style="bottom: {{120 + item * 18}}rpx;"
+        ></view>
 
-      <!-- 调号显示 -->
-      <view class="key-signature">
-        <view class="accidental-container">
-          <block wx:if="{{currentKeySignature.isSharp}}">
-            <text
-              class="accidental sharp {{answered ? (isCorrect ? 'correct' : 'wrong') : ''}}"
-              wx:for="{{currentKeySignature.positions}}"
-              wx:key="*this"
-              style="bottom: {{20 + item * 20}}rpx; left: {{index * 28 + 20}}rpx;"
-            >♯</text>
-          </block>
-          <block wx:else>
-            <text
-              class="accidental flat {{answered ? (isCorrect ? 'correct' : 'wrong') : ''}}"
-              wx:for="{{currentKeySignature.positions}}"
-              wx:key="*this"
-              style="bottom: {{20 + item * 20}}rpx; left: {{index * 28 + 20}}rpx;"
-            >♭</text>
-          </block>
+        <!-- 五条主线 -->
+        <view
+          class="staff-line main-line"
+          wx:for="{{mainStaffLines}}"
+          wx:key="*this"
+          style="bottom: {{120 + item * 18}}rpx;"
+        ></view>
+
+        <!-- 下加线（橙色） -->
+        <view
+          class="staff-line ledger-line"
+          wx:for="{{keysigLowerLedgerLines}}"
+          wx:key="*this"
+          style="bottom: {{120 + item * 18}}rpx;"
+        ></view>
+
+        <!-- 调号显示 -->
+        <view class="key-signature">
+          <view class="accidental-container">
+            <block wx:if="{{currentKeySignature.isSharp}}">
+              <text
+                class="accidental sharp {{index === currentKeySignature.positions.length - 1 ? 'key-hint' : ''}}"
+                wx:for="{{currentKeySignature.positions}}"
+                wx:key="*this"
+                style="bottom: {{120 + item * 18}}rpx; left: {{index * 28 + 20}}rpx;"
+                bindtap="showAccidentalNote"
+                data-index="{{index}}"
+                data-is-key="{{index === currentKeySignature.positions.length - 1}}"
+              >♯</text>
+            </block>
+            <block wx:else>
+              <text
+                class="accidental flat {{(currentKeySignature.positions.length >= 2 && index === currentKeySignature.positions.length - 2) || currentKeySignature.positions.length === 1 ? 'key-hint' : ''}}"
+                wx:for="{{currentKeySignature.positions}}"
+                wx:key="*this"
+                style="bottom: {{120 + item * 18}}rpx; left: {{index * 28 + 20}}rpx;"
+                bindtap="showAccidentalNote"
+                data-index="{{index}}"
+                data-is-key="{{currentKeySignature.positions.length >= 2 && index === currentKeySignature.positions.length - 2}}"
+              >♭</text>
+            </block>
+          </view>
+          <!-- 音名提示气泡 -->
+          <view class="note-tooltip" wx:if="{{showAccidentalTooltip}}" style="bottom: {{tooltipBottom}}rpx; left: {{tooltipLeft}}rpx;">
+            <text>{{tooltipNoteName}}(</text>
+            <view class="solfege-wrapper">
+              <text class="solfege-dot-top" wx:if="{{tooltipOctaveType === 'high'}}">•</text>
+              <text class="solfege-num">{{tooltipSolfege}}</text>
+              <text class="solfege-dot-bottom" wx:if="{{tooltipOctaveType === 'low'}}">•</text>
+            </view>
+            <text>)</text>
+          </view>
         </view>
       </view>
     </view>
@@ -100,6 +209,89 @@
     <view class="keysig-hint">
       <text wx:if="{{currentKeySignature.isSharp}}">{{currentKeySignature.sharps || currentKeySignature.positions.length}}个升号</text>
       <text wx:else>{{currentKeySignature.flats || currentKeySignature.positions.length}}个降号</text>
+    </view>
+
+    <!-- 口诀提示（C调和F调除外） -->
+    <view class="keysig-formula" wx:if="{{!answered}}">
+      <view class="formula-item" wx:if="{{currentKeySignature.isSharp}}">
+        <text class="formula-label">提示：</text>
+        <text class="formula-text">最后一个升号({{currentKeySignature.lastAccidentalPos}}) + 半音 = 调名</text>
+      </view>
+      <view class="formula-item" wx:elif="{{currentKeySignature.positions.length > 1}}">
+        <text class="formula-label">提示：</text>
+        <text class="formula-text">倒数第二个降号({{currentKeySignature.secondLastAccidentalPos}}) = 调名</text>
+      </view>
+      <view class="formula-item" wx:elif="{{currentKeySignature.positions.length === 1}}">
+        <text class="formula-label">提示：</text>
+        <text class="formula-text">只有1个降号(♭B)的是F大调</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 调号识别 - 填空题模式 -->
+  <view class="scale-area" wx:if="{{mode === 'scale' && currentScale}}">
+    <!-- 调号信息 -->
+    <view class="scale-header">
+      <view class="scale-title">
+        <text class="scale-name-label">{{currentScale.name}}音阶，请填空：</text>
+      </view>
+      <view class="scale-info">
+        <text wx:if="{{currentScale.type === 'sharp'}}">{{currentScale.accidentals}}个升号</text>
+        <text wx:elif="{{currentScale.type === 'flat'}}">{{currentScale.accidentals}}个降号</text>
+        <text wx:else>无升降号</text>
+      </view>
+    </view>
+
+    <!-- 填空题显示 -->
+    <view class="scale-display fill-display">
+      <!-- 音符行（含填空） -->
+      <view class="scale-row notes-row">
+        <view
+          class="scale-item fill-item {{fillBlankMap[index] ? 'blank' : ''}} {{currentFillIndex === index ? 'selected' : ''}} {{fillStatus[index] === 'correct' ? 'correct' : ''}} {{fillStatus[index] === 'wrong' ? 'wrong' : ''}}"
+          wx:for="{{8}}"
+          wx:key="index"
+          bindtap="selectFillBlank"
+          data-index="{{index}}"
+        >
+          <text class="scale-note" wx:if="{{!fillBlankMap[index]}}">{{displayNotes[index]}}</text>
+          <text class="scale-note fill-note" wx:elif="{{fillAnswers[index]}}">{{fillAnswers[index]}}</text>
+          <text class="scale-note blank-placeholder" wx:else>?</text>
+        </view>
+      </view>
+
+      <!-- 验证提示 -->
+      <view class="fill-validation" wx:if="{{fillValidationMsg}}">
+        <text class="validation-msg wrong">{{fillValidationMsg}}</text>
+      </view>
+
+      <!-- 进度提示 -->
+      <view class="fill-progress" wx:if="{{!answered && fillBlanks.length > 0}}">
+        <text class="progress-text">已完成 {{fillCorrectCount}}/{{fillBlanks.length}}</text>
+        <view class="progress-bar">
+          <view class="progress-fill" style="width: {{fillCorrectCount / fillBlanks.length * 100}}%;"></view>
+        </view>
+      </view>
+
+      <!-- 正确答案行（答题后显示） -->
+      <view class="scale-row correct-row" wx:if="{{answered && !isCorrect}}">
+        <view class="scale-item" wx:for="{{scaleNotes}}" wx:key="index">
+          <text class="correct-note">{{item}}</text>
+        </view>
+      </view>
+
+      <!-- 音程关系行 -->
+      <view class="scale-row intervals-row">
+        <view class="interval-item" wx:for="{{intervals}}" wx:key="index">
+          <text class="interval-text">{{item}}</text>
+        </view>
+      </view>
+
+      <!-- 首调数字行 -->
+      <view class="scale-row solfege-row">
+        <view class="scale-item" wx:for="{{solfegeNumbers}}" wx:key="index">
+          <text class="solfege-number">{{item}}</text>
+        </view>
+      </view>
     </view>
   </view>
 
@@ -128,19 +320,40 @@
       <text class="hint-value {{currentNote.onLine ? 'on-line' : 'in-space'}}">{{currentNote.posDesc}}</text>
       <text class="hint-type">({{currentNote.onLine ? '线上' : '线间'}})</text>
     </view>
-    <view class="answer-grid">
+    <!-- 音名模式 -->
+    <view class="answer-grid" wx:if="{{noteDisplayType === 'noteName'}}">
       <view
         class="answer-btn"
-        wx:for="{{['C', 'D', 'E', 'F', 'G', 'A', 'B']}}"
-        wx:key="*this"
+        wx:for="{{noteAnswerOptions}}"
+        wx:key="note"
         bindtap="selectAnswer"
-        data-note="{{item}}"
-      >{{item}}</view>
+        data-note="{{item.note}}"
+      >{{item.note}}</view>
     </view>
-    <view class="play-btn" bindtap="playCurrentNote">播放音符</view>
+    <!-- 简谱模式（数字带八度标记） -->
+    <view class="answer-grid solfa-grid" wx:if="{{noteDisplayType === 'solfa'}}">
+      <view
+        class="answer-btn solfa-answer"
+        wx:for="{{solfaAnswerOptions}}"
+        wx:key="note"
+        bindtap="selectAnswer"
+        data-note="{{item.note}}"
+      >
+        <view class="solfa-answer-wrapper">
+          <text class="solfa-dot-top" wx:if="{{item.octaveType === 'high'}}">•</text>
+          <text class="solfa-name">{{item.num}}</text>
+          <text class="solfa-dot-bottom" wx:if="{{item.octaveType === 'low'}}">•</text>
+        </view>
+      </view>
+    </view>
+    <view class="answer-actions">
+      <view class="play-btn" bindtap="playCurrentNote">播放音符</view>
+      <view class="show-answer-btn" bindtap="peekAnswer">查看答案</view>
+      <view class="skip-btn" bindtap="nextQuestion">下一题</view>
+    </view>
   </view>
 
-  <!-- 答案选项 - 调号模式 -->
+  <!-- 答案选项 - 调号判断模式 -->
   <view class="answer-section" wx:if="{{mode === 'keysig' && !answered && currentKeySignature}}">
     <view class="answer-prompt">这是什么调？</view>
     <view class="answer-grid keysig-grid">
@@ -152,15 +365,427 @@
         data-key="{{item}}"
       >{{item}}</view>
     </view>
+    <view class="answer-actions">
+      <view class="show-answer-btn" bindtap="peekAnswer">查看答案</view>
+      <view class="skip-btn" bindtap="nextQuestion">下一题</view>
+    </view>
+  </view>
+
+  <!-- 答案选项 - 调号识别填空题 -->
+  <view class="answer-section" wx:if="{{mode === 'scale' && !answered && currentScale}}">
+    <view class="answer-prompt" wx:if="{{currentFillIndex >= 0}}">请填入第 {{currentFillIndex + 1}} 个音符</view>
+    <view class="answer-prompt" wx:else>填空完成！</view>
+    <view class="answer-grid fill-grid">
+      <view
+        class="answer-btn fill-answer"
+        wx:for="{{fillOptions}}"
+        wx:key="*this"
+        bindtap="fillAnswer"
+        data-note="{{item}}"
+      >{{item}}</view>
+    </view>
+    <view class="answer-actions">
+      <view class="show-answer-btn" bindtap="peekAnswer">查看答案</view>
+      <view class="skip-btn" bindtap="nextQuestion">下一题</view>
+    </view>
   </view>
 
   <!-- 反馈区域 -->
   <view class="feedback-section" wx:if="{{answered}}">
-    <view class="feedback {{isCorrect ? 'correct' : 'wrong'}}">
-      <text class="feedback-icon">{{isCorrect ? '✓' : '✗'}}</text>
-      <text wx:if="{{isCorrect}}">正确！答案是 {{correctAnswer}}</text>
-      <text wx:else>错误！正确答案是 {{correctAnswer}}</text>
+    <view class="feedback {{isCorrect ? 'correct' : (isPeeked ? 'peeked' : 'wrong')}}">
+      <text class="feedback-icon" wx:if="{{!isPeeked}}">{{isCorrect ? '✓' : '✗'}}</text>
+      <text class="feedback-icon" wx:if="{{isPeeked}}">📖</text>
+      <block wx:if="{{mode === 'scale'}}">
+        <text wx:if="{{isCorrect}}">全部正确！</text>
+        <text wx:elif="{{isPeeked}}">正确答案如下</text>
+        <text wx:elif="{{showAnswer}}">正确答案已显示</text>
+        <text wx:else>答对{{fillCorrectCount}}/{{fillBlanks.length}}个</text>
+      </block>
+      <block wx:else>
+        <text wx:if="{{isCorrect}}">正确！</text>
+        <text wx:elif="{{isPeeked}}">正确答案：{{correctAnswer}}</text>
+        <text wx:elif="{{showAnswer}}">正确答案：{{correctAnswer}}</text>
+        <text wx:else>错误</text>
+      </block>
     </view>
-    <view class="next-btn" bindtap="nextQuestion">下一题</view>
+
+    <!-- 答错时显示位置提示（音符模式） -->
+    <view class="position-hint wrong-hint" wx:if="{{!isCorrect && mode === 'note' && currentNote}}">
+      <text class="hint-label">位置提示：</text>
+      <text class="hint-value {{currentNote.onLine ? 'on-line' : 'in-space'}}">{{currentNote.posDesc}}</text>
+      <text class="hint-type">({{currentNote.onLine ? '线上' : '线间'}})</text>
+    </view>
+
+    <!-- 填空题显示正确答案 -->
+    <view class="correct-answer-panel" wx:if="{{!isCorrect && showAnswer && mode === 'scale'}}">
+      <view class="correct-answer-title">正确答案：</view>
+      <view class="correct-answer-notes">
+        <text class="correct-note-item" wx:for="{{scaleNotes}}" wx:key="index">{{item}}</text>
+      </view>
+    </view>
+
+    <!-- 答错时显示操作按钮 -->
+    <view class="feedback-buttons" wx:if="{{!isCorrect}}">
+      <view class="retry-btn" bindtap="retryQuestion">重试</view>
+      <view class="show-answer-btn" bindtap="showCorrectAnswer" wx:if="{{!showAnswer}}">查看答案</view>
+      <view class="next-btn secondary" bindtap="nextQuestion">下一题</view>
+    </view>
+
+    <!-- 调号模式答对后显示调内所有音 -->
+    <view class="scale-notes-panel" wx:if="{{isCorrect && mode === 'keysig' && currentKeySignature}}">
+      <view class="scale-notes-title">{{currentKeySignature.name}}音阶：</view>
+      <view class="scale-notes-list">
+        <text class="scale-note-item" wx:for="{{currentKeySignature.scaleNotes}}" wx:key="index">{{item}}</text>
+      </view>
+    </view>
+
+    <!-- 答对时只显示下一题按钮 -->
+    <view class="next-btn" wx:if="{{isCorrect}}" bindtap="nextQuestion">下一题</view>
+  </view>
+
+  <!-- 历史记录（放在参考表上方） -->
+  <view class="history-section" wx:if="{{historyRecords.length > 0 && mode === 'note'}}">
+    <view class="history-title">最近练习</view>
+    <view class="history-list">
+      <view class="history-item" wx:for="{{historyRecords}}" wx:key="id">
+        <view class="history-item-main" bindtap="loadHistory" data-id="{{item.id}}">
+          <text class="history-item-summary">{{item.summary}}</text>
+          <text class="history-item-time">{{item.createTime}}</text>
+        </view>
+        <view class="history-item-delete" catchtap="deleteHistory" data-id="{{item.id}}">×</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 历史记录（辨识调号模式，放在调号口诀上方） -->
+  <view class="history-section" wx:if="{{historyRecords.length > 0 && mode === 'keysig'}}">
+    <view class="history-title">最近练习</view>
+    <view class="history-list">
+      <view class="history-item" wx:for="{{historyRecords}}" wx:key="id">
+        <view class="history-item-main" bindtap="loadHistory" data-id="{{item.id}}">
+          <text class="history-item-summary">{{item.summary}}</text>
+          <text class="history-item-time">{{item.createTime}}</text>
+        </view>
+        <view class="history-item-delete" catchtap="deleteHistory" data-id="{{item.id}}">×</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 调号口诀参考（辨识调号模式） -->
+  <view class="reference-section" wx:if="{{mode === 'keysig'}}">
+    <view class="reference-header" bindtap="toggleKeysigReference">
+      <text class="reference-title">调号口诀</text>
+      <text class="reference-toggle">{{showKeysigReference ? '收起 ▲' : '展开 ▼'}}</text>
+    </view>
+
+    <view class="reference-content" wx:if="{{showKeysigReference}}">
+      <!-- 升号调口诀 -->
+      <view class="ref-clef-section">
+        <view class="ref-clef-header">
+          <text class="ref-clef-symbol keysig-symbol">♯</text>
+          <text class="ref-clef-name">升号调判断口诀</text>
+        </view>
+        <view class="ref-tips">
+          <view class="tips-content">
+            <text class="tips-line">升号顺序：F C G D A E B（发财广大爱尔兰）</text>
+            <text class="tips-line tips-highlight">最后一个升号 + 半音 = 调名</text>
+            <text class="tips-line">例：最后升号是F♯ → F♯+半音=G → G大调</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 降号调口诀 -->
+      <view class="ref-clef-section">
+        <view class="ref-clef-header">
+          <text class="ref-clef-symbol keysig-symbol flat-symbol">♭</text>
+          <text class="ref-clef-name">降号调判断口诀</text>
+        </view>
+        <view class="ref-tips">
+          <view class="tips-content">
+            <text class="tips-line">降号顺序：B E A D G C F（与升号相反）</text>
+            <text class="tips-line tips-highlight">倒数第二个降号 = 调名</text>
+            <text class="tips-line">例：有♭B ♭E → 倒数第二是♭B → B♭大调</text>
+            <text class="tips-line">特殊：只有1个降号(♭B) → F大调</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 快速参考表 -->
+      <view class="ref-clef-section">
+        <view class="ref-clef-header">
+          <text class="ref-clef-symbol">📋</text>
+          <text class="ref-clef-name">常用调号速查</text>
+        </view>
+        <view class="keysig-quick-ref">
+          <view class="keysig-ref-row">
+            <text class="keysig-ref-label">升号调：</text>
+            <text class="keysig-ref-item">1♯=G</text>
+            <text class="keysig-ref-item">2♯=D</text>
+            <text class="keysig-ref-item">3♯=A</text>
+            <text class="keysig-ref-item">4♯=E</text>
+          </view>
+          <view class="keysig-ref-row">
+            <text class="keysig-ref-label">降号调：</text>
+            <text class="keysig-ref-item">1♭=F</text>
+            <text class="keysig-ref-item">2♭=B♭</text>
+            <text class="keysig-ref-item">3♭=E♭</text>
+            <text class="keysig-ref-item">4♭=A♭</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 五线谱参考表 -->
+  <view class="reference-section" wx:if="{{mode === 'note'}}">
+    <view class="reference-header" bindtap="toggleReference">
+      <text class="reference-title">五线谱参考</text>
+      <text class="reference-toggle">{{showReference ? '收起 ▲' : '展开 ▼'}}</text>
+    </view>
+
+    <view class="reference-content" wx:if="{{showReference}}">
+      <!-- 高音谱号参考 -->
+      <view class="ref-clef-section">
+        <view class="ref-clef-header">
+          <text class="ref-clef-symbol">𝄞</text>
+          <text class="ref-clef-name">高音谱号 (G谱号)</text>
+        </view>
+        <view class="ref-note-list">
+          <view class="ref-note-item">
+            <text class="ref-position on-line">第一线</text>
+            <text class="ref-note-name">E4</text>
+            <text class="ref-note-desc">Mi</text>
+          </view>
+          <view class="ref-note-item">
+            <text class="ref-position in-space">第三间</text>
+            <text class="ref-note-name">C5</text>
+            <text class="ref-note-desc">高音Do</text>
+          </view>
+          <view class="ref-note-item">
+            <text class="ref-position on-line">第五线</text>
+            <text class="ref-note-name">F5</text>
+            <text class="ref-note-desc">Fa</text>
+          </view>
+          <view class="ref-note-item highlight">
+            <text class="ref-position ledger">下加一线</text>
+            <text class="ref-note-name">C4</text>
+            <text class="ref-note-desc">中央Do</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 低音谱号参考 -->
+      <view class="ref-clef-section">
+        <view class="ref-clef-header">
+          <text class="ref-clef-symbol">𝄢</text>
+          <text class="ref-clef-name">低音谱号 (F谱号)</text>
+        </view>
+        <view class="ref-note-list">
+          <view class="ref-note-item">
+            <text class="ref-position on-line">第一线</text>
+            <text class="ref-note-name">G2</text>
+            <text class="ref-note-desc">Sol</text>
+          </view>
+          <view class="ref-note-item">
+            <text class="ref-position in-space">第二间</text>
+            <text class="ref-note-name">C3</text>
+            <text class="ref-note-desc">低音Do</text>
+          </view>
+          <view class="ref-note-item">
+            <text class="ref-position on-line">第五线</text>
+            <text class="ref-note-name">A3</text>
+            <text class="ref-note-desc">La</text>
+          </view>
+          <view class="ref-note-item highlight">
+            <text class="ref-position ledger">上加一线</text>
+            <text class="ref-note-name">C4</text>
+            <text class="ref-note-desc">中央Do</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 加线说明 -->
+      <view class="ref-legend">
+        <view class="legend-item">
+          <view class="legend-color ledger-color"></view>
+          <text>橙色线 = 加线（在五线谱之外）</text>
+        </view>
+        <view class="legend-item">
+          <view class="legend-color main-color"></view>
+          <text>黑色线 = 五线谱主线</text>
+        </view>
+      </view>
+
+      <!-- 快速记忆口诀 -->
+      <view class="ref-tips">
+        <text class="tips-title">快速记忆</text>
+        <view class="tips-content">
+          <text class="tips-line">高音谱：下加一线是中央C (Do)</text>
+          <text class="tips-line">低音谱：上加一线是中央C (Do)</text>
+          <text class="tips-line">线上音：从下往上 E G B D F（高音谱）</text>
+          <text class="tips-line">间内音：从下往上 F A C E（高音谱）</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 历史记录（辨识调内音模式，放在音阶参考表上方） -->
+  <view class="history-section" wx:if="{{historyRecords.length > 0 && mode === 'scale'}}">
+    <view class="history-title">最近练习</view>
+    <view class="history-list">
+      <view class="history-item" wx:for="{{historyRecords}}" wx:key="id">
+        <view class="history-item-main" bindtap="loadHistory" data-id="{{item.id}}">
+          <text class="history-item-summary">{{item.summary}}</text>
+          <text class="history-item-time">{{item.createTime}}</text>
+        </view>
+        <view class="history-item-delete" catchtap="deleteHistory" data-id="{{item.id}}">×</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 音阶参考表 -->
+  <view class="reference-section" wx:if="{{mode === 'scale'}}">
+    <view class="reference-header" bindtap="toggleScaleReference">
+      <text class="reference-title">音阶参考</text>
+      <text class="reference-toggle">{{showScaleReference ? '收起 ▲' : '展开 ▼'}}</text>
+    </view>
+
+    <view class="reference-content" wx:if="{{showScaleReference}}">
+      <!-- 基本调 -->
+      <view class="ref-clef-section">
+        <view class="ref-clef-header">
+          <text class="ref-clef-symbol">♪</text>
+          <text class="ref-clef-name">基本调（无变化音）</text>
+        </view>
+        <view class="scale-ref-list">
+          <view class="scale-ref-item">
+            <text class="scale-ref-name">C大调</text>
+            <text class="scale-ref-notes">C D E F G A B C</text>
+            <text class="scale-ref-info natural">无升降</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 升号调 -->
+      <view class="ref-clef-section">
+        <view class="ref-clef-header">
+          <text class="ref-clef-symbol">♯</text>
+          <text class="ref-clef-name">升号调</text>
+        </view>
+        <view class="scale-ref-list">
+          <view class="scale-ref-item">
+            <text class="scale-ref-name">G大调</text>
+            <text class="scale-ref-notes">G A B C D E F♯ G</text>
+            <text class="scale-ref-info sharp">1♯</text>
+          </view>
+          <view class="scale-ref-item">
+            <text class="scale-ref-name">D大调</text>
+            <text class="scale-ref-notes">D E F♯ G A B C♯ D</text>
+            <text class="scale-ref-info sharp">2♯</text>
+          </view>
+          <view class="scale-ref-item">
+            <text class="scale-ref-name">A大调</text>
+            <text class="scale-ref-notes">A B C♯ D E F♯ G♯ A</text>
+            <text class="scale-ref-info sharp">3♯</text>
+          </view>
+          <view class="scale-ref-item">
+            <text class="scale-ref-name">E大调</text>
+            <text class="scale-ref-notes">E F♯ G♯ A B C♯ D♯ E</text>
+            <text class="scale-ref-info sharp">4♯</text>
+          </view>
+          <view class="scale-ref-item">
+            <text class="scale-ref-name">B大调</text>
+            <text class="scale-ref-notes">B C♯ D♯ E F♯ G♯ A♯ B</text>
+            <text class="scale-ref-info sharp">5♯</text>
+          </view>
+          <view class="scale-ref-item">
+            <text class="scale-ref-name">F♯大调</text>
+            <text class="scale-ref-notes">F♯ G♯ A♯ B C♯ D♯ E♯ F♯</text>
+            <text class="scale-ref-info sharp">6♯</text>
+          </view>
+          <view class="scale-ref-item">
+            <text class="scale-ref-name">C♯大调</text>
+            <text class="scale-ref-notes">C♯ D♯ E♯ F♯ G♯ A♯ B♯ C♯</text>
+            <text class="scale-ref-info sharp">7♯</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 降号调 -->
+      <view class="ref-clef-section">
+        <view class="ref-clef-header">
+          <text class="ref-clef-symbol">♭</text>
+          <text class="ref-clef-name">降号调</text>
+        </view>
+        <view class="scale-ref-list">
+          <view class="scale-ref-item">
+            <text class="scale-ref-name">F大调</text>
+            <text class="scale-ref-notes">F G A B♭ C D E F</text>
+            <text class="scale-ref-info flat">1♭</text>
+          </view>
+          <view class="scale-ref-item">
+            <text class="scale-ref-name">B♭大调</text>
+            <text class="scale-ref-notes">B♭ C D E♭ F G A B♭</text>
+            <text class="scale-ref-info flat">2♭</text>
+          </view>
+          <view class="scale-ref-item">
+            <text class="scale-ref-name">E♭大调</text>
+            <text class="scale-ref-notes">E♭ F G A♭ B♭ C D E♭</text>
+            <text class="scale-ref-info flat">3♭</text>
+          </view>
+          <view class="scale-ref-item">
+            <text class="scale-ref-name">A♭大调</text>
+            <text class="scale-ref-notes">A♭ B♭ C D♭ E♭ F G A♭</text>
+            <text class="scale-ref-info flat">4♭</text>
+          </view>
+          <view class="scale-ref-item">
+            <text class="scale-ref-name">D♭大调</text>
+            <text class="scale-ref-notes">D♭ E♭ F G♭ A♭ B♭ C D♭</text>
+            <text class="scale-ref-info flat">5♭</text>
+          </view>
+          <view class="scale-ref-item">
+            <text class="scale-ref-name">G♭大调</text>
+            <text class="scale-ref-notes">G♭ A♭ B♭ C♭ D♭ E♭ F G♭</text>
+            <text class="scale-ref-info flat">6♭</text>
+          </view>
+          <view class="scale-ref-item">
+            <text class="scale-ref-name">C♭大调</text>
+            <text class="scale-ref-notes">C♭ D♭ E♭ F♭ G♭ A♭ B♭ C♭</text>
+            <text class="scale-ref-info flat">7♭</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 音程规律 -->
+      <view class="ref-tips">
+        <text class="tips-title">大调音程规律</text>
+        <view class="tips-content">
+          <text class="tips-line">音程模式：全 - 全 - 半 - 全 - 全 - 全 - 半</text>
+          <text class="tips-line">唱名顺序：1 - 2 - 3 - 4 - 5 - 6 - 7 - 1</text>
+          <text class="tips-line">升号顺序：F C G D A E B（升号调依次增加）</text>
+          <text class="tips-line">降号顺序：B E A D G C F（降号调依次增加）</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 难度说明悬浮框 -->
+  <view class="popup-mask" wx:if="{{showDifficultyPopup}}" bindtap="hideDifficultyInfo">
+    <view class="popup-container" catchtap="">
+      <view class="popup-header">
+        <text class="popup-title">{{currentDifficultyInfo.title}} - 练习范围</text>
+      </view>
+      <view class="popup-body">
+        <view class="popup-level-item">
+          <view class="popup-level-badge basic">☆ 初阶</view>
+          <text class="popup-level-desc">{{currentDifficultyInfo.basicDesc}}</text>
+        </view>
+        <view class="popup-level-item">
+          <view class="popup-level-badge advanced">★ 高阶</view>
+          <text class="popup-level-desc">{{currentDifficultyInfo.advancedDesc}}</text>
+        </view>
+      </view>
+      <view class="popup-close-btn" bindtap="hideDifficultyInfo">知道了</view>
+    </view>
   </view>
 </view>

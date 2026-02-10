@@ -213,13 +213,45 @@ Page({
   },
 
   recorderManager: null,
+  _recorderInitialized: false,
 
   onLoad() {
     this.updateTuningConfig()
+    this._initRecorder()
   },
 
   onUnload() {
     this.stopListening()
+    this.recorderManager = null
+    this._recorderInitialized = false
+  },
+
+  // 初始化录音管理器（只执行一次）
+  _initRecorder() {
+    if (this._recorderInitialized) return
+
+    this.recorderManager = wx.getRecorderManager()
+
+    this.recorderManager.onFrameRecorded((res) => {
+      if (this.data.isListening && res.frameBuffer) {
+        this.processAudioFrame(res.frameBuffer)
+      }
+    })
+
+    this.recorderManager.onError((err) => {
+      console.error('录音错误:', err)
+      // 只有在正在录音时才显示错误
+      if (this.data.isListening) {
+        this.setData({ isListening: false })
+        wx.showToast({ title: '录音出错', icon: 'none' })
+      }
+    })
+
+    this.recorderManager.onStop(() => {
+      // 录音正常停止，不做额外处理
+    })
+
+    this._recorderInitialized = true
   },
 
   // 返回
@@ -283,43 +315,46 @@ Page({
     try {
       await wx.authorize({ scope: 'scope.record' })
 
-      this.recorderManager = wx.getRecorderManager()
+      // 确保录音管理器已初始化
+      if (!this._recorderInitialized) {
+        this._initRecorder()
+      }
 
-      this.recorderManager.onFrameRecorded((res) => {
-        if (res.frameBuffer) {
-          this.processAudioFrame(res.frameBuffer)
+      // 如果之前的录音还在，先停止
+      if (this.recorderManager) {
+        try {
+          this.recorderManager.stop()
+        } catch (e) {
+          // 忽略停止时的错误（可能本来就没在录音）
         }
-      })
+      }
 
-      this.recorderManager.onError((err) => {
-        console.error('录音错误:', err)
-        this.setData({ isListening: false })
-        wx.showToast({ title: '录音出错', icon: 'none' })
-      })
+      // 延迟一下再启动，确保上一次录音已完全停止
+      setTimeout(() => {
+        if (!this.data.isListening) return // 用户可能已取消
 
-      this.recorderManager.start({
-        duration: 600000,
-        sampleRate: 44100,
-        numberOfChannels: 1,
-        encodeBitRate: 128000,
-        format: 'pcm',
-        frameSize: 1
-      })
+        this.recorderManager.start({
+          duration: 600000,
+          sampleRate: 44100,
+          numberOfChannels: 1,
+          encodeBitRate: 128000,
+          format: 'pcm',
+          frameSize: 1
+        })
+      }, 200)
 
       this.setData({ isListening: true })
 
     } catch (e) {
       console.error('启动监听失败:', e)
+      this.setData({ isListening: false })
       wx.showToast({ title: '请授权麦克风权限', icon: 'none' })
     }
   },
 
   // 停止监听
   stopListening() {
-    if (this.recorderManager) {
-      this.recorderManager.stop()
-    }
-
+    // 先设置状态，防止 onError 回调再显示错误
     this.setData({
       isListening: false,
       detectedNote: '',
@@ -330,6 +365,14 @@ Page({
       tuneStatus: '',
       volumeLevel: 0
     })
+
+    if (this.recorderManager) {
+      try {
+        this.recorderManager.stop()
+      } catch (e) {
+        // 忽略停止时的错误
+      }
+    }
   },
 
   // 处理音频帧

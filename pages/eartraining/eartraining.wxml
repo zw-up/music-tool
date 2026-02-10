@@ -1,14 +1,5 @@
 <!--pages/eartraining/eartraining.wxml-->
 <view class="container">
-  <!-- 顶部栏 -->
-  <view class="header">
-    <view class="back-btn" bindtap="goBack">
-      <text class="back-icon">←</text>
-      <text>返回</text>
-    </view>
-    <view class="title">钢琴听音</view>
-    <view class="placeholder"></view>
-  </view>
 
   <!-- 模式切换 -->
   <view class="mode-switch">

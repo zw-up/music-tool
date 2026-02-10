@@ -2,11 +2,7 @@
 <view class="container">
   <!-- 顶部 -->
   <view class="header">
-    <view class="back-btn" bindtap="goBack">
-      <text class="back-icon">←</text>
-      <text>返回</text>
-    </view>
-    <view class="title">调音器</view>
+    <view class="header-left"></view>
     <view class="settings-btn" bindtap="toggleSettings">
       <text>设置</text>
     </view>
