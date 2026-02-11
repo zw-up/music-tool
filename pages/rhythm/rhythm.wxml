@@ -37,7 +37,7 @@
 
     <!-- 收藏面板 -->
     <view class="history-panel" wx:if="{{showFavoritePanel}}">
-      <view class="history-title">我的收藏</view>
+      <view class="history-title">我的收藏（{{favoriteRecords.length}}）</view>
       <scroll-view scroll-y class="favorite-scroll">
         <view class="history-list">
           <view class="history-item" wx:for="{{favoriteRecords}}" wx:key="id">
@@ -145,7 +145,7 @@
 
   <!-- 最近练习区域 -->
   <view class="recent-section" wx:if="{{recentRecords.length > 0}}">
-    <view class="recent-title">最近练习</view>
+    <view class="recent-title">最近练习（{{recentRecords.length}}）</view>
     <scroll-view scroll-x class="recent-scroll">
       <view class="recent-list">
         <view class="recent-item" wx:for="{{recentRecords}}" wx:key="id">

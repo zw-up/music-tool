@@ -1037,9 +1037,9 @@ page {
   background: linear-gradient(135deg, #636e72 0%, #2d3436 100%);
 }
 
-/* 数据统计区域 - 左侧底部 */
+/* 数据统计区域 */
 .stats-section {
-  margin-top: auto;
+  margin-top: 4rpx;
   background: rgba(255,255,255,0.1);
   border-radius: 4rpx;
   padding: 4rpx 3rpx;
@@ -1049,8 +1049,9 @@ page {
 .stats-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   padding: 2rpx 0;
+  gap: 4rpx;
 }
 
 .stats-section .stats-title {
@@ -1059,7 +1060,7 @@ page {
   text-align: center;
 }
 
-.stats-toggle {
+.stats-toggle-icon {
   font-size: 8rpx;
   color: rgba(255,255,255,0.4);
 }

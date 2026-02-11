@@ -79,7 +79,7 @@
 
   <!-- 收藏面板 -->
   <view class="favorite-panel" wx:if="{{showFavoritePanel && favorites.length > 0}}">
-    <view class="panel-title">我的收藏</view>
+    <view class="panel-title">我的收藏（{{favorites.length}}）</view>
     <view class="panel-list">
       <view class="panel-item" wx:for="{{favorites}}" wx:key="id">
         <view class="panel-item-main" bindtap="loadFavorite" data-id="{{item.id}}">
@@ -450,7 +450,7 @@
 
   <!-- 历史记录（放在参考表上方） -->
   <view class="history-section" wx:if="{{historyRecords.length > 0 && mode === 'note'}}">
-    <view class="history-title">最近练习</view>
+    <view class="history-title">最近练习（{{historyRecords.length}}）</view>
     <view class="history-list">
       <view class="history-item" wx:for="{{historyRecords}}" wx:key="id">
         <view class="history-item-main" bindtap="loadHistory" data-id="{{item.id}}">
@@ -464,7 +464,7 @@
 
   <!-- 历史记录（辨识调号模式，放在调号口诀上方） -->
   <view class="history-section" wx:if="{{historyRecords.length > 0 && mode === 'keysig'}}">
-    <view class="history-title">最近练习</view>
+    <view class="history-title">最近练习（{{historyRecords.length}}）</view>
     <view class="history-list">
       <view class="history-item" wx:for="{{historyRecords}}" wx:key="id">
         <view class="history-item-main" bindtap="loadHistory" data-id="{{item.id}}">
@@ -636,7 +636,7 @@
 
   <!-- 历史记录（辨识调内音模式，放在音阶参考表上方） -->
   <view class="history-section" wx:if="{{historyRecords.length > 0 && mode === 'scale'}}">
-    <view class="history-title">最近练习</view>
+    <view class="history-title">最近练习（{{historyRecords.length}}）</view>
     <view class="history-list">
       <view class="history-item" wx:for="{{historyRecords}}" wx:key="id">
         <view class="history-item-main" bindtap="loadHistory" data-id="{{item.id}}">

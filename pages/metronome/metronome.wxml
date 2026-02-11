@@ -404,7 +404,7 @@
 
   <!-- 最近练习 -->
   <view class="history-section" wx:if="{{historyRecords.length > 0}}">
-    <view class="history-title">最近练习</view>
+    <view class="history-title">最近练习（{{historyRecords.length}}）</view>
     <view class="history-list">
       <view class="history-item" wx:for="{{historyRecords}}" wx:key="id">
         <view class="history-item-main" bindtap="loadHistory" data-id="{{item.id}}">

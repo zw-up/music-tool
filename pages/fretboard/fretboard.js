@@ -151,7 +151,6 @@ Page({
     // 面板折叠
     panelCollapsed: false,    // 左侧面板是否折叠
     showModePanel: true,      // 训练模式面板是否展开
-    showStatsPanel: true,     // 数据统计面板是否展开
     // 收藏和历史记录
     favorites: [],            // 收藏列表
     historyRecords: [],       // 历史记录
@@ -788,11 +787,6 @@ Page({
   // 切换训练模式面板
   toggleModePanel() {
     this.setData({ showModePanel: !this.data.showModePanel })
-  },
-
-  // 切换数据统计面板
-  toggleStatsPanel() {
-    this.setData({ showStatsPanel: !this.data.showStatsPanel })
   },
 
   // 切换数据统计折叠状态

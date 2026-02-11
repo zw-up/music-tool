@@ -34,13 +34,13 @@
       </view>
     </view>
 
-    <!-- 收藏和历史按钮 -->
+    <!-- 收藏和历史记录按钮 -->
     <view class="side-fav-btns">
       <view class="side-fav-btn {{showFavoritePanel ? 'active' : ''}}" bindtap="toggleFavoritePanel" wx:if="{{favorites.length > 0}}">
         收藏夹
       </view>
       <view class="side-fav-btn history {{showHistoryPanel ? 'active' : ''}}" bindtap="toggleHistoryPanel" wx:if="{{historyRecords.length > 0}}">
-        历史
+        历史记录
       </view>
     </view>
 
@@ -48,7 +48,7 @@
     <view class="stats-section">
       <view class="stats-header" bindtap="toggleStatsCollapse">
         <text class="stats-title">数据统计</text>
-        <text class="stats-toggle">{{statsCollapsed ? '展开' : '收起'}}</text>
+        <text class="stats-toggle-icon">{{statsCollapsed ? '▼' : '▲'}}</text>
       </view>
       <view class="stats-list" wx:if="{{!statsCollapsed}}">
         <view class="stat-row">
