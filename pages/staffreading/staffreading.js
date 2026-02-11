@@ -1511,5 +1511,41 @@ Page({
     wx.setStorageSync(`staffReadingHistory_${mode}`, historyRecords)
     this.setData({ historyRecords })
     wx.showToast({ title: '已删除', icon: 'success' })
+  },
+
+  // ===== 滑动切换模式 =====
+  onTouchStart(e) {
+    this.touchStartX = e.touches[0].clientX
+    this.touchStartY = e.touches[0].clientY
+  },
+
+  onTouchEnd(e) {
+    if (!this.touchStartX) return
+
+    const touchEndX = e.changedTouches[0].clientX
+    const touchEndY = e.changedTouches[0].clientY
+    const deltaX = touchEndX - this.touchStartX
+    const deltaY = touchEndY - this.touchStartY
+
+    // 确保是水平滑动（水平移动距离大于垂直移动距离）
+    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+      const modes = ['note', 'keysig', 'scale']
+      const currentIndex = modes.indexOf(this.data.mode)
+
+      let newIndex
+      if (deltaX < 0) {
+        // 向左滑动，切换到下一个模式
+        newIndex = (currentIndex + 1) % modes.length
+      } else {
+        // 向右滑动，切换到上一个模式
+        newIndex = (currentIndex - 1 + modes.length) % modes.length
+      }
+
+      const newMode = modes[newIndex]
+      this.switchMode({ currentTarget: { dataset: { mode: newMode } } })
+    }
+
+    this.touchStartX = null
+    this.touchStartY = null
   }
 })

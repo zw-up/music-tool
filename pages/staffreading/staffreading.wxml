@@ -1,5 +1,5 @@
 <!--pages/staffreading/staffreading.wxml-->
-<view class="container">
+<view class="container" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
 
   <!-- 模式切换（一级目录，更显眼） -->
   <view class="mode-switch-panel">
@@ -15,6 +15,11 @@
       <text class="mode-icon">🎹</text>
       <text class="mode-name">辨识调内音</text>
     </view>
+  </view>
+
+  <!-- 滑动提示 -->
+  <view class="swipe-hint">
+    <text>← 左右滑动切换模式 →</text>
   </view>
 
   <!-- 整合的设置面板 -->

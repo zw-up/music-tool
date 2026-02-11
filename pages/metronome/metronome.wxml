@@ -187,12 +187,6 @@
     </view>
   </view>
 
-  <!-- 练习统计 -->
-  <view class="stats-section">
-    <text class="stats-label">累计练习时间</text>
-    <text class="stats-value">{{totalPracticeTime}} 分钟</text>
-  </view>
-
   <!-- 强弱选择弹窗 -->
   <view class="beat-type-modal" wx:if="{{showBeatTypeSelector}}" bindtap="closeBeatTypeSelector">
     <view class="beat-type-content" catchtap="">
@@ -420,5 +414,11 @@
         <view class="history-item-delete" catchtap="deleteHistory" data-id="{{item.id}}">×</view>
       </view>
     </view>
+  </view>
+
+  <!-- 练习统计 -->
+  <view class="stats-section">
+    <text class="stats-label">累计练习时长</text>
+    <text class="stats-value">{{totalPracticeTime}} 分钟</text>
   </view>
 </view>

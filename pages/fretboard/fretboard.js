@@ -161,7 +161,10 @@ Page({
     showNoteTooltip: false,   // 是否显示音符提示
     tappedNoteInfo: null,     // 点击的音符信息
     tooltipLeft: 50,          // 提示框水平位置
-    tooltipTop: 50            // 提示框垂直位置
+    tooltipTop: 50,           // 提示框垂直位置
+    tappedDotLeft: 50,        // 点击红点水平位置
+    tappedDotTop: 50,         // 点击红点垂直位置
+    statsCollapsed: true      // 数据统计是否折叠，默认折叠
   },
 
   onLoad(options) {
@@ -576,6 +579,26 @@ Page({
     this.generateTestNote()
   },
 
+  // 退出训练模式
+  exitTraining() {
+    this.setData({
+      selectedNote: null,
+      testNote: null,
+      answered: false,
+      isCorrect: false,
+      revealedNotes: [],
+      showCorrectAnswer: false,
+      allCorrectPositions: [],
+      foundPositions: [],
+      totalPositions: 0,
+      wrongPosition: null,
+      revealedMap: {},
+      noteClassMap: {},
+      answerTime: 0
+    })
+    wx.showToast({ title: '已退出训练', icon: 'none', duration: 1000 })
+  },
+
   // 重试当前题目
   retryQuestion() {
     // 保留已找到的位置，清除错误状态
@@ -772,6 +795,11 @@ Page({
     this.setData({ showStatsPanel: !this.data.showStatsPanel })
   },
 
+  // 切换数据统计折叠状态
+  toggleStatsCollapse() {
+    this.setData({ statsCollapsed: !this.data.statsCollapsed })
+  },
+
   // 设置显示模式
   setDisplayMode(e) {
     const mode = e.currentTarget.dataset.mode
@@ -851,30 +879,37 @@ Page({
       return
     }
 
-    // 计算提示框位置
-    // 水平位置：根据品位计算 (0-13品)
-    const fretPercent = (noteInfo.fret + 0.5) / 14 * 100
-    // 垂直位置：根据弦号计算 (1-6弦)
-    const stringPercent = (noteInfo.stringNum - 0.5) / 6 * 100
+    // 计算位置（相对于指板）
+    // 水平位置：弦号区域约占5%，剩余95%是品位区域
+    const fretAreaStart = 5 // 弦号标签占的百分比
+    const fretPercent = fretAreaStart + (noteInfo.fret + 0.5) / 14 * (100 - fretAreaStart)
 
-    // 调整位置，避免超出边界
+    // 垂直位置：品位标记约占10%，弦区域约占80%，底部标记约占10%
+    const stringsAreaStart = 12 // 顶部品位标记占的百分比
+    const stringsAreaHeight = 78 // 弦区域占的百分比
+    const stringPercent = stringsAreaStart + (noteInfo.stringNum - 0.5) / 6 * stringsAreaHeight
+
+    // 红点位置
+    const tappedDotLeft = fretPercent
+    const tappedDotTop = stringPercent
+
+    // 提示框位置（在红点上方，稍微偏移）
     let tooltipLeft = fretPercent
-    let tooltipTop = stringPercent
+    let tooltipTop = stringPercent - 10
 
-    // 如果太靠左，往右偏移
-    if (tooltipLeft < 15) tooltipLeft = 15
-    // 如果太靠右，往左偏移
-    if (tooltipLeft > 85) tooltipLeft = 85
-    // 如果太靠上，往下偏移
-    if (tooltipTop < 20) tooltipTop = 25
-    // 如果太靠下，往上偏移
-    if (tooltipTop > 80) tooltipTop = 75
+    // 边界处理
+    if (tooltipLeft < 8) tooltipLeft = 8
+    if (tooltipLeft > 92) tooltipLeft = 92
+    if (tooltipTop < stringsAreaStart) tooltipTop = stringPercent + 10
+    if (tooltipTop > 90) tooltipTop = 85
 
     this.setData({
       showNoteTooltip: true,
       tappedNoteInfo: noteInfo,
       tooltipLeft,
-      tooltipTop
+      tooltipTop,
+      tappedDotLeft,
+      tappedDotTop
     })
 
     // 3秒后自动隐藏
@@ -928,11 +963,7 @@ Page({
     }
 
     const modeNames = { letter: '音名', jianpu: '简谱' }
-    const noteName = noteMode === 'jianpu'
-      ? (testNote.jianpuSharp ? '#' + testNote.jianpuNum : testNote.jianpuNum) + '(' + testNote.octaveText + ')'
-      : testNote.noteName + '(' + testNote.octaveText + ')'
-
-    const summary = `${modeNames[noteMode]} · ${noteName}`
+    const summary = modeNames[noteMode]
 
     const record = {
       id: Date.now(),
@@ -947,8 +978,13 @@ Page({
 
     let favorites = wx.getStorageSync('fretboardFavorites') || []
 
-    // 检查是否已存在相同的题目
-    const existIndex = favorites.findIndex(f => f.summary === record.summary)
+    // 检查是否已存在相同的题目（相同midi和模式）
+    const existIndex = favorites.findIndex(f =>
+      f.questionData &&
+      f.questionData.testNote &&
+      f.questionData.testNote.midi === testNote.midi &&
+      f.noteMode === noteMode
+    )
     if (existIndex >= 0) {
       wx.showToast({ title: '已在收藏中', icon: 'none' })
       return
@@ -1020,11 +1056,7 @@ Page({
 
     const { noteMode } = this.data
     const modeNames = { letter: '音名', jianpu: '简谱' }
-    const noteName = noteMode === 'jianpu'
-      ? (note.jianpuSharp ? '#' + note.jianpuNum : note.jianpuNum) + '(' + note.octaveText + ')'
-      : note.noteName + '(' + note.octaveText + ')'
-
-    const summary = `${modeNames[noteMode]} · ${noteName}`
+    const summary = modeNames[noteMode]
 
     const record = {
       id: Date.now(),
