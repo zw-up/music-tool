@@ -3,6 +3,7 @@
 // 音名列表（简谱和音名对照）
 const NOTE_NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B']
 const SOLFA_NAMES = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si']
+const JIANPU_NUMS = ['1', '2', '3', '4', '5', '6', '7']
 
 // 音区定义（相对音感训练用）
 const PITCH_REGIONS = [
@@ -142,6 +143,7 @@ Page({
     answered: false,
     isCorrect: false,
     correctAnswer: '',
+    showedAnswer: false,  // 是否是主动查看答案
     // 答题选项
     intervalOptions: [],
     noteOptions: [],
@@ -206,11 +208,11 @@ Page({
   },
 
   onUnload() {
-    this.saveToHistory()
+    // 页面卸载时不需要额外保存，题目已在生成时保存
   },
 
   onHide() {
-    this.saveToHistory()
+    // 页面隐藏时不需要额外保存，题目已在生成时保存
   },
 
   // 更新音程选项
@@ -242,6 +244,7 @@ Page({
     const options = NOTE_NAMES.map((name, index) => ({
       noteName: name,
       solfa: SOLFA_NAMES[index],
+      jianpu: JIANPU_NUMS[index],
       index: index
     }))
     this.setData({ noteOptions: options })
@@ -250,7 +253,6 @@ Page({
   // 切换模式
   switchMode(e) {
     const mode = e.currentTarget.dataset.mode
-    this.saveToHistory()
 
     const favorites = wx.getStorageSync(`intervalFavorites_${mode}`) || []
     const historyRecords = wx.getStorageSync(`intervalHistory_${mode}`) || []
@@ -361,6 +363,10 @@ Page({
     } else if (this.data.mode === 'melody') {
       this.generateMelodyQuestion()
     }
+    // 题目生成后立即保存到历史记录
+    setTimeout(() => {
+      this.saveToHistory()
+    }, 100)
   },
 
   // 生成识别音程题目
@@ -370,19 +376,18 @@ Page({
     const randomInterval = intervals[Math.floor(Math.random() * intervals.length)]
 
     const degree = randomInterval.degree || Math.ceil(randomInterval.semitones / 2) + 1
-    const note2Index = (note1Index + degree - 1) % 7
+    let note2Index = (note1Index + degree - 1) % 7
 
-    const note1 = {
-      index: note1Index,
-      noteName: NOTE_NAMES[note1Index],
-      solfa: SOLFA_NAMES[note1Index]
+    // 计算note1和note2的八度
+    const note1Octave = 4 // 中音区
+    let note2Octave = 4
+    // 如果note2Index < note1Index，说明跨到下一个八度
+    if (note2Index < note1Index || (note2Index === note1Index && degree > 1)) {
+      note2Octave = 5 // 高音区
     }
 
-    const note2 = {
-      index: note2Index,
-      noteName: NOTE_NAMES[note2Index],
-      solfa: SOLFA_NAMES[note2Index]
-    }
+    const note1 = this.createNoteWithOctave(note1Index, note1Octave)
+    const note2 = this.createNoteWithOctave(note2Index, note2Octave)
 
     this.setData({
       currentQuestion: {
@@ -399,7 +404,7 @@ Page({
 
     if (this.data.playSound) {
       setTimeout(() => {
-        this.playTwoNotes(note1Index, note2Index)
+        this.playTwoNotes(note1Index, note2Index, note1Octave, note2Octave)
       }, 300)
     }
   },
@@ -413,17 +418,16 @@ Page({
     const degree = this.getDegreeFromInterval(randomInterval.name)
     const note2Index = (note1Index + degree - 1) % 7
 
-    const note1 = {
-      index: note1Index,
-      noteName: NOTE_NAMES[note1Index],
-      solfa: SOLFA_NAMES[note1Index]
+    // 计算note1和note2的八度
+    const note1Octave = 4 // 中音区
+    let note2Octave = 4
+    // 如果note2Index < note1Index，说明跨到下一个八度
+    if (note2Index < note1Index || (note2Index === note1Index && degree > 1)) {
+      note2Octave = 5 // 高音区
     }
 
-    const note2 = {
-      index: note2Index,
-      noteName: NOTE_NAMES[note2Index],
-      solfa: SOLFA_NAMES[note2Index]
-    }
+    const note1 = this.createNoteWithOctave(note1Index, note1Octave)
+    const note2 = this.createNoteWithOctave(note2Index, note2Octave)
 
     this.setData({
       currentQuestion: {
@@ -440,7 +444,7 @@ Page({
 
     if (this.data.playSound) {
       setTimeout(() => {
-        this.playNote(note1Index)
+        this.playNote(note1Index, note1Octave)
       }, 300)
     }
   },
@@ -545,7 +549,6 @@ Page({
           answered: true,
           isCorrect: true
         })
-        this.saveToHistory()
       } else {
         this.setData({
           melodyAnswers: newAnswers,
@@ -572,9 +575,9 @@ Page({
       melodyCompleted: true,
       answered: true,
       isCorrect: false,
-      melodyAnswers: [...this.data.melodyCorrectNotes]
+      melodyAnswers: [...this.data.melodyCorrectNotes],
+      showedAnswer: true  // 标记是主动查看答案
     })
-    this.saveToHistory()
   },
 
   // 从音程名称获取度数
@@ -598,20 +601,45 @@ Page({
   },
 
   // 播放两个音符
-  playTwoNotes(note1Index, note2Index, octave = 4) {
-    const midi1 = noteToMidi(note1Index, octave)
-    const midi2 = noteToMidi(note2Index, octave)
+  playTwoNotes(note1Index, note2Index, octave1 = 4, octave2 = 4) {
+    const midi1 = noteToMidi(note1Index, octave1)
+    const midi2 = noteToMidi(note2Index, octave2)
 
-    let freq1 = midiToFrequency(midi1)
-    let freq2 = midiToFrequency(midi2)
-    if (freq2 <= freq1) {
-      freq2 = midiToFrequency(midi2 + 12)
-    }
+    const freq1 = midiToFrequency(midi1)
+    const freq2 = midiToFrequency(midi2)
 
     this.playPianoNote(freq1)
     setTimeout(() => {
       this.playPianoNote(freq2)
     }, 600)
+  },
+
+  // 创建带八度信息的音符对象
+  createNoteWithOctave(noteIndex, octave) {
+    // 计算八度点: octave 3 = 低音(-1), octave 4 = 中音(0), octave 5 = 高音(1)
+    let octaveDots = 0
+    if (octave <= 3) {
+      octaveDots = -(4 - octave) // octave 3 = -1, octave 2 = -2
+    } else if (octave >= 5) {
+      octaveDots = octave - 4 // octave 5 = 1, octave 6 = 2
+    }
+
+    // 生成点数组用于渲染
+    const dotsCount = Math.abs(octaveDots)
+    const octaveDotsArray = []
+    for (let i = 0; i < dotsCount; i++) {
+      octaveDotsArray.push(i)
+    }
+
+    return {
+      index: noteIndex,
+      noteName: NOTE_NAMES[noteIndex],
+      solfa: SOLFA_NAMES[noteIndex],
+      jianpu: JIANPU_NUMS[noteIndex],
+      octave: octave,
+      octaveDots: octaveDots,
+      octaveDotsArray: octaveDotsArray
+    }
   },
 
   // 播放钢琴音符
@@ -650,9 +678,9 @@ Page({
     if (!this.data.playSound) return
 
     if (this.data.mode === 'identify' && this.data.note1 && this.data.note2) {
-      this.playTwoNotes(this.data.note1.index, this.data.note2.index)
+      this.playTwoNotes(this.data.note1.index, this.data.note2.index, this.data.note1.octave, this.data.note2.octave)
     } else if (this.data.mode === 'select' && this.data.note1) {
-      this.playNote(this.data.note1.index)
+      this.playNote(this.data.note1.index, this.data.note1.octave)
     } else if (this.data.mode === 'melody') {
       this.playMelody()
     }
@@ -671,11 +699,11 @@ Page({
     this.setData({
       answered: true,
       isCorrect,
-      correctAnswer: correct
+      correctAnswer: correct,
+      showedAnswer: false  // 是用户主动回答的
     })
 
     wx.vibrateShort({ type: isCorrect ? 'light' : 'heavy' })
-    this.saveToHistory()
   },
 
   // 选择音符答案
@@ -683,35 +711,32 @@ Page({
     if (this.data.answered || !this.data.currentQuestion) return
 
     const answerIndex = e.currentTarget.dataset.index
-    const correctIndex = this.data.currentQuestion.correctNote2.index
-    const isCorrect = answerIndex === correctIndex
+    const correctNote2 = this.data.currentQuestion.correctNote2
+    const isCorrect = answerIndex === correctNote2.index
 
-    const selectedNote = {
-      index: answerIndex,
-      noteName: NOTE_NAMES[answerIndex],
-      solfa: SOLFA_NAMES[answerIndex]
-    }
+    // 使用correctNote2的八度信息创建selectedNote
+    const selectedNote = this.createNoteWithOctave(answerIndex, correctNote2.octave)
 
     this.updateStats(isCorrect)
 
     const displayType = this.data.displayType
     const correctAnswer = displayType === 'solfa'
-      ? this.data.currentQuestion.correctNote2.solfa
-      : this.data.currentQuestion.correctNote2.noteName
+      ? correctNote2.jianpu
+      : correctNote2.noteName
 
     this.setData({
       answered: true,
       isCorrect,
       correctAnswer,
-      note2: selectedNote
+      note2: selectedNote,
+      showedAnswer: false  // 是用户主动回答的
     })
 
     if (this.data.playSound) {
-      this.playNote(answerIndex)
+      this.playNote(answerIndex, correctNote2.octave)
     }
 
     wx.vibrateShort({ type: isCorrect ? 'light' : 'heavy' })
-    this.saveToHistory()
   },
 
   // 更新统计
@@ -733,6 +758,109 @@ Page({
   // 下一题
   nextQuestion() {
     this.startPractice()
+  },
+
+  // 重试当前题目
+  retryQuestion() {
+    const { mode, currentQuestion, note1, note2, melodyNotes, melodyCorrectNotes } = this.data
+
+    if (mode === 'melody') {
+      // 旋律模式：重置答案状态，重新开始
+      this.setData({
+        melodyAnswers: new Array(melodyNotes.length).fill(''),
+        currentMelodyIndex: 0,
+        melodyCompleted: false,
+        answered: false,
+        isCorrect: false
+      })
+      if (this.data.playSound) {
+        this.playMelody()
+      }
+    } else {
+      // 其他模式：重置答案状态
+      this.setData({
+        answered: false,
+        isCorrect: false,
+        note2: mode === 'select' ? null : note2
+      })
+      if (this.data.playSound) {
+        if (mode === 'identify') {
+          const q = this.data.currentQuestion
+          this.playTwoNotes(note1.index, q.note2.index, note1.octave, q.note2.octave)
+        } else if (mode === 'select') {
+          this.playNote(note1.index, note1.octave)
+        }
+      }
+    }
+  },
+
+  // 显示判断音程答案
+  showIdentifyAnswer() {
+    if (!this.data.currentQuestion) return
+
+    this.updateStats(false)
+    const correct = this.data.currentQuestion.interval.name
+
+    this.setData({
+      answered: true,
+      isCorrect: false,
+      correctAnswer: correct,
+      showedAnswer: true  // 标记是主动查看答案
+    })
+  },
+
+  // 显示辨识音程答案
+  showSelectAnswer() {
+    if (!this.data.currentQuestion) return
+
+    this.updateStats(false)
+    const correctNote2 = this.data.currentQuestion.correctNote2
+    const displayType = this.data.displayType
+    const correctAnswer = displayType === 'solfa' ? correctNote2.jianpu : correctNote2.noteName
+
+    this.setData({
+      answered: true,
+      isCorrect: false,
+      correctAnswer,
+      showedAnswer: true,  // 标记是主动查看答案
+      note2: {
+        index: correctNote2.index,
+        noteName: correctNote2.noteName,
+        solfa: correctNote2.solfa,
+        jianpu: correctNote2.jianpu
+      }
+    })
+  },
+
+  // 显示相对音感答案
+  showPitchAnswer() {
+    if (!this.data.pitchTestNote) return
+
+    this.updateStats(false)
+    const correctAnswer = this.data.displayType === 'solfa'
+      ? this.data.pitchTestNote.solfaNum
+      : this.data.pitchTestNote.name
+
+    this.setData({
+      answered: true,
+      isCorrect: false,
+      correctAnswer,
+      showedAnswer: true  // 标记是主动查看答案
+    })
+  },
+
+  // 重试相对音感题目
+  retryPitchQuestion() {
+    this.setData({
+      answered: false,
+      isCorrect: false
+    })
+
+    // 重新播放测试音
+    if (this.data.pitchTestNote) {
+      const midi = noteToMidi(this.data.pitchTestNote.index, this.data.pitchTestNote.octave)
+      this.playPianoNote(midiToFrequency(midi))
+    }
   },
 
   // 重置统计
@@ -766,19 +894,35 @@ Page({
   },
 
   saveToFavorite() {
-    const { mode, difficulty, displayType, currentQuestion, note1, note2 } = this.data
-    const modeNames = { identify: '识别音程', select: '选择音符', melody: '旋律识别' }
+    const { mode, difficulty, displayType, currentQuestion, note1, note2, melodyCorrectNotes, pitchTestNote } = this.data
+    const modeNames = { identify: '判断音程', select: '辨识音程', melody: '辨识旋律', pitch: '相对音感' }
     const diffNames = { basic: '初级', all: '高级' }
     const displayNames = { noteName: '音名', solfa: '简谱' }
 
     let summary = `${modeNames[mode]} · ${diffNames[difficulty]} · ${displayNames[displayType]}`
 
+    // 根据 displayType 选择显示方式
     if (currentQuestion) {
       if (mode === 'identify' && note1 && note2) {
-        summary += ` · ${note1.noteName}→${note2.noteName}`
-      } else if (mode === 'select' && currentQuestion.interval) {
-        summary += ` · ${currentQuestion.interval.name}`
+        // 判断音程：根据 displayType 显示音名或简谱
+        const note1Display = displayType === 'solfa' ? note1.jianpu : note1.noteName
+        const note2Display = displayType === 'solfa' ? note2.jianpu : note2.noteName
+        summary += ` · ${note1Display}→${note2Display} (${currentQuestion.interval.name})`
+      } else if (mode === 'select' && currentQuestion.interval && note1) {
+        // 辨识音程：显示起始音和音程
+        const note1Display = displayType === 'solfa' ? note1.jianpu : note1.noteName
+        summary += ` · ${note1Display}的${currentQuestion.interval.name}`
+      } else if (mode === 'melody' && melodyCorrectNotes && melodyCorrectNotes.length > 0) {
+        // 辨识旋律：显示旋律音符
+        const melodyDisplay = displayType === 'solfa'
+          ? melodyCorrectNotes.map(n => JIANPU_NUMS[NOTE_NAMES.indexOf(n)]).join('-')
+          : melodyCorrectNotes.join('-')
+        summary += ` · ${melodyDisplay}`
       }
+    } else if (mode === 'pitch' && pitchTestNote) {
+      // 相对音感：显示测试音
+      const noteDisplay = displayType === 'solfa' ? pitchTestNote.solfaNum : pitchTestNote.name
+      summary += ` · ${noteDisplay}`
     }
 
     const record = {
@@ -866,14 +1010,40 @@ Page({
 
   // ===== 历史记录功能 =====
   saveToHistory() {
-    const { mode, difficulty, displayType, stats } = this.data
-    if (stats.total === 0) return
+    const { mode, difficulty, displayType, currentQuestion, note1, note2, melodyCorrectNotes, melodyNotes, pitchTestNote } = this.data
 
-    const modeNames = { identify: '识别音程', select: '选择音符', melody: '旋律识别' }
+    // 没有题目时不保存
+    if (!currentQuestion && !pitchTestNote) return
+
+    const modeNames = { identify: '判断音程', select: '辨识音程', melody: '辨识旋律', pitch: '相对音感' }
     const diffNames = { basic: '初级', all: '高级' }
     const displayNames = { noteName: '音名', solfa: '简谱' }
 
-    const summary = `${modeNames[mode]} · ${diffNames[difficulty]} · ${displayNames[displayType]}`
+    let summary = `${modeNames[mode]} · ${diffNames[difficulty]} · ${displayNames[displayType]}`
+
+    // 根据 displayType 添加练习的题目信息
+    if (currentQuestion) {
+      if (mode === 'identify' && note1 && note2) {
+        // 判断音程：根据 displayType 显示音名或简谱，并添加音程名称
+        const note1Display = displayType === 'solfa' ? note1.jianpu : note1.noteName
+        const note2Display = displayType === 'solfa' ? note2.jianpu : note2.noteName
+        summary += ` · ${note1Display}→${note2Display} (${currentQuestion.interval.name})`
+      } else if (mode === 'select' && currentQuestion.interval && note1) {
+        // 辨识音程：显示起始音和音程
+        const note1Display = displayType === 'solfa' ? note1.jianpu : note1.noteName
+        summary += ` · ${note1Display}的${currentQuestion.interval.name}`
+      } else if (mode === 'melody' && melodyCorrectNotes && melodyCorrectNotes.length > 0) {
+        // 辨识旋律：显示旋律音符
+        const melodyDisplay = displayType === 'solfa'
+          ? melodyCorrectNotes.map(n => JIANPU_NUMS[NOTE_NAMES.indexOf(n)]).join('-')
+          : melodyCorrectNotes.join('-')
+        summary += ` · ${melodyDisplay}`
+      }
+    } else if (mode === 'pitch' && pitchTestNote) {
+      // 相对音感：显示测试音
+      const noteDisplay = displayType === 'solfa' ? pitchTestNote.solfaNum : pitchTestNote.name
+      summary += ` · ${noteDisplay}`
+    }
 
     const record = {
       id: Date.now(),
@@ -881,12 +1051,27 @@ Page({
       difficulty,
       displayType,
       summary,
-      createTime: new Date().toLocaleString('zh-CN', { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      createTime: new Date().toLocaleString('zh-CN', { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+      // 保存具体题目数据，以便加载时恢复
+      questionData: {
+        currentQuestion,
+        note1,
+        note2,
+        melodyCorrectNotes,
+        melodyNotes,
+        pitchTestNote
+      }
     }
 
     const storageKey = `intervalHistory_${mode}`
     let historyRecords = wx.getStorageSync(storageKey) || []
 
+    // 检查第一条记录是否与当前题目相同，避免重复添加
+    if (historyRecords.length > 0 && historyRecords[0].summary === summary) {
+      return
+    }
+
+    // 添加新记录，最多保留4条
     historyRecords.unshift(record)
     historyRecords = historyRecords.slice(0, 4)
 
@@ -898,15 +1083,61 @@ Page({
     const id = e.currentTarget.dataset.id
     const record = this.data.historyRecords.find(h => h.id === id)
     if (record) {
+      const qd = record.questionData
+
+      // 如果是旧格式的历史记录（没有题目数据），则切换配置后生成新题
+      if (!qd || (!qd.currentQuestion && !qd.pitchTestNote)) {
+        this.setData({
+          mode: record.mode,
+          difficulty: record.difficulty,
+          displayType: record.displayType,
+          answered: false,
+          currentQuestion: null
+        })
+        this.updateIntervalOptions(record.difficulty)
+        this.startPractice()
+        wx.showToast({ title: '已加载配置，生成新题', icon: 'none', duration: 1500 })
+        return
+      }
+
+      // 恢复具体题目数据
       this.setData({
         mode: record.mode,
         difficulty: record.difficulty,
         displayType: record.displayType,
         answered: false,
-        currentQuestion: null
+        isCorrect: false,
+        currentQuestion: qd.currentQuestion || null,
+        note1: qd.note1 || null,
+        note2: record.mode === 'select' ? null : (qd.note2 || null),
+        melodyNotes: qd.melodyNotes || [],
+        melodyCorrectNotes: qd.melodyCorrectNotes || [],
+        melodyAnswers: qd.melodyNotes ? new Array(qd.melodyNotes.length).fill('') : [],
+        currentMelodyIndex: 0,
+        melodyCompleted: false,
+        pitchTestNote: qd.pitchTestNote || null,
+        pitchDoPlayed: false
       })
+
       this.updateIntervalOptions(record.difficulty)
-      this.startPractice()
+
+      // 播放音符
+      if (this.data.playSound) {
+        setTimeout(() => {
+          if (record.mode === 'identify' && qd.note1 && qd.note2) {
+            this.playTwoNotes(qd.note1.index, qd.note2.index, qd.note1.octave, qd.note2.octave)
+          } else if (record.mode === 'select' && qd.note1) {
+            this.playNote(qd.note1.index, qd.note1.octave)
+          } else if (record.mode === 'melody' && qd.melodyNotes) {
+            this.playMelody()
+          } else if (record.mode === 'pitch' && qd.pitchTestNote) {
+            const midi = this.noteToMidi ? this.noteToMidi(qd.pitchTestNote.index, qd.pitchTestNote.octave) : null
+            if (midi) this.playPianoNote(this.midiToFrequency(midi))
+          }
+        }, 300)
+      }
+
+      wx.showToast({ title: '已加载题目', icon: 'success' })
     }
   },
 
@@ -960,6 +1191,11 @@ Page({
     // 播放测试音
     const midi = noteToMidi(randomIndex, region.octave)
     this.playPianoNote(midiToFrequency(midi))
+
+    // 题目生成后保存到历史记录
+    setTimeout(() => {
+      this.saveToHistory()
+    }, 100)
   },
 
   // 重新播放相对音感测试音
@@ -980,16 +1216,16 @@ Page({
     this.updateStats(isCorrect)
 
     const correctAnswer = this.data.displayType === 'solfa'
-      ? this.data.pitchTestNote.solfa
+      ? this.data.pitchTestNote.solfaNum
       : this.data.pitchTestNote.name
 
     this.setData({
       answered: true,
       isCorrect,
-      correctAnswer
+      correctAnswer,
+      showedAnswer: false  // 是用户主动回答的
     })
 
     wx.vibrateShort({ type: isCorrect ? 'light' : 'heavy' })
-    this.saveToHistory()
   }
 })

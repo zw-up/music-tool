@@ -337,8 +337,7 @@ Page({
   },
 
   onUnload() {
-    // 离开页面时保存到最近练习
-    this.saveToHistory()
+    // 离开页面时保存统计数据
     const app = getApp()
     if (app && app.globalData) {
       app.globalData.staffReadingStats = this.data.stats
@@ -346,15 +345,12 @@ Page({
   },
 
   onHide() {
-    // 页面隐藏时保存到最近练习
-    this.saveToHistory()
+    // 页面隐藏时不需要额外操作，题目已在生成时保存到历史记录
   },
 
   // 切换练习模式
   switchMode(e) {
     const mode = e.currentTarget.dataset.mode
-    // 保存历史记录
-    this.saveToHistory()
 
     // 加载该模式的收藏夹和历史记录
     const favorites = wx.getStorageSync(`staffReadingFavorites_${mode}`) || []
@@ -502,6 +498,10 @@ Page({
     } else if (this.data.mode === 'scale') {
       this.generateScaleFillQuestion()
     }
+    // 题目生成后立即保存到历史记录
+    setTimeout(() => {
+      this.saveToHistory()
+    }, 100)
   },
 
   // 生成音符题目
@@ -943,7 +943,6 @@ Page({
           accuracy: Math.round(stats.correct / stats.total * 100)
         })
         wx.setStorageSync('staffReadingStats', stats)
-        this.saveToHistory()
         return
       }
 
@@ -1007,7 +1006,6 @@ Page({
     })
 
     wx.setStorageSync('staffReadingStats', stats)
-    this.saveToHistory()
   },
 
   // 切换显示音阶答案
@@ -1123,7 +1121,6 @@ Page({
     })
 
     wx.setStorageSync('staffReadingStats', stats)
-    this.saveToHistory()
   },
 
   // 选择调号答案
@@ -1152,7 +1149,6 @@ Page({
     })
 
     wx.setStorageSync('staffReadingStats', stats)
-    this.saveToHistory()
   },
 
   // 下一题
@@ -1241,7 +1237,6 @@ Page({
       showAnswer: true,
       correctAnswer
     })
-    this.saveToHistory()
   },
 
   // 重置统计
@@ -1287,6 +1282,8 @@ Page({
     const diffNames = { basic: '初阶', advanced: '高阶' }
     const clefNames = { treble: '高音谱', bass: '低音谱' }
     const displayNames = { noteName: '音名', solfa: '简谱' }
+    // 简谱映射
+    const jianpuMap = { 'C': '1', 'D': '2', 'E': '3', 'F': '4', 'G': '5', 'A': '6', 'B': '7' }
 
     let summary = `${modeNames[mode]} · ${diffNames[difficulty]}`
     if (mode === 'note') {
@@ -1295,9 +1292,28 @@ Page({
       summary += ` · ${clefNames[clef]}`
     }
 
-    // 添加具体题目信息到摘要
+    // 添加具体题目信息到摘要，根据 noteDisplayType 选择显示方式
     if (mode === 'note' && currentNote) {
-      summary += ` · ${currentNote.name}${currentNote.octave}`
+      // 根据显示类型选择音名或简谱
+      let noteDisplay
+      if (noteDisplayType === 'solfa') {
+        // 简谱模式：显示数字 + 八度标记
+        const num = jianpuMap[currentNote.name] || currentNote.name
+        // 确定八度类型
+        let octaveMark = ''
+        if (clef === 'treble') {
+          if (currentNote.octave >= 5) octaveMark = '̇'  // 高音点
+          else if (currentNote.octave <= 3) octaveMark = '̣'  // 低音点
+        } else {
+          if (currentNote.octave >= 4) octaveMark = '̇'
+          else if (currentNote.octave <= 2) octaveMark = '̣'
+        }
+        noteDisplay = num + octaveMark
+      } else {
+        // 音名模式：显示音名 + 八度
+        noteDisplay = `${currentNote.name}${currentNote.octave}`
+      }
+      summary += ` · ${noteDisplay}`
     } else if (mode === 'keysig' && currentKeySignature) {
       summary += ` · ${currentKeySignature.name}`
     } else if (mode === 'scale' && currentScale) {
@@ -1446,19 +1462,50 @@ Page({
   // ===== 历史记录功能（自动保存） =====
   // 保存到历史记录
   saveToHistory() {
-    const { mode, difficulty, clef, noteDisplayType, stats } = this.data
-    if (stats.total === 0) return // 没有做过题目不保存
+    const { mode, difficulty, clef, noteDisplayType, currentNote, currentKeySignature, currentScale,
+            fillBlanks, fillBlankMap, scaleNotes, displayNotes, fillOptions,
+            lowerLedgerLines, upperLedgerLines, keysigLowerLedgerLines, keysigUpperLedgerLines,
+            keySignatureOptions } = this.data
+
+    // 没有题目时不保存
+    if (!currentNote && !currentKeySignature && !currentScale) return
 
     const modeNames = { note: '辨识音符', keysig: '辨识调号', scale: '辨识调内音' }
     const diffNames = { basic: '初阶', advanced: '高阶' }
     const clefNames = { treble: '高音谱', bass: '低音谱' }
     const displayNames = { noteName: '音名', solfa: '简谱' }
+    // 简谱映射
+    const jianpuMap = { 'C': '1', 'D': '2', 'E': '3', 'F': '4', 'G': '5', 'A': '6', 'B': '7' }
 
     let summary = `${modeNames[mode]} · ${diffNames[difficulty]}`
     if (mode === 'note') {
       summary += ` · ${displayNames[noteDisplayType]} · ${clefNames[clef]}`
     } else if (mode === 'keysig') {
       summary += ` · ${clefNames[clef]}`
+    }
+
+    // 添加具体题目信息到摘要，根据 noteDisplayType 选择显示方式
+    if (mode === 'note' && currentNote) {
+      let noteDisplay
+      if (noteDisplayType === 'solfa') {
+        const num = jianpuMap[currentNote.name] || currentNote.name
+        let octaveMark = ''
+        if (clef === 'treble') {
+          if (currentNote.octave >= 5) octaveMark = '̇'
+          else if (currentNote.octave <= 3) octaveMark = '̣'
+        } else {
+          if (currentNote.octave >= 4) octaveMark = '̇'
+          else if (currentNote.octave <= 2) octaveMark = '̣'
+        }
+        noteDisplay = num + octaveMark
+      } else {
+        noteDisplay = `${currentNote.name}${currentNote.octave}`
+      }
+      summary += ` · ${noteDisplay}`
+    } else if (mode === 'keysig' && currentKeySignature) {
+      summary += ` · ${currentKeySignature.name}`
+    } else if (mode === 'scale' && currentScale) {
+      summary += ` · ${currentScale.name}`
     }
 
     const record = {
@@ -1468,14 +1515,37 @@ Page({
       clef,
       noteDisplayType,
       summary,
-      createTime: new Date().toLocaleString('zh-CN', { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      createTime: new Date().toLocaleString('zh-CN', { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+      // 保存具体题目数据，以便加载时恢复
+      questionData: {
+        currentNote,
+        currentKeySignature,
+        currentScale,
+        fillBlanks,
+        fillBlankMap,
+        scaleNotes,
+        displayNotes,
+        fillOptions,
+        lowerLedgerLines,
+        upperLedgerLines,
+        keysigLowerLedgerLines,
+        keysigUpperLedgerLines,
+        keySignatureOptions,
+        noteDisplayType
+      }
     }
 
     // 使用模式特定的存储键
     const storageKey = `staffReadingHistory_${mode}`
     let historyRecords = wx.getStorageSync(storageKey) || []
 
-    // 每次练习都添加新记录，最多保留4条
+    // 检查第一条记录是否与当前题目相同，避免重复添加
+    if (historyRecords.length > 0 && historyRecords[0].summary === summary) {
+      // 已经保存过这道题目，不重复添加
+      return
+    }
+
+    // 添加新记录，最多保留4条
     historyRecords.unshift(record)
     historyRecords = historyRecords.slice(0, 4)
 
@@ -1488,18 +1558,86 @@ Page({
     const id = e.currentTarget.dataset.id
     const record = this.data.historyRecords.find(h => h.id === id)
     if (record) {
+      const qd = record.questionData
+
+      // 如果是旧格式的历史记录（没有题目数据），则切换配置后生成新题
+      if (!qd || !qd.currentNote && !qd.currentKeySignature && !qd.currentScale) {
+        this.setData({
+          mode: record.mode,
+          difficulty: record.difficulty,
+          clef: record.clef,
+          noteDisplayType: record.noteDisplayType || 'noteName',
+          answered: false,
+          currentNote: null,
+          currentKeySignature: null,
+          currentScale: null,
+          showScaleAnswer: false
+        })
+        this.generateQuestion()
+        wx.showToast({ title: '已加载配置，生成新题', icon: 'none', duration: 1500 })
+        return
+      }
+
+      // 初始化填空题的答案数组
+      let fillAnswers = new Array(8).fill('')
+      let fillStatus = new Array(8).fill('')
+
+      if (record.mode === 'scale' && qd.scaleNotes && qd.fillBlanks) {
+        // 非空白位置填入正确答案
+        qd.scaleNotes.forEach((note, idx) => {
+          if (!qd.fillBlanks.includes(idx)) {
+            fillAnswers[idx] = note
+          }
+        })
+      }
+
+      // 生成简谱答案选项
+      let solfaAnswerOptions = []
+      if (record.mode === 'note' && qd.currentNote) {
+        solfaAnswerOptions = this.generateSolfaOptions(qd.currentNote.octave)
+      }
+
       this.setData({
         mode: record.mode,
         difficulty: record.difficulty,
         clef: record.clef,
-        noteDisplayType: record.noteDisplayType || 'noteName',
+        noteDisplayType: qd.noteDisplayType || record.noteDisplayType || 'noteName',
         answered: false,
-        currentNote: null,
-        currentKeySignature: null,
-        currentScale: null,
-        showScaleAnswer: false
+        isCorrect: false,
+        showScaleAnswer: false,
+        showAnswer: false,
+        isPeeked: false,
+        // 恢复具体题目数据
+        currentNote: qd.currentNote || null,
+        currentKeySignature: qd.currentKeySignature || null,
+        currentScale: qd.currentScale || null,
+        notePosition: qd.currentNote ? qd.currentNote.position : 0,
+        solfaAnswerOptions,
+        fillBlanks: qd.fillBlanks || [],
+        fillBlankMap: qd.fillBlankMap || {},
+        scaleNotes: qd.scaleNotes || [],
+        displayNotes: qd.displayNotes || [],
+        fillOptions: qd.fillOptions || [],
+        fillAnswers: fillAnswers,
+        fillStatus: fillStatus,
+        currentFillIndex: qd.fillBlanks && qd.fillBlanks.length > 0 ? qd.fillBlanks[0] : -1,
+        fillCorrectCount: 0,
+        fillValidationMsg: '',
+        lowerLedgerLines: qd.lowerLedgerLines || [],
+        upperLedgerLines: qd.upperLedgerLines || [],
+        keysigLowerLedgerLines: qd.keysigLowerLedgerLines || [],
+        keysigUpperLedgerLines: qd.keysigUpperLedgerLines || [],
+        keySignatureOptions: qd.keySignatureOptions || []
       })
-      this.generateQuestion()
+
+      // 如果是音符模式，播放音符
+      if (record.mode === 'note' && qd.currentNote) {
+        setTimeout(() => {
+          this.playNoteSound(qd.currentNote.name, qd.currentNote.octave)
+        }, 300)
+      }
+
+      wx.showToast({ title: '已加载题目', icon: 'success' })
     }
   },
 

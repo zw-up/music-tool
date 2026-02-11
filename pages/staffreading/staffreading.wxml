@@ -300,23 +300,6 @@
     </view>
   </view>
 
-  <!-- 统计信息 -->
-  <view class="stats-bar">
-    <view class="stat-item">
-      <text class="stat-label">正确</text>
-      <text class="stat-value">{{stats.correct}}</text>
-    </view>
-    <view class="stat-item">
-      <text class="stat-label">总计</text>
-      <text class="stat-value">{{stats.total}}</text>
-    </view>
-    <view class="stat-item">
-      <text class="stat-label">正确率</text>
-      <text class="stat-value highlight">{{accuracy}}%</text>
-    </view>
-    <view class="action-btn" bindtap="resetStats">重置</view>
-  </view>
-
   <!-- 答案选项 - 音符模式 -->
   <view class="answer-section" wx:if="{{mode === 'note' && !answered}}">
     <view class="answer-prompt">这个音是？</view>
@@ -446,6 +429,25 @@
 
     <!-- 答对时只显示下一题按钮 -->
     <view class="next-btn" wx:if="{{isCorrect}}" bindtap="nextQuestion">下一题</view>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="stats-container {{mode}}">
+    <view class="stats-row">
+      <view class="stats-item-box">
+        <view class="stats-label-text">正确</view>
+        <view class="stats-value-text">{{stats.correct}}</view>
+      </view>
+      <view class="stats-item-box">
+        <view class="stats-label-text">总计</view>
+        <view class="stats-value-text">{{stats.total}}</view>
+      </view>
+      <view class="stats-item-box">
+        <view class="stats-label-text">正确率</view>
+        <view class="stats-value-text highlight">{{accuracy}}%</view>
+      </view>
+      <view class="stats-reset-btn" bindtap="resetStats">重置</view>
+    </view>
   </view>
 
   <!-- 历史记录（放在参考表上方） -->

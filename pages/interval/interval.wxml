@@ -4,7 +4,7 @@
   <!-- 模式切换面板（大图标） -->
   <view class="mode-switch-panel">
     <view class="mode-btn {{mode === 'identify' ? 'active' : ''}}" bindtap="switchMode" data-mode="identify">
-      <text class="mode-icon">🎵</text>
+      <text class="mode-icon icon-identify">♪</text>
       <text class="mode-name">判断音程</text>
     </view>
     <view class="mode-btn {{mode === 'select' ? 'active' : ''}}" bindtap="switchMode" data-mode="select">
@@ -12,7 +12,7 @@
       <text class="mode-name">辨识音程</text>
     </view>
     <view class="mode-btn {{mode === 'melody' ? 'active' : ''}}" bindtap="switchMode" data-mode="melody">
-      <text class="mode-icon">🎼</text>
+      <text class="mode-icon icon-melody">𝄞</text>
       <text class="mode-name">辨识旋律</text>
     </view>
     <view class="mode-btn {{mode === 'pitch' ? 'active' : ''}}" bindtap="switchMode" data-mode="pitch">
@@ -30,7 +30,7 @@
   <view class="settings-panel">
     <!-- 显示方式 -->
     <view class="setting-row">
-      <text class="setting-label">显示</text>
+      <text class="setting-label">模式</text>
       <view class="setting-options">
         <view
           class="option-btn display-option {{displayType === 'noteName' ? 'active' : ''}}"
@@ -99,23 +99,6 @@
     </view>
   </view>
 
-  <!-- 统计信息 -->
-  <view class="stats-bar">
-    <view class="stat-item">
-      <text class="stat-label">正确</text>
-      <text class="stat-value">{{stats.correct}}</text>
-    </view>
-    <view class="stat-item">
-      <text class="stat-label">总计</text>
-      <text class="stat-value">{{stats.total}}</text>
-    </view>
-    <view class="stat-item">
-      <text class="stat-label">正确率</text>
-      <text class="stat-value highlight">{{accuracy}}%</text>
-    </view>
-    <view class="action-btn" bindtap="resetStats">重置</view>
-  </view>
-
   <!-- 练习区域 -->
   <view class="practice-area">
     <!-- 答题中 - 识别音程模式 -->
@@ -126,18 +109,28 @@
         <!-- 显示两个音 -->
         <view class="notes-display">
           <view class="note-card">
-            <text class="note-text">{{displayType === 'solfa' ? note1.solfa : note1.noteName}}</text>
+            <view class="note-with-octave">
+              <view class="octave-dots-top" wx:if="{{note1.octaveDots > 0}}">
+                <text class="octave-dot" wx:for="{{note1.octaveDotsArray}}" wx:key="index">●</text>
+              </view>
+              <text class="note-text">{{displayType === 'solfa' ? note1.jianpu : note1.noteName}}</text>
+              <view class="octave-dots-bottom" wx:if="{{note1.octaveDots < 0}}">
+                <text class="octave-dot" wx:for="{{note1.octaveDotsArray}}" wx:key="index">●</text>
+              </view>
+            </view>
           </view>
           <view class="arrow">→</view>
           <view class="note-card">
-            <text class="note-text">{{displayType === 'solfa' ? note2.solfa : note2.noteName}}</text>
+            <view class="note-with-octave">
+              <view class="octave-dots-top" wx:if="{{note2.octaveDots > 0}}">
+                <text class="octave-dot" wx:for="{{note2.octaveDotsArray}}" wx:key="index">●</text>
+              </view>
+              <text class="note-text">{{displayType === 'solfa' ? note2.jianpu : note2.noteName}}</text>
+              <view class="octave-dots-bottom" wx:if="{{note2.octaveDots < 0}}">
+                <text class="octave-dot" wx:for="{{note2.octaveDotsArray}}" wx:key="index">●</text>
+              </view>
+            </view>
           </view>
-        </view>
-
-        <!-- 播放按钮 -->
-        <view class="replay-btn" bindtap="replay" wx:if="{{playSound}}">
-          <text class="replay-icon">🔊</text>
-          <text>再听一次</text>
         </view>
 
         <!-- 音程选项 -->
@@ -150,6 +143,22 @@
             data-interval="{{item.name}}"
           >{{item.name}}</view>
         </view>
+
+        <!-- 功能按钮组 -->
+        <view class="action-buttons-row">
+          <view class="action-btn-item" bindtap="replay" wx:if="{{playSound}}">
+            <text class="action-btn-icon">🔊</text>
+            <text>再听一次</text>
+          </view>
+          <view class="action-btn-item" bindtap="showIdentifyAnswer">
+            <text class="action-btn-icon">💡</text>
+            <text>看答案</text>
+          </view>
+          <view class="action-btn-item" bindtap="nextQuestion">
+            <text class="action-btn-icon">➡️</text>
+            <text>下一题</text>
+          </view>
+        </view>
       </view>
     </view>
 
@@ -157,25 +166,27 @@
     <view wx:if="{{currentQuestion && mode === 'select' && !answered}}" class="question-section">
       <view class="select-mode">
         <view class="question-prompt">
-          <text>{{displayType === 'solfa' ? note1.solfa : note1.noteName}}</text>
+          <text>{{displayType === 'solfa' ? note1.jianpu : note1.noteName}}</text>
           <text class="interval-label"> 的{{currentQuestion.interval.name}}是哪个音?</text>
         </view>
 
         <!-- 显示第一个音和音程 -->
         <view class="notes-display">
           <view class="note-card">
-            <text class="note-text">{{displayType === 'solfa' ? note1.solfa : note1.noteName}}</text>
+            <view class="note-with-octave">
+              <view class="octave-dots-top" wx:if="{{note1.octaveDots > 0}}">
+                <text class="octave-dot" wx:for="{{note1.octaveDotsArray}}" wx:key="index">●</text>
+              </view>
+              <text class="note-text">{{displayType === 'solfa' ? note1.jianpu : note1.noteName}}</text>
+              <view class="octave-dots-bottom" wx:if="{{note1.octaveDots < 0}}">
+                <text class="octave-dot" wx:for="{{note1.octaveDotsArray}}" wx:key="index">●</text>
+              </view>
+            </view>
           </view>
           <view class="interval-badge">{{currentQuestion.interval.name}}</view>
           <view class="note-card empty">
             <text class="note-text">?</text>
           </view>
-        </view>
-
-        <!-- 播放按钮 -->
-        <view class="replay-btn" bindtap="replay" wx:if="{{playSound}}">
-          <text class="replay-icon">🔊</text>
-          <text>播放起始音</text>
         </view>
 
         <!-- 音符选项 -->
@@ -186,7 +197,23 @@
             wx:key="index"
             bindtap="selectNoteAnswer"
             data-index="{{item.index}}"
-          >{{displayType === 'solfa' ? item.solfa : item.noteName}}</view>
+          >{{displayType === 'solfa' ? item.jianpu : item.noteName}}</view>
+        </view>
+
+        <!-- 功能按钮组 -->
+        <view class="action-buttons-row">
+          <view class="action-btn-item" bindtap="replay" wx:if="{{playSound}}">
+            <text class="action-btn-icon">🔊</text>
+            <text>播放起始音</text>
+          </view>
+          <view class="action-btn-item" bindtap="showSelectAnswer">
+            <text class="action-btn-icon">💡</text>
+            <text>看答案</text>
+          </view>
+          <view class="action-btn-item" bindtap="nextQuestion">
+            <text class="action-btn-icon">➡️</text>
+            <text>下一题</text>
+          </view>
         </view>
       </view>
     </view>
@@ -224,7 +251,8 @@
               wx:key="index"
               style="left: {{80 + index * 100}}rpx; bottom: {{(item.position + 2) * 12}}rpx;"
             >
-              <view class="note-head">●</view>
+              <view class="note-head"></view>
+              <view class="note-stem"></view>
               <!-- 单独的加线 -->
               <view class="note-ledger" wx:if="{{item.position < 0 && item.onLine}}"></view>
               <view class="note-ledger" wx:if="{{item.position > 8 && item.onLine}}"></view>
@@ -258,7 +286,7 @@
             wx:key="index"
             bindtap="selectMelodyNote"
             data-note="{{item.noteName}}"
-          >{{displayType === 'solfa' ? item.solfa : item.noteName}}</view>
+          >{{displayType === 'solfa' ? item.jianpu : item.noteName}}</view>
         </view>
 
         <!-- 放弃按钮 -->
@@ -323,27 +351,37 @@
             wx:key="name"
             bindtap="selectPitchAnswer"
             data-note="{{item.name}}"
-          >{{displayType === 'solfa' ? item.solfa : item.name}}</view>
+          >{{displayType === 'solfa' ? item.solfaNum : item.name}}</view>
+        </view>
+
+        <!-- 功能按钮 -->
+        <view class="action-buttons">
+          <view class="giveup-btn" bindtap="showPitchAnswer">看答案</view>
         </view>
       </view>
 
       <!-- 相对音感答题结果 -->
       <view wx:if="{{answered && mode === 'pitch'}}" class="pitch-result">
-        <view class="feedback {{isCorrect ? 'correct' : 'wrong'}}">
-          <text class="feedback-icon">{{isCorrect ? '✓' : '✗'}}</text>
+        <view class="feedback {{isCorrect ? 'correct' : (showedAnswer ? 'info' : 'wrong')}}">
+          <text class="feedback-icon">{{isCorrect ? '✓' : (showedAnswer ? '💡' : '✗')}}</text>
           <text wx:if="{{isCorrect}}">回答正确!</text>
-          <text wx:else>正确答案是: {{correctAnswer}}</text>
+          <text wx:elif="{{showedAnswer}}">正确答案是: {{correctAnswer}}</text>
+          <text wx:else>回答错误，正确答案是: {{correctAnswer}}</text>
         </view>
-        <view class="next-btn" bindtap="generatePitchQuestion">下一题</view>
+        <view class="result-buttons">
+          <view class="retry-btn" bindtap="retryPitchQuestion">重试</view>
+          <view class="next-btn" bindtap="generatePitchQuestion">下一题</view>
+        </view>
       </view>
     </view>
 
     <!-- 答题结果 -->
-    <view wx:if="{{answered}}" class="result-section">
-      <view class="feedback {{isCorrect ? 'correct' : 'wrong'}}">
-        <text class="feedback-icon">{{isCorrect ? '✓' : '✗'}}</text>
+    <view wx:if="{{answered && mode !== 'pitch'}}" class="result-section">
+      <view class="feedback {{isCorrect ? 'correct' : (showedAnswer ? 'info' : 'wrong')}}">
+        <text class="feedback-icon">{{isCorrect ? '✓' : (showedAnswer ? '💡' : '✗')}}</text>
         <text wx:if="{{isCorrect}}">回答正确!</text>
         <text wx:elif="{{mode === 'melody'}}">正确答案: {{melodyCorrectNotes}}</text>
+        <text wx:elif="{{showedAnswer}}">正确答案是: {{correctAnswer}}</text>
         <text wx:else>回答错误，正确答案是: {{correctAnswer}}</text>
       </view>
 
@@ -351,11 +389,27 @@
       <view class="answer-display" wx:if="{{mode === 'select' && note2}}">
         <view class="notes-display small">
           <view class="note-card small">
-            <text class="note-text">{{displayType === 'solfa' ? note1.solfa : note1.noteName}}</text>
+            <view class="note-with-octave">
+              <view class="octave-dots-top small" wx:if="{{note1.octaveDots > 0}}">
+                <text class="octave-dot" wx:for="{{note1.octaveDotsArray}}" wx:key="index">●</text>
+              </view>
+              <text class="note-text">{{displayType === 'solfa' ? note1.jianpu : note1.noteName}}</text>
+              <view class="octave-dots-bottom small" wx:if="{{note1.octaveDots < 0}}">
+                <text class="octave-dot" wx:for="{{note1.octaveDotsArray}}" wx:key="index">●</text>
+              </view>
+            </view>
           </view>
           <view class="arrow small">→</view>
           <view class="note-card small {{isCorrect ? 'correct' : 'wrong'}}">
-            <text class="note-text">{{displayType === 'solfa' ? note2.solfa : note2.noteName}}</text>
+            <view class="note-with-octave">
+              <view class="octave-dots-top small" wx:if="{{note2.octaveDots > 0}}">
+                <text class="octave-dot" wx:for="{{note2.octaveDotsArray}}" wx:key="index">●</text>
+              </view>
+              <text class="note-text">{{displayType === 'solfa' ? note2.jianpu : note2.noteName}}</text>
+              <view class="octave-dots-bottom small" wx:if="{{note2.octaveDots < 0}}">
+                <text class="octave-dot" wx:for="{{note2.octaveDotsArray}}" wx:key="index">●</text>
+              </view>
+            </view>
           </view>
         </view>
       </view>
@@ -370,8 +424,28 @@
         </view>
       </view>
 
-      <view class="next-btn" bindtap="nextQuestion">下一题</view>
+      <view class="result-buttons">
+        <view class="retry-btn" bindtap="retryQuestion">重试</view>
+        <view class="next-btn" bindtap="nextQuestion">下一题</view>
+      </view>
     </view>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="stats-bar">
+    <view class="stat-item">
+      <text class="stat-label">正确</text>
+      <text class="stat-value">{{stats.correct}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">总计</text>
+      <text class="stat-value">{{stats.total}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">正确率</text>
+      <text class="stat-value highlight">{{accuracy}}%</text>
+    </view>
+    <view class="action-btn" bindtap="resetStats">重置</view>
   </view>
 
   <!-- 音程参考表 -->
@@ -561,41 +635,6 @@
           <text class="history-item-time">{{item.createTime}}</text>
         </view>
         <view class="history-item-delete" catchtap="deleteHistory" data-id="{{item.id}}">×</view>
-      </view>
-    </view>
-  </view>
-
-  <!-- 训练说明 -->
-  <view class="training-description">
-    <view class="desc-title">训练说明</view>
-    <view class="desc-list">
-      <view class="desc-item">
-        <view class="desc-icon">🎵</view>
-        <view class="desc-content">
-          <text class="desc-name">判断音程</text>
-          <text class="desc-text">听两个音，判断它们之间的音程关系</text>
-        </view>
-      </view>
-      <view class="desc-item">
-        <view class="desc-icon">🎹</view>
-        <view class="desc-content">
-          <text class="desc-name">辨识音程</text>
-          <text class="desc-text">根据给定的音和音程，选择正确的目标音</text>
-        </view>
-      </view>
-      <view class="desc-item">
-        <view class="desc-icon">🎼</view>
-        <view class="desc-content">
-          <text class="desc-name">辨识旋律</text>
-          <text class="desc-text">识别五线谱上显示的多个音符，练习视奏能力</text>
-        </view>
-      </view>
-      <view class="desc-item">
-        <view class="desc-icon">👂</view>
-        <view class="desc-content">
-          <text class="desc-name">相对音感</text>
-          <text class="desc-text">听参考音后识别同音区的其他音符，训练相对音感</text>
-        </view>
       </view>
     </view>
   </view>
