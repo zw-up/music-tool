@@ -1126,3 +1126,193 @@ page {
   color: rgba(255, 255, 255, 0.6);
   line-height: 1.5;
 }
+
+/* ===== 模式切换面板（大图标） ===== */
+.mode-switch-panel {
+  display: flex;
+  justify-content: center;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+  padding: 16rpx;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 20rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.12);
+}
+
+.mode-switch-panel .mode-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16rpx 8rpx;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 16rpx;
+  color: rgba(255, 255, 255, 0.8);
+  transition: all 0.3s;
+  border: 2rpx solid rgba(255, 255, 255, 0.2);
+}
+
+.mode-switch-panel .mode-btn .mode-icon {
+  font-size: 40rpx;
+  margin-bottom: 6rpx;
+}
+
+.mode-switch-panel .mode-btn .mode-name {
+  font-size: 20rpx;
+  white-space: nowrap;
+}
+
+.mode-switch-panel .mode-btn.active {
+  background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 6rpx 20rpx rgba(0, 180, 216, 0.4);
+  transform: translateY(-2rpx);
+}
+
+/* 滑动提示 */
+.swipe-hint {
+  text-align: center;
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.3);
+  margin-bottom: 16rpx;
+}
+
+/* ===== 相对音感训练样式 ===== */
+.pitch-section {
+  width: 100%;
+}
+
+/* 音区选择面板 */
+.pitch-region-panel {
+  margin-bottom: 24rpx;
+}
+
+.region-title {
+  font-size: 28rpx;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+  margin-bottom: 16rpx;
+}
+
+.region-options {
+  display: flex;
+  justify-content: center;
+  gap: 16rpx;
+}
+
+.region-btn {
+  flex: 1;
+  max-width: 180rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20rpx 16rpx;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 16rpx;
+  border: 2rpx solid transparent;
+  transition: all 0.3s;
+}
+
+.region-btn .region-icon {
+  font-size: 36rpx;
+  margin-bottom: 8rpx;
+}
+
+.region-btn .region-name {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 4rpx;
+}
+
+.region-btn .region-note {
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.region-btn.active {
+  background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+  border-color: transparent;
+  box-shadow: 0 6rpx 20rpx rgba(168, 85, 247, 0.4);
+}
+
+.region-btn.active .region-name,
+.region-btn.active .region-note {
+  color: #fff;
+}
+
+/* 参考音播放 */
+.pitch-reference {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.ref-btn {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 20rpx 40rpx;
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  border-radius: 50rpx;
+  color: #fff;
+  font-size: 28rpx;
+  box-shadow: 0 4rpx 16rpx rgba(34, 197, 94, 0.4);
+}
+
+.ref-btn .ref-icon {
+  font-size: 32rpx;
+}
+
+.ref-hint {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #22c55e;
+}
+
+/* 开始测试按钮 */
+.pitch-start {
+  text-align: center;
+  margin-bottom: 24rpx;
+}
+
+.pitch-start .start-btn {
+  display: inline-block;
+  padding: 24rpx 80rpx;
+  background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%);
+  border-radius: 50rpx;
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: bold;
+  box-shadow: 0 4rpx 20rpx rgba(0, 180, 216, 0.4);
+}
+
+/* 测试区域 */
+.pitch-test {
+  text-align: center;
+}
+
+.test-prompt {
+  font-size: 32rpx;
+  color: #fff;
+  margin-bottom: 24rpx;
+}
+
+.pitch-answers {
+  margin-top: 20rpx;
+}
+
+.pitch-btn {
+  width: 80rpx;
+  height: 80rpx;
+  font-size: 32rpx;
+  border-radius: 50%;
+}
+
+/* 相对音感结果 */
+.pitch-result {
+  text-align: center;
+}

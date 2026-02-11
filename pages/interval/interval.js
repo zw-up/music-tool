@@ -4,6 +4,24 @@
 const NOTE_NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B']
 const SOLFA_NAMES = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si']
 
+// 音区定义（相对音感训练用）
+const PITCH_REGIONS = [
+  { name: '低音区', key: 'low', baseNote: 'C3', octave: 3 },
+  { name: '中音区', key: 'mid', baseNote: 'C4', octave: 4 },
+  { name: '高音区', key: 'high', baseNote: 'C5', octave: 5 }
+]
+
+// 音符数据（相对音感训练用）
+const NOTES_IN_OCTAVE = [
+  { name: 'C', solfa: 'Do', solfaNum: '1', index: 0 },
+  { name: 'D', solfa: 'Re', solfaNum: '2', index: 1 },
+  { name: 'E', solfa: 'Mi', solfaNum: '3', index: 2 },
+  { name: 'F', solfa: 'Fa', solfaNum: '4', index: 3 },
+  { name: 'G', solfa: 'Sol', solfaNum: '5', index: 4 },
+  { name: 'A', solfa: 'La', solfaNum: '6', index: 5 },
+  { name: 'B', solfa: 'Si', solfaNum: '7', index: 6 }
+]
+
 // 完整音程数据（根据图片中的音程表）
 const ALL_INTERVALS = [
   // 一度
@@ -95,7 +113,7 @@ function noteToMidi(noteIndex, octave) {
 
 Page({
   data: {
-    // 模式: 'identify' 识别音程, 'select' 选择音符, 'melody' 旋律识别
+    // 模式: 'identify' 识别音程, 'select' 选择音符, 'melody' 旋律识别, 'pitch' 相对音感
     mode: 'identify',
     // 显示方式: 'noteName' 音名, 'solfa' 简谱
     displayType: 'noteName',
@@ -152,7 +170,12 @@ Page({
     // 收藏和历史记录
     favorites: [],
     historyRecords: [],
-    showFavoritePanel: false
+    showFavoritePanel: false,
+    // 相对音感训练
+    pitchRegion: 'mid',           // 当前音区: 'low', 'mid', 'high'
+    pitchTestNote: null,          // 当前测试音符
+    pitchDoPlayed: false,         // 是否已播放do音
+    pitchOptions: NOTES_IN_OCTAVE // 音符选项
   },
 
   onLoad() {
@@ -241,13 +264,54 @@ Page({
       showFavoritePanel: false,
       melodyNotes: [],
       melodyAnswers: [],
-      melodyCompleted: false
+      melodyCompleted: false,
+      // 相对音感重置
+      pitchTestNote: null,
+      pitchDoPlayed: false
     })
 
-    // 自动生成新题目
-    setTimeout(() => {
-      this.startPractice()
-    }, 100)
+    // 自动生成新题目（非相对音感模式）
+    if (mode !== 'pitch') {
+      setTimeout(() => {
+        this.startPractice()
+      }, 100)
+    }
+  },
+
+  // 滑动切换模式
+  onTouchStart(e) {
+    this.touchStartX = e.touches[0].clientX
+    this.touchStartY = e.touches[0].clientY
+  },
+
+  onTouchEnd(e) {
+    if (!this.touchStartX) return
+
+    const touchEndX = e.changedTouches[0].clientX
+    const touchEndY = e.changedTouches[0].clientY
+    const deltaX = touchEndX - this.touchStartX
+    const deltaY = touchEndY - this.touchStartY
+
+    // 确保是水平滑动（水平移动距离大于垂直移动距离）
+    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+      const modes = ['identify', 'select', 'melody', 'pitch']
+      const currentIndex = modes.indexOf(this.data.mode)
+
+      let newIndex
+      if (deltaX < 0) {
+        // 向左滑动 → 切换到下一个模式
+        newIndex = (currentIndex + 1) % modes.length
+      } else {
+        // 向右滑动 → 切换到上一个模式
+        newIndex = (currentIndex - 1 + modes.length) % modes.length
+      }
+
+      const newMode = modes[newIndex]
+      this.switchMode({ currentTarget: { dataset: { mode: newMode } } })
+    }
+
+    this.touchStartX = null
+    this.touchStartY = null
   },
 
   // 切换显示方式
@@ -853,5 +917,79 @@ Page({
     wx.setStorageSync(`intervalHistory_${mode}`, historyRecords)
     this.setData({ historyRecords })
     wx.showToast({ title: '已删除', icon: 'success' })
+  },
+
+  // ===== 相对音感训练功能 =====
+
+  // 切换音区
+  switchPitchRegion(e) {
+    const region = e.currentTarget.dataset.region
+    this.setData({
+      pitchRegion: region,
+      pitchDoPlayed: false,
+      pitchTestNote: null,
+      answered: false
+    })
+  },
+
+  // 播放do音（参考音）
+  playDoNote() {
+    const region = PITCH_REGIONS.find(r => r.key === this.data.pitchRegion)
+    const midi = noteToMidi(0, region.octave) // C音的索引是0
+    const frequency = midiToFrequency(midi)   // A4=440Hz已在midiToFrequency中使用
+    this.playPianoNote(frequency)
+    this.setData({ pitchDoPlayed: true })
+  },
+
+  // 生成相对音感题目
+  generatePitchQuestion() {
+    const region = PITCH_REGIONS.find(r => r.key === this.data.pitchRegion)
+    // 随机选择一个音符
+    const randomIndex = Math.floor(Math.random() * 7)
+    const testNote = {
+      ...NOTES_IN_OCTAVE[randomIndex],
+      octave: region.octave
+    }
+
+    this.setData({
+      pitchTestNote: testNote,
+      answered: false,
+      isCorrect: false
+    })
+
+    // 播放测试音
+    const midi = noteToMidi(randomIndex, region.octave)
+    this.playPianoNote(midiToFrequency(midi))
+  },
+
+  // 重新播放相对音感测试音
+  replayPitchNote() {
+    if (!this.data.pitchTestNote) return
+    const midi = noteToMidi(this.data.pitchTestNote.index, this.data.pitchTestNote.octave)
+    this.playPianoNote(midiToFrequency(midi))
+  },
+
+  // 选择相对音感答案
+  selectPitchAnswer(e) {
+    if (this.data.answered || !this.data.pitchTestNote) return
+
+    const answer = e.currentTarget.dataset.note
+    const correct = this.data.pitchTestNote.name
+    const isCorrect = answer === correct
+
+    this.updateStats(isCorrect)
+
+    const correctAnswer = this.data.displayType === 'solfa'
+      ? this.data.pitchTestNote.solfa
+      : this.data.pitchTestNote.name
+
+    this.setData({
+      answered: true,
+      isCorrect,
+      correctAnswer
+    })
+
+    wx.vibrateShort({ type: isCorrect ? 'light' : 'heavy' })
+    this.saveToHistory()
   }
 })

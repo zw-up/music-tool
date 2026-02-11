@@ -1,30 +1,33 @@
 <!--pages/interval/interval.wxml-->
-<view class="container">
+<view class="container" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+
+  <!-- 模式切换面板（大图标） -->
+  <view class="mode-switch-panel">
+    <view class="mode-btn {{mode === 'identify' ? 'active' : ''}}" bindtap="switchMode" data-mode="identify">
+      <text class="mode-icon">🎵</text>
+      <text class="mode-name">判断音程</text>
+    </view>
+    <view class="mode-btn {{mode === 'select' ? 'active' : ''}}" bindtap="switchMode" data-mode="select">
+      <text class="mode-icon">🎹</text>
+      <text class="mode-name">辨识音程</text>
+    </view>
+    <view class="mode-btn {{mode === 'melody' ? 'active' : ''}}" bindtap="switchMode" data-mode="melody">
+      <text class="mode-icon">🎼</text>
+      <text class="mode-name">辨识旋律</text>
+    </view>
+    <view class="mode-btn {{mode === 'pitch' ? 'active' : ''}}" bindtap="switchMode" data-mode="pitch">
+      <text class="mode-icon">👂</text>
+      <text class="mode-name">相对音感</text>
+    </view>
+  </view>
+
+  <!-- 滑动提示 -->
+  <view class="swipe-hint">
+    <text>← 左右滑动切换模式 →</text>
+  </view>
 
   <!-- 整合的设置面板 -->
   <view class="settings-panel">
-    <!-- 训练模式 -->
-    <view class="setting-row">
-      <text class="setting-label">模式</text>
-      <view class="setting-options">
-        <view
-          class="option-btn {{mode === 'identify' ? 'active' : ''}}"
-          bindtap="switchMode"
-          data-mode="identify"
-        >识别音程</view>
-        <view
-          class="option-btn {{mode === 'select' ? 'active' : ''}}"
-          bindtap="switchMode"
-          data-mode="select"
-        >选择音符</view>
-        <view
-          class="option-btn {{mode === 'melody' ? 'active' : ''}}"
-          bindtap="switchMode"
-          data-mode="melody"
-        >旋律识别</view>
-      </view>
-    </view>
-
     <!-- 显示方式 -->
     <view class="setting-row">
       <text class="setting-label">显示</text>
@@ -43,7 +46,7 @@
     </view>
 
     <!-- 难度级别 -->
-    <view class="setting-row" wx:if="{{mode !== 'melody'}}">
+    <view class="setting-row" wx:if="{{mode !== 'melody' && mode !== 'pitch'}}">
       <text class="setting-label">难度</text>
       <view class="setting-options">
         <view
@@ -84,7 +87,7 @@
 
   <!-- 收藏面板 -->
   <view class="favorite-panel" wx:if="{{showFavoritePanel && favorites.length > 0}}">
-    <view class="panel-title">我的收藏</view>
+    <view class="panel-title">我的收藏（{{favorites.length}}）</view>
     <view class="panel-list">
       <view class="panel-item" wx:for="{{favorites}}" wx:key="id">
         <view class="panel-item-main" bindtap="loadFavorite" data-id="{{item.id}}">
@@ -263,6 +266,78 @@
       </view>
     </view>
 
+    <!-- 相对音感训练模式 -->
+    <view wx:if="{{mode === 'pitch'}}" class="question-section pitch-section">
+      <!-- 音区选择 -->
+      <view class="pitch-region-panel">
+        <view class="region-title">选择音区</view>
+        <view class="region-options">
+          <view class="region-btn {{pitchRegion === 'low' ? 'active' : ''}}"
+                bindtap="switchPitchRegion" data-region="low">
+            <text class="region-icon">🔈</text>
+            <text class="region-name">低音区</text>
+            <text class="region-note">C3</text>
+          </view>
+          <view class="region-btn {{pitchRegion === 'mid' ? 'active' : ''}}"
+                bindtap="switchPitchRegion" data-region="mid">
+            <text class="region-icon">🔉</text>
+            <text class="region-name">中音区</text>
+            <text class="region-note">C4</text>
+          </view>
+          <view class="region-btn {{pitchRegion === 'high' ? 'active' : ''}}"
+                bindtap="switchPitchRegion" data-region="high">
+            <text class="region-icon">🔊</text>
+            <text class="region-name">高音区</text>
+            <text class="region-note">C5</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 参考音播放 -->
+      <view class="pitch-reference">
+        <view class="ref-btn" bindtap="playDoNote">
+          <text class="ref-icon">🎵</text>
+          <text>播放 Do 音（参考音）</text>
+        </view>
+        <text class="ref-hint" wx:if="{{pitchDoPlayed}}">✓ 已播放参考音</text>
+      </view>
+
+      <!-- 开始测试按钮 -->
+      <view class="pitch-start" wx:if="{{!pitchTestNote}}">
+        <view class="start-btn" bindtap="generatePitchQuestion">开始测试</view>
+      </view>
+
+      <!-- 测试中 -->
+      <view class="pitch-test" wx:if="{{pitchTestNote && !answered}}">
+        <view class="test-prompt">这个音是什么？</view>
+        <view class="replay-btn" bindtap="replayPitchNote">
+          <text class="replay-icon">🔊</text>
+          <text>再听一次</text>
+        </view>
+
+        <!-- 音符选项 -->
+        <view class="answer-grid pitch-answers">
+          <view
+            class="answer-btn pitch-btn"
+            wx:for="{{pitchOptions}}"
+            wx:key="name"
+            bindtap="selectPitchAnswer"
+            data-note="{{item.name}}"
+          >{{displayType === 'solfa' ? item.solfa : item.name}}</view>
+        </view>
+      </view>
+
+      <!-- 相对音感答题结果 -->
+      <view wx:if="{{answered && mode === 'pitch'}}" class="pitch-result">
+        <view class="feedback {{isCorrect ? 'correct' : 'wrong'}}">
+          <text class="feedback-icon">{{isCorrect ? '✓' : '✗'}}</text>
+          <text wx:if="{{isCorrect}}">回答正确!</text>
+          <text wx:else>正确答案是: {{correctAnswer}}</text>
+        </view>
+        <view class="next-btn" bindtap="generatePitchQuestion">下一题</view>
+      </view>
+    </view>
+
     <!-- 答题结果 -->
     <view wx:if="{{answered}}" class="result-section">
       <view class="feedback {{isCorrect ? 'correct' : 'wrong'}}">
@@ -300,7 +375,7 @@
   </view>
 
   <!-- 音程参考表 -->
-  <view class="reference-section" wx:if="{{mode !== 'melody'}}">
+  <view class="reference-section" wx:if="{{mode !== 'melody' && mode !== 'pitch'}}">
     <view class="reference-header" bindtap="toggleReference">
       <text class="reference-title">音程参考表</text>
       <text class="reference-toggle">{{showReference ? '收起 ▲' : '展开 ▼'}}</text>
@@ -478,7 +553,7 @@
 
   <!-- 历史记录 -->
   <view class="history-section" wx:if="{{historyRecords.length > 0}}">
-    <view class="history-title">最近练习</view>
+    <view class="history-title">最近练习（{{historyRecords.length}}）</view>
     <view class="history-list">
       <view class="history-item" wx:for="{{historyRecords}}" wx:key="id">
         <view class="history-item-main" bindtap="loadHistory" data-id="{{item.id}}">
@@ -497,22 +572,29 @@
       <view class="desc-item">
         <view class="desc-icon">🎵</view>
         <view class="desc-content">
-          <text class="desc-name">识别音程</text>
+          <text class="desc-name">判断音程</text>
           <text class="desc-text">听两个音，判断它们之间的音程关系</text>
         </view>
       </view>
       <view class="desc-item">
         <view class="desc-icon">🎹</view>
         <view class="desc-content">
-          <text class="desc-name">选择音符</text>
+          <text class="desc-name">辨识音程</text>
           <text class="desc-text">根据给定的音和音程，选择正确的目标音</text>
         </view>
       </view>
       <view class="desc-item">
         <view class="desc-icon">🎼</view>
         <view class="desc-content">
-          <text class="desc-name">旋律识别</text>
+          <text class="desc-name">辨识旋律</text>
           <text class="desc-text">识别五线谱上显示的多个音符，练习视奏能力</text>
+        </view>
+      </view>
+      <view class="desc-item">
+        <view class="desc-icon">👂</view>
+        <view class="desc-content">
+          <text class="desc-name">相对音感</text>
+          <text class="desc-text">听参考音后识别同音区的其他音符，训练相对音感</text>
         </view>
       </view>
     </view>
