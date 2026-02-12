@@ -5,6 +5,25 @@ const NOTE_NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B']
 const SOLFA_NAMES = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si']
 const JIANPU_NUMS = ['1', '2', '3', '4', '5', '6', '7']
 
+// 带升降号的完整音名列表（半音）- 升降号统一放右边
+const CHROMATIC_NOTES = [
+  { name: 'C', solfa: 'Do', jianpu: '1', semitone: 0 },
+  { name: 'C#', altName: 'D♭', solfa: 'Do#', altSolfa: 'Re♭', jianpu: '1#', altJianpu: '2♭', semitone: 1 },
+  { name: 'D', solfa: 'Re', jianpu: '2', semitone: 2 },
+  { name: 'D#', altName: 'E♭', solfa: 'Re#', altSolfa: 'Mi♭', jianpu: '2#', altJianpu: '3♭', semitone: 3 },
+  { name: 'E', solfa: 'Mi', jianpu: '3', semitone: 4 },
+  { name: 'F', solfa: 'Fa', jianpu: '4', semitone: 5 },
+  { name: 'F#', altName: 'G♭', solfa: 'Fa#', altSolfa: 'Sol♭', jianpu: '4#', altJianpu: '5♭', semitone: 6 },
+  { name: 'G', solfa: 'Sol', jianpu: '5', semitone: 7 },
+  { name: 'G#', altName: 'A♭', solfa: 'Sol#', altSolfa: 'La♭', jianpu: '5#', altJianpu: '6♭', semitone: 8 },
+  { name: 'A', solfa: 'La', jianpu: '6', semitone: 9 },
+  { name: 'A#', altName: 'B♭', solfa: 'La#', altSolfa: 'Si♭', jianpu: '6#', altJianpu: '7♭', semitone: 10 },
+  { name: 'B', solfa: 'Si', jianpu: '7', semitone: 11 }
+]
+
+// 自然音的半音数（从C开始）
+const NATURAL_SEMITONES = [0, 2, 4, 5, 7, 9, 11]
+
 // 音区定义（相对音感训练用）
 const PITCH_REGIONS = [
   { name: '低音区', key: 'low', baseNote: 'C3', octave: 3 },
@@ -91,6 +110,28 @@ const TREBLE_NOTES = [
   { note: 'A5', name: 'A', octave: 5, position: 10, ledgerLines: 1, onLine: true }
 ]
 
+// 低音谱表音符位置数据（包含倍低音，一线G2=低音Sol）
+const BASS_NOTES = [
+  // 下加线 - 倍低音区
+  { note: 'C2', name: 'C', octave: 2, position: -4, ledgerLines: 2, onLine: true },
+  { note: 'D2', name: 'D', octave: 2, position: -3, ledgerLines: 1, onLine: false },
+  { note: 'E2', name: 'E', octave: 2, position: -2, ledgerLines: 1, onLine: true },
+  { note: 'F2', name: 'F', octave: 2, position: -1, ledgerLines: 0, onLine: false },
+  // 五线谱主体 - 低音区
+  { note: 'G2', name: 'G', octave: 2, position: 0, ledgerLines: 0, onLine: true },   // 一线=低音Sol
+  { note: 'A2', name: 'A', octave: 2, position: 1, ledgerLines: 0, onLine: false },
+  { note: 'B2', name: 'B', octave: 2, position: 2, ledgerLines: 0, onLine: true },
+  { note: 'C3', name: 'C', octave: 3, position: 3, ledgerLines: 0, onLine: false },
+  { note: 'D3', name: 'D', octave: 3, position: 4, ledgerLines: 0, onLine: true },
+  { note: 'E3', name: 'E', octave: 3, position: 5, ledgerLines: 0, onLine: false },
+  { note: 'F3', name: 'F', octave: 3, position: 6, ledgerLines: 0, onLine: true },
+  { note: 'G3', name: 'G', octave: 3, position: 7, ledgerLines: 0, onLine: false },
+  { note: 'A3', name: 'A', octave: 3, position: 8, ledgerLines: 0, onLine: true },   // 五线=La
+  // 上加线 - 中音区
+  { note: 'B3', name: 'B', octave: 3, position: 9, ledgerLines: 0, onLine: false },
+  { note: 'C4', name: 'C', octave: 4, position: 10, ledgerLines: 1, onLine: true }   // 上加一线=中央Do
+]
+
 // 计算两个音之间的半音数（基于自然音阶）
 function calculateSemitones(note1Index, note2Index) {
   const semitonesFromC = [0, 2, 4, 5, 7, 9, 11]
@@ -125,14 +166,14 @@ Page({
     // 难度详细说明
     difficultyDetails: {
       basic: {
-        title: '初级模式',
+        title: '初阶模式',
         intervals: ['纯一度', '小二度', '大二度', '小三度', '大三度', '纯四度', '纯五度', '小六度', '大六度', '小七度', '大七度', '纯八度'],
-        description: '包含纯音程、大音程、小音程，共12种常用音程。'
+        description: '包含纯音程、大音程、小音程，共12种常用音程，只使用自然音。'
       },
       all: {
-        title: '高级模式',
+        title: '高阶模式',
         intervals: ['纯一度', '增一度', '减二度', '小二度', '大二度', '增二度', '减三度', '小三度', '大三度', '增三度', '减四度', '纯四度', '增四度', '减五度', '纯五度', '增五度', '减六度', '小六度', '大六度', '增六度', '减七度', '小七度', '大七度', '增七度', '减八度', '纯八度', '增八度'],
-        description: '包含全部27种音程，含增音程和减音程。'
+        description: '包含全部27种音程，含增音程和减音程，引入升降号参与判断。'
       }
     },
     // 难度说明弹窗
@@ -147,6 +188,7 @@ Page({
     // 答题选项
     intervalOptions: [],
     noteOptions: [],
+    noteOptionsAdvanced: [],  // 高阶模式音符选项（含升降号）
     // 统计
     stats: {
       total: 0,
@@ -159,9 +201,12 @@ Page({
     // 旋律模式相关
     melodyNotes: [],
     melodyAnswers: [],
+    melodyAnswersDisplay: [],  // 用于显示简谱格式的答案
     melodyCorrectNotes: [],
+    melodyCorrectDisplay: '',  // 用于显示正确答案（根据displayType转换）
     currentMelodyIndex: 0,
     melodyCompleted: false,
+    melodyClef: 'treble',      // 谱号: 'treble' 高音谱号, 'bass' 低音谱号
     // 五线谱相关
     mainStaffLines: [0, 2, 4, 6, 8],
     lowerLedgerLines: [],
@@ -177,7 +222,10 @@ Page({
     pitchRegion: 'mid',           // 当前音区: 'low', 'mid', 'high'
     pitchTestNote: null,          // 当前测试音符
     pitchDoPlayed: false,         // 是否已播放do音
-    pitchOptions: NOTES_IN_OCTAVE // 音符选项
+    pitchOptions: NOTES_IN_OCTAVE, // 音符选项
+    activeKey: '',                 // 当前按下的琴键
+    showMelodyReference: false,    // 显示旋律谱号参考表
+    selectClef: 'treble'           // 辨识音程谱号: 'treble' 高音谱号, 'bass' 低音谱号
   },
 
   onLoad() {
@@ -241,13 +289,45 @@ Page({
 
   // 生成音符选项
   generateNoteOptions() {
+    // 基础模式：只有自然音
     const options = NOTE_NAMES.map((name, index) => ({
       noteName: name,
       solfa: SOLFA_NAMES[index],
       jianpu: JIANPU_NUMS[index],
-      index: index
+      index: index,
+      semitone: NATURAL_SEMITONES[index]
     }))
-    this.setData({ noteOptions: options })
+
+    // 高阶模式：包含所有半音（升号和降号分开显示）
+    const advancedOptions = []
+    CHROMATIC_NOTES.forEach((note, index) => {
+      // 添加主名称（自然音或升号）
+      advancedOptions.push({
+        noteName: note.name,
+        solfa: note.solfa,
+        jianpu: note.jianpu,
+        index: index,
+        semitone: note.semitone,
+        isAccidental: note.name.includes('#'),
+        isSharp: note.name.includes('#'),
+        isFlat: false
+      })
+      // 如果有降号别名，也添加
+      if (note.altName) {
+        advancedOptions.push({
+          noteName: note.altName,
+          solfa: note.altSolfa,
+          jianpu: note.altJianpu,
+          index: index,
+          semitone: note.semitone,
+          isAccidental: true,
+          isSharp: false,
+          isFlat: true
+        })
+      }
+    })
+
+    this.setData({ noteOptions: options, noteOptionsAdvanced: advancedOptions })
   },
 
   // 切换模式
@@ -266,6 +346,7 @@ Page({
       showFavoritePanel: false,
       melodyNotes: [],
       melodyAnswers: [],
+      melodyAnswersDisplay: [],
       melodyCompleted: false,
       // 相对音感重置
       pitchTestNote: null,
@@ -331,6 +412,7 @@ Page({
       answered: false,
       melodyNotes: [],
       melodyAnswers: [],
+      melodyAnswersDisplay: [],
       melodyCompleted: false
     })
     // 自动生成新题目
@@ -371,23 +453,39 @@ Page({
 
   // 生成识别音程题目
   generateIdentifyQuestion() {
-    const note1Index = Math.floor(Math.random() * 7)
+    const isAdvanced = this.data.difficulty === 'all'
     const intervals = this.data.intervalOptions
     const randomInterval = intervals[Math.floor(Math.random() * intervals.length)]
 
-    const degree = randomInterval.degree || Math.ceil(randomInterval.semitones / 2) + 1
-    let note2Index = (note1Index + degree - 1) % 7
+    let note1, note2, note1Octave, note2Octave
 
-    // 计算note1和note2的八度
-    const note1Octave = 4 // 中音区
-    let note2Octave = 4
-    // 如果note2Index < note1Index，说明跨到下一个八度
-    if (note2Index < note1Index || (note2Index === note1Index && degree > 1)) {
-      note2Octave = 5 // 高音区
+    if (isAdvanced) {
+      // 高阶模式：使用半音系统，支持升降号
+      const startSemitone = Math.floor(Math.random() * 12)
+      const endSemitone = (startSemitone + randomInterval.semitones) % 12
+      const note1Chromatic = this.getRandomChromaticNote(startSemitone)
+      const note2Chromatic = this.getRandomChromaticNote(endSemitone)
+
+      note1Octave = 4
+      note2Octave = startSemitone + randomInterval.semitones >= 12 ? 5 : 4
+
+      note1 = this.createNoteWithOctaveChromatic(note1Chromatic, note1Octave)
+      note2 = this.createNoteWithOctaveChromatic(note2Chromatic, note2Octave)
+    } else {
+      // 初阶模式：只使用自然音
+      const note1Index = Math.floor(Math.random() * 7)
+      const degree = randomInterval.degree || Math.ceil(randomInterval.semitones / 2) + 1
+      let note2Index = (note1Index + degree - 1) % 7
+
+      note1Octave = 4
+      note2Octave = 4
+      if (note2Index < note1Index || (note2Index === note1Index && degree > 1)) {
+        note2Octave = 5
+      }
+
+      note1 = this.createNoteWithOctave(note1Index, note1Octave)
+      note2 = this.createNoteWithOctave(note2Index, note2Octave)
     }
-
-    const note1 = this.createNoteWithOctave(note1Index, note1Octave)
-    const note2 = this.createNoteWithOctave(note2Index, note2Octave)
 
     this.setData({
       currentQuestion: {
@@ -404,37 +502,78 @@ Page({
 
     if (this.data.playSound) {
       setTimeout(() => {
-        this.playTwoNotes(note1Index, note2Index, note1Octave, note2Octave)
+        if (isAdvanced) {
+          this.playTwoNotesChromatic(note1, note2)
+        } else {
+          this.playTwoNotes(note1.index, note2.index, note1.octave, note2.octave)
+        }
       }, 300)
+    }
+  },
+
+  // 随机获取升号或降号形式的音符
+  getRandomChromaticNote(semitone) {
+    const note = CHROMATIC_NOTES[semitone]
+    // 如果有降号别名，随机选择升号或降号
+    if (note.altName && Math.random() > 0.5) {
+      return {
+        name: note.altName,
+        solfa: note.altSolfa,
+        jianpu: note.altJianpu,
+        semitone: note.semitone
+      }
+    }
+    return {
+      name: note.name,
+      solfa: note.solfa,
+      jianpu: note.jianpu,
+      semitone: note.semitone
     }
   },
 
   // 生成选择音符题目
   generateSelectQuestion() {
-    const note1Index = Math.floor(Math.random() * 7)
+    const isAdvanced = this.data.difficulty === 'all'
     const intervals = this.data.intervalOptions
     const randomInterval = intervals[Math.floor(Math.random() * intervals.length)]
 
-    const degree = this.getDegreeFromInterval(randomInterval.name)
-    const note2Index = (note1Index + degree - 1) % 7
+    let note1, note2, note1Octave, note2Octave
 
-    // 计算note1和note2的八度
-    const note1Octave = 4 // 中音区
-    let note2Octave = 4
-    // 如果note2Index < note1Index，说明跨到下一个八度
-    if (note2Index < note1Index || (note2Index === note1Index && degree > 1)) {
-      note2Octave = 5 // 高音区
+    if (isAdvanced) {
+      // 高阶模式：使用半音系统，支持升降号
+      const startSemitone = Math.floor(Math.random() * 12)
+      const endSemitone = (startSemitone + randomInterval.semitones) % 12
+      const note1Chromatic = this.getRandomChromaticNote(startSemitone)
+      const note2Chromatic = this.getRandomChromaticNote(endSemitone)
+
+      note1Octave = 4
+      note2Octave = startSemitone + randomInterval.semitones >= 12 ? 5 : 4
+
+      note1 = this.createNoteWithOctaveChromatic(note1Chromatic, note1Octave)
+      note2 = this.createNoteWithOctaveChromatic(note2Chromatic, note2Octave)
+    } else {
+      // 初阶模式：只使用自然音
+      const note1Index = Math.floor(Math.random() * 7)
+      const degree = this.getDegreeFromInterval(randomInterval.name)
+      const note2Index = (note1Index + degree - 1) % 7
+
+      note1Octave = 4
+      note2Octave = 4
+      if (note2Index < note1Index || (note2Index === note1Index && degree > 1)) {
+        note2Octave = 5
+      }
+
+      note1 = this.createNoteWithOctave(note1Index, note1Octave)
+      note2 = this.createNoteWithOctave(note2Index, note2Octave)
     }
-
-    const note1 = this.createNoteWithOctave(note1Index, note1Octave)
-    const note2 = this.createNoteWithOctave(note2Index, note2Octave)
 
     this.setData({
       currentQuestion: {
         type: 'select',
         interval: randomInterval,
         note1,
-        correctNote2: note2
+        correctNote2: note2,
+        isAdvanced
       },
       note1,
       note2: null,
@@ -444,7 +583,11 @@ Page({
 
     if (this.data.playSound) {
       setTimeout(() => {
-        this.playNote(note1Index, note1Octave)
+        if (isAdvanced) {
+          this.playNoteChromatic(note1)
+        } else {
+          this.playNote(note1.index, note1Octave)
+        }
       }, 300)
     }
   },
@@ -456,8 +599,12 @@ Page({
     const melodyNotes = []
     const melodyCorrectNotes = []
 
-    // 从五线谱范围内选择起始音（位置0-8，即E4到F5）
-    const staffNotes = TREBLE_NOTES.filter(n => n.position >= 0 && n.position <= 8)
+    // 根据谱号选择音符数据
+    const clef = this.data.melodyClef
+    const allNotes = clef === 'bass' ? BASS_NOTES : TREBLE_NOTES
+
+    // 从五线谱范围内选择起始音（位置0-8）
+    const staffNotes = allNotes.filter(n => n.position >= 0 && n.position <= 8)
     let currentNoteIndex = Math.floor(Math.random() * staffNotes.length)
 
     for (let i = 0; i < noteCount; i++) {
@@ -499,6 +646,7 @@ Page({
       melodyNotes,
       melodyCorrectNotes,
       melodyAnswers: new Array(noteCount).fill(''),
+      melodyAnswersDisplay: new Array(noteCount).fill(''),
       currentMelodyIndex: 0,
       melodyCompleted: false,
       answered: false,
@@ -525,12 +673,43 @@ Page({
     })
   },
 
+  // 切换旋律谱号
+  switchMelodyClef(e) {
+    const clef = e.currentTarget.dataset.clef
+    this.setData({
+      melodyClef: clef,
+      melodyNotes: [],
+      melodyAnswers: [],
+      melodyAnswersDisplay: [],
+      melodyCompleted: false,
+      answered: false
+    })
+    // 自动生成新题目
+    setTimeout(() => {
+      this.generateMelodyQuestion()
+    }, 100)
+  },
+
+  // 切换辨识音程谱号
+  switchSelectClef(e) {
+    const clef = e.currentTarget.dataset.clef
+    this.setData({
+      selectClef: clef,
+      currentQuestion: null,
+      answered: false
+    })
+    // 自动生成新题目
+    setTimeout(() => {
+      this.generateSelectQuestion()
+    }, 100)
+  },
+
   // 选择旋律中的音符
   selectMelodyNote(e) {
     if (this.data.melodyCompleted) return
 
     const noteName = e.currentTarget.dataset.note
-    const { currentMelodyIndex, melodyAnswers, melodyCorrectNotes } = this.data
+    const { currentMelodyIndex, melodyAnswers, melodyCorrectNotes, displayType } = this.data
 
     const newAnswers = [...melodyAnswers]
     newAnswers[currentMelodyIndex] = noteName
@@ -543,15 +722,26 @@ Page({
       // 检查是否全部完成
       if (currentMelodyIndex === melodyCorrectNotes.length - 1) {
         this.updateStats(true)
+        // 根据displayType生成正确答案的显示文本
+        const melodyCorrectDisplay = displayType === 'solfa'
+          ? melodyCorrectNotes.map(n => JIANPU_NUMS[NOTE_NAMES.indexOf(n)]).join('-')
+          : melodyCorrectNotes.join('-')
+        // 生成答案的简谱显示格式
+        const melodyAnswersDisplay = newAnswers.map(n => JIANPU_NUMS[NOTE_NAMES.indexOf(n)])
         this.setData({
           melodyAnswers: newAnswers,
+          melodyAnswersDisplay,
           melodyCompleted: true,
           answered: true,
-          isCorrect: true
+          isCorrect: true,
+          melodyCorrectDisplay
         })
       } else {
+        // 更新答案的简谱显示格式
+        const newAnswersDisplay = newAnswers.map(n => n ? JIANPU_NUMS[NOTE_NAMES.indexOf(n)] : '')
         this.setData({
           melodyAnswers: newAnswers,
+          melodyAnswersDisplay: newAnswersDisplay,
           currentMelodyIndex: currentMelodyIndex + 1
         })
       }
@@ -571,11 +761,21 @@ Page({
   // 放弃旋律题目
   giveUpMelody() {
     this.updateStats(false)
+    // 根据displayType生成正确答案的显示文本
+    const { melodyCorrectNotes, displayType } = this.data
+    const melodyCorrectDisplay = displayType === 'solfa'
+      ? melodyCorrectNotes.map(n => JIANPU_NUMS[NOTE_NAMES.indexOf(n)]).join('-')
+      : melodyCorrectNotes.join('-')
+    // 生成答案的简谱显示格式
+    const melodyAnswersDisplay = melodyCorrectNotes.map(n => JIANPU_NUMS[NOTE_NAMES.indexOf(n)])
+
     this.setData({
       melodyCompleted: true,
       answered: true,
       isCorrect: false,
       melodyAnswers: [...this.data.melodyCorrectNotes],
+      melodyAnswersDisplay,
+      melodyCorrectDisplay,
       showedAnswer: true  // 标记是主动查看答案
     })
   },
@@ -614,6 +814,24 @@ Page({
     }, 600)
   },
 
+  // 播放半音音符（支持升降号）
+  playNoteChromatic(note) {
+    const midi = (note.octave + 1) * 12 + note.semitone
+    const frequency = midiToFrequency(midi)
+    this.playPianoNote(frequency)
+  },
+
+  // 播放两个半音音符
+  playTwoNotesChromatic(note1, note2) {
+    const midi1 = (note1.octave + 1) * 12 + note1.semitone
+    const midi2 = (note2.octave + 1) * 12 + note2.semitone
+
+    this.playPianoNote(midiToFrequency(midi1))
+    setTimeout(() => {
+      this.playPianoNote(midiToFrequency(midi2))
+    }, 600)
+  },
+
   // 创建带八度信息的音符对象
   createNoteWithOctave(noteIndex, octave) {
     // 计算八度点: octave 3 = 低音(-1), octave 4 = 中音(0), octave 5 = 高音(1)
@@ -638,7 +856,39 @@ Page({
       jianpu: JIANPU_NUMS[noteIndex],
       octave: octave,
       octaveDots: octaveDots,
-      octaveDotsArray: octaveDotsArray
+      octaveDotsArray: octaveDotsArray,
+      semitone: NATURAL_SEMITONES[noteIndex],
+      isChromatic: false
+    }
+  },
+
+  // 创建带八度信息的半音音符对象（支持升降号）
+  createNoteWithOctaveChromatic(chromaticNote, octave) {
+    let octaveDots = 0
+    if (octave <= 3) {
+      octaveDots = -(4 - octave)
+    } else if (octave >= 5) {
+      octaveDots = octave - 4
+    }
+
+    const dotsCount = Math.abs(octaveDots)
+    const octaveDotsArray = []
+    for (let i = 0; i < dotsCount; i++) {
+      octaveDotsArray.push(i)
+    }
+
+    return {
+      index: chromaticNote.semitone,
+      noteName: chromaticNote.name,
+      altName: chromaticNote.altName || null,
+      solfa: chromaticNote.solfa,
+      jianpu: chromaticNote.jianpu,
+      octave: octave,
+      octaveDots: octaveDots,
+      octaveDotsArray: octaveDotsArray,
+      semitone: chromaticNote.semitone,
+      isChromatic: true,
+      isAccidental: chromaticNote.name.includes('#') || chromaticNote.name.includes('♭')
     }
   },
 
@@ -678,9 +928,17 @@ Page({
     if (!this.data.playSound) return
 
     if (this.data.mode === 'identify' && this.data.note1 && this.data.note2) {
-      this.playTwoNotes(this.data.note1.index, this.data.note2.index, this.data.note1.octave, this.data.note2.octave)
+      if (this.data.note1.isChromatic) {
+        this.playTwoNotesChromatic(this.data.note1, this.data.note2)
+      } else {
+        this.playTwoNotes(this.data.note1.index, this.data.note2.index, this.data.note1.octave, this.data.note2.octave)
+      }
     } else if (this.data.mode === 'select' && this.data.note1) {
-      this.playNote(this.data.note1.index, this.data.note1.octave)
+      if (this.data.note1.isChromatic) {
+        this.playNoteChromatic(this.data.note1)
+      } else {
+        this.playNote(this.data.note1.index, this.data.note1.octave)
+      }
     } else if (this.data.mode === 'melody') {
       this.playMelody()
     }
@@ -710,12 +968,36 @@ Page({
   selectNoteAnswer(e) {
     if (this.data.answered || !this.data.currentQuestion) return
 
-    const answerIndex = e.currentTarget.dataset.index
+    const isAdvanced = this.data.currentQuestion.isAdvanced
     const correctNote2 = this.data.currentQuestion.correctNote2
-    const isCorrect = answerIndex === correctNote2.index
 
-    // 使用correctNote2的八度信息创建selectedNote
-    const selectedNote = this.createNoteWithOctave(answerIndex, correctNote2.octave)
+    let isCorrect = false
+    let selectedNote = null
+
+    if (isAdvanced) {
+      // 高阶模式：比较半音值（支持等音，如 C# = D♭）
+      const answerSemitone = parseInt(e.currentTarget.dataset.semitone)
+      const answerNoteName = e.currentTarget.dataset.notename
+      isCorrect = answerSemitone === correctNote2.semitone
+
+      // 找到选中的音符
+      const chromaticNote = CHROMATIC_NOTES.find(n => n.semitone === answerSemitone)
+      if (chromaticNote) {
+        // 使用用户选择的音名（可能是升号或降号形式）
+        const noteData = {
+          name: answerNoteName,
+          solfa: answerNoteName.includes('♭') ? chromaticNote.altSolfa : chromaticNote.solfa,
+          jianpu: answerNoteName.includes('♭') ? chromaticNote.altJianpu : chromaticNote.jianpu,
+          semitone: chromaticNote.semitone
+        }
+        selectedNote = this.createNoteWithOctaveChromatic(noteData, correctNote2.octave)
+      }
+    } else {
+      // 初阶模式：比较索引
+      const answerIndex = e.currentTarget.dataset.index
+      isCorrect = answerIndex === correctNote2.index
+      selectedNote = this.createNoteWithOctave(answerIndex, correctNote2.octave)
+    }
 
     this.updateStats(isCorrect)
 
@@ -729,11 +1011,15 @@ Page({
       isCorrect,
       correctAnswer,
       note2: selectedNote,
-      showedAnswer: false  // 是用户主动回答的
+      showedAnswer: false
     })
 
-    if (this.data.playSound) {
-      this.playNote(answerIndex, correctNote2.octave)
+    if (this.data.playSound && selectedNote) {
+      if (isAdvanced) {
+        this.playNoteChromatic(selectedNote)
+      } else {
+        this.playNote(selectedNote.index, correctNote2.octave)
+      }
     }
 
     wx.vibrateShort({ type: isCorrect ? 'light' : 'heavy' })
@@ -768,6 +1054,7 @@ Page({
       // 旋律模式：重置答案状态，重新开始
       this.setData({
         melodyAnswers: new Array(melodyNotes.length).fill(''),
+        melodyAnswersDisplay: new Array(melodyNotes.length).fill(''),
         currentMelodyIndex: 0,
         melodyCompleted: false,
         answered: false,
@@ -786,9 +1073,17 @@ Page({
       if (this.data.playSound) {
         if (mode === 'identify') {
           const q = this.data.currentQuestion
-          this.playTwoNotes(note1.index, q.note2.index, note1.octave, q.note2.octave)
+          if (note1.isChromatic) {
+            this.playTwoNotesChromatic(note1, q.note2)
+          } else {
+            this.playTwoNotes(note1.index, q.note2.index, note1.octave, q.note2.octave)
+          }
         } else if (mode === 'select') {
-          this.playNote(note1.index, note1.octave)
+          if (note1.isChromatic) {
+            this.playNoteChromatic(note1)
+          } else {
+            this.playNote(note1.index, note1.octave)
+          }
         }
       }
     }
@@ -823,12 +1118,7 @@ Page({
       isCorrect: false,
       correctAnswer,
       showedAnswer: true,  // 标记是主动查看答案
-      note2: {
-        index: correctNote2.index,
-        noteName: correctNote2.noteName,
-        solfa: correctNote2.solfa,
-        jianpu: correctNote2.jianpu
-      }
+      note2: correctNote2  // 使用完整的 correctNote2 对象（包含八度点信息）
     })
   },
 
@@ -888,41 +1178,85 @@ Page({
     this.setData({ showReference: !this.data.showReference })
   },
 
+  // 切换显示旋律谱号参考表
+  toggleMelodyReference() {
+    this.setData({ showMelodyReference: !this.data.showMelodyReference })
+  },
+
   // ===== 收藏功能 =====
   toggleFavoritePanel() {
     this.setData({ showFavoritePanel: !this.data.showFavoritePanel })
   },
 
   saveToFavorite() {
-    const { mode, difficulty, displayType, currentQuestion, note1, note2, melodyCorrectNotes, pitchTestNote } = this.data
+    const { mode, difficulty, displayType, currentQuestion, note1, note2, melodyCorrectNotes, melodyNotes, melodyClef, pitchTestNote, pitchRegion } = this.data
     const modeNames = { identify: '判断音程', select: '辨识音程', melody: '辨识旋律', pitch: '相对音感' }
-    const diffNames = { basic: '初级', all: '高级' }
+    const diffNames = { basic: '初阶', all: '高阶' }
     const displayNames = { noteName: '音名', solfa: '简谱' }
+    const regionNames = { low: '低音', mid: '中音', high: '高音' }
+    const clefNames = { treble: '高音谱', bass: '低音谱' }
+
+    // 辅助函数：根据八度获取显示字符串
+    const getNoteDisplay = (note, usesolfa) => {
+      if (!note) return ''
+      if (usesolfa) {
+        // 简谱模式：添加八度点
+        const num = note.jianpu
+        if (note.octave >= 5) return num + '̇'  // 高音点
+        if (note.octave <= 3) return num + '̣'  // 低音点
+        return num  // 中音无点
+      } else {
+        // 音名模式：添加八度数字
+        return note.noteName + note.octave
+      }
+    }
+
+    // 辅助函数：获取旋律音符的显示字符串（带八度信息）
+    const getMelodyNoteDisplay = (melodyNote, usesolfa) => {
+      if (!melodyNote) return ''
+      const noteIndex = NOTE_NAMES.indexOf(melodyNote.name)
+      if (usesolfa) {
+        // 简谱模式：添加八度点
+        const num = JIANPU_NUMS[noteIndex]
+        if (melodyNote.octave >= 5) return num + '̇'  // 高音点
+        if (melodyNote.octave <= 3) return num + '̣'  // 低音点
+        return num  // 中音无点
+      } else {
+        // 音名模式：添加八度数字
+        return melodyNote.name + melodyNote.octave
+      }
+    }
 
     let summary = `${modeNames[mode]} · ${diffNames[difficulty]} · ${displayNames[displayType]}`
 
     // 根据 displayType 选择显示方式
     if (currentQuestion) {
       if (mode === 'identify' && note1 && note2) {
-        // 判断音程：根据 displayType 显示音名或简谱
-        const note1Display = displayType === 'solfa' ? note1.jianpu : note1.noteName
-        const note2Display = displayType === 'solfa' ? note2.jianpu : note2.noteName
+        // 判断音程：根据 displayType 显示音名或简谱，带八度信息
+        const note1Display = getNoteDisplay(note1, displayType === 'solfa')
+        const note2Display = getNoteDisplay(note2, displayType === 'solfa')
         summary += ` · ${note1Display}→${note2Display} (${currentQuestion.interval.name})`
       } else if (mode === 'select' && currentQuestion.interval && note1) {
-        // 辨识音程：显示起始音和音程
-        const note1Display = displayType === 'solfa' ? note1.jianpu : note1.noteName
+        // 辨识音程：显示起始音和音程，带八度信息
+        const note1Display = getNoteDisplay(note1, displayType === 'solfa')
         summary += ` · ${note1Display}的${currentQuestion.interval.name}`
-      } else if (mode === 'melody' && melodyCorrectNotes && melodyCorrectNotes.length > 0) {
-        // 辨识旋律：显示旋律音符
-        const melodyDisplay = displayType === 'solfa'
-          ? melodyCorrectNotes.map(n => JIANPU_NUMS[NOTE_NAMES.indexOf(n)]).join('-')
-          : melodyCorrectNotes.join('-')
-        summary += ` · ${melodyDisplay}`
+      } else if (mode === 'melody' && melodyNotes && melodyNotes.length > 0) {
+        // 辨识旋律：显示谱号和旋律音符，带八度信息
+        const clefName = clefNames[melodyClef] || '高音谱'
+        const melodyDisplay = melodyNotes.map(n => getMelodyNoteDisplay(n, displayType === 'solfa')).join('-')
+        summary += ` · ${clefName} · ${melodyDisplay}`
       }
     } else if (mode === 'pitch' && pitchTestNote) {
-      // 相对音感：显示测试音
-      const noteDisplay = displayType === 'solfa' ? pitchTestNote.solfaNum : pitchTestNote.name
-      summary += ` · ${noteDisplay}`
+      // 相对音感：显示测试音，带音区信息
+      const regionName = regionNames[pitchRegion] || '中音'
+      if (displayType === 'solfa') {
+        let noteDisplay = pitchTestNote.solfaNum
+        if (pitchTestNote.octave >= 5) noteDisplay += '̇'
+        else if (pitchTestNote.octave <= 3) noteDisplay += '̣'
+        summary += ` · ${regionName} · ${noteDisplay}`
+      } else {
+        summary += ` · ${regionName} · ${pitchTestNote.name}${pitchTestNote.octave}`
+      }
     }
 
     const record = {
@@ -932,7 +1266,7 @@ Page({
       displayType,
       summary,
       createTime: new Date().toLocaleString('zh-CN', { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
-      questionData: { currentQuestion, note1, note2 }
+      questionData: { currentQuestion, note1, note2, melodyNotes, melodyCorrectNotes, melodyClef, pitchTestNote, pitchRegion }
     }
 
     const storageKey = `intervalFavorites_${mode}`
@@ -1010,39 +1344,78 @@ Page({
 
   // ===== 历史记录功能 =====
   saveToHistory() {
-    const { mode, difficulty, displayType, currentQuestion, note1, note2, melodyCorrectNotes, melodyNotes, pitchTestNote } = this.data
+    const { mode, difficulty, displayType, currentQuestion, note1, note2, melodyCorrectNotes, melodyNotes, melodyClef, pitchTestNote, pitchRegion } = this.data
 
     // 没有题目时不保存
     if (!currentQuestion && !pitchTestNote) return
 
     const modeNames = { identify: '判断音程', select: '辨识音程', melody: '辨识旋律', pitch: '相对音感' }
-    const diffNames = { basic: '初级', all: '高级' }
+    const diffNames = { basic: '初阶', all: '高阶' }
     const displayNames = { noteName: '音名', solfa: '简谱' }
+    const regionNames = { low: '低音', mid: '中音', high: '高音' }
+    const clefNames = { treble: '高音谱', bass: '低音谱' }
+
+    // 辅助函数：根据八度获取显示字符串
+    const getNoteDisplay = (note, usesolfa) => {
+      if (!note) return ''
+      if (usesolfa) {
+        // 简谱模式：添加八度点
+        const num = note.jianpu
+        if (note.octave >= 5) return num + '̇'  // 高音点
+        if (note.octave <= 3) return num + '̣'  // 低音点
+        return num  // 中音无点
+      } else {
+        // 音名模式：添加八度数字
+        return note.noteName + note.octave
+      }
+    }
+
+    // 辅助函数：获取旋律音符的显示字符串（带八度信息）
+    const getMelodyNoteDisplay = (melodyNote, usesolfa) => {
+      if (!melodyNote) return ''
+      const noteIndex = NOTE_NAMES.indexOf(melodyNote.name)
+      if (usesolfa) {
+        // 简谱模式：添加八度点
+        const num = JIANPU_NUMS[noteIndex]
+        if (melodyNote.octave >= 5) return num + '̇'  // 高音点
+        if (melodyNote.octave <= 3) return num + '̣'  // 低音点
+        return num  // 中音无点
+      } else {
+        // 音名模式：添加八度数字
+        return melodyNote.name + melodyNote.octave
+      }
+    }
 
     let summary = `${modeNames[mode]} · ${diffNames[difficulty]} · ${displayNames[displayType]}`
 
     // 根据 displayType 添加练习的题目信息
     if (currentQuestion) {
       if (mode === 'identify' && note1 && note2) {
-        // 判断音程：根据 displayType 显示音名或简谱，并添加音程名称
-        const note1Display = displayType === 'solfa' ? note1.jianpu : note1.noteName
-        const note2Display = displayType === 'solfa' ? note2.jianpu : note2.noteName
+        // 判断音程：根据 displayType 显示音名或简谱，带八度信息
+        const note1Display = getNoteDisplay(note1, displayType === 'solfa')
+        const note2Display = getNoteDisplay(note2, displayType === 'solfa')
         summary += ` · ${note1Display}→${note2Display} (${currentQuestion.interval.name})`
       } else if (mode === 'select' && currentQuestion.interval && note1) {
-        // 辨识音程：显示起始音和音程
-        const note1Display = displayType === 'solfa' ? note1.jianpu : note1.noteName
+        // 辨识音程：显示起始音和音程，带八度信息
+        const note1Display = getNoteDisplay(note1, displayType === 'solfa')
         summary += ` · ${note1Display}的${currentQuestion.interval.name}`
-      } else if (mode === 'melody' && melodyCorrectNotes && melodyCorrectNotes.length > 0) {
-        // 辨识旋律：显示旋律音符
-        const melodyDisplay = displayType === 'solfa'
-          ? melodyCorrectNotes.map(n => JIANPU_NUMS[NOTE_NAMES.indexOf(n)]).join('-')
-          : melodyCorrectNotes.join('-')
-        summary += ` · ${melodyDisplay}`
+      } else if (mode === 'melody' && melodyNotes && melodyNotes.length > 0) {
+        // 辨识旋律：显示谱号和旋律音符，带八度信息
+        const clefName = clefNames[melodyClef] || '高音谱'
+        const melodyDisplay = melodyNotes.map(n => getMelodyNoteDisplay(n, displayType === 'solfa')).join('-')
+        summary += ` · ${clefName} · ${melodyDisplay}`
       }
     } else if (mode === 'pitch' && pitchTestNote) {
-      // 相对音感：显示测试音
-      const noteDisplay = displayType === 'solfa' ? pitchTestNote.solfaNum : pitchTestNote.name
-      summary += ` · ${noteDisplay}`
+      // 相对音感：显示测试音，带音区信息
+      const regionName = regionNames[pitchRegion] || '中音'
+      if (displayType === 'solfa') {
+        let noteDisplay = pitchTestNote.solfaNum
+        if (pitchTestNote.octave >= 5) noteDisplay += '̇'
+        else if (pitchTestNote.octave <= 3) noteDisplay += '̣'
+        summary += ` · ${regionName} · ${noteDisplay}`
+      } else {
+        summary += ` · ${regionName} · ${pitchTestNote.name}${pitchTestNote.octave}`
+      }
     }
 
     const record = {
@@ -1059,7 +1432,9 @@ Page({
         note2,
         melodyCorrectNotes,
         melodyNotes,
-        pitchTestNote
+        melodyClef,
+        pitchTestNote,
+        pitchRegion
       }
     }
 
@@ -1112,7 +1487,9 @@ Page({
         note2: record.mode === 'select' ? null : (qd.note2 || null),
         melodyNotes: qd.melodyNotes || [],
         melodyCorrectNotes: qd.melodyCorrectNotes || [],
+        melodyClef: qd.melodyClef || 'treble',
         melodyAnswers: qd.melodyNotes ? new Array(qd.melodyNotes.length).fill('') : [],
+        melodyAnswersDisplay: qd.melodyNotes ? new Array(qd.melodyNotes.length).fill('') : [],
         currentMelodyIndex: 0,
         melodyCompleted: false,
         pitchTestNote: qd.pitchTestNote || null,
@@ -1227,5 +1604,35 @@ Page({
     })
 
     wx.vibrateShort({ type: isCorrect ? 'light' : 'heavy' })
+  },
+
+  // 播放预览音符（钢琴键试听 - 白键）
+  playPreviewNote(e) {
+    const noteIndex = e.currentTarget.dataset.index
+    const noteName = e.currentTarget.dataset.name
+    const region = PITCH_REGIONS.find(r => r.key === this.data.pitchRegion)
+    const midi = noteToMidi(noteIndex, region.octave)
+    this.playPianoNote(midiToFrequency(midi))
+
+    // 高亮按键
+    this.setData({ activeKey: noteName })
+    setTimeout(() => {
+      this.setData({ activeKey: '' })
+    }, 300)
+  },
+
+  // 播放预览音符（钢琴键试听 - 黑键）
+  playPreviewNoteBlack(e) {
+    const semitone = parseInt(e.currentTarget.dataset.semitone)
+    const noteName = e.currentTarget.dataset.name
+    const region = PITCH_REGIONS.find(r => r.key === this.data.pitchRegion)
+    const midi = (region.octave + 1) * 12 + semitone
+    this.playPianoNote(midiToFrequency(midi))
+
+    // 高亮按键
+    this.setData({ activeKey: noteName })
+    setTimeout(() => {
+      this.setData({ activeKey: '' })
+    }, 300)
   }
 })

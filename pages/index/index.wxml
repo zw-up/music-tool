@@ -92,7 +92,7 @@
           <text>I</text>
         </view>
         <view class="practice-name">音程训练</view>
-        <view class="practice-desc">分辨音程关系</view>
+        <view class="practice-desc">音程/旋律/相对音感</view>
       </view>
       <view class="practice-card" bindtap="goToDrum">
         <view class="practice-icon drum-icon">

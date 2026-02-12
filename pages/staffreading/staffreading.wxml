@@ -451,7 +451,7 @@
   </view>
 
   <!-- 历史记录（放在参考表上方） -->
-  <view class="history-section" wx:if="{{historyRecords.length > 0 && mode === 'note'}}">
+  <view class="history-section note-history" wx:if="{{historyRecords.length > 0 && mode === 'note'}}">
     <view class="history-title">最近练习（{{historyRecords.length}}）</view>
     <view class="history-list">
       <view class="history-item" wx:for="{{historyRecords}}" wx:key="id">

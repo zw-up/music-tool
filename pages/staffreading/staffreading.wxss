@@ -1218,9 +1218,9 @@ page {
   position: relative;
   display: block;
   width: 100%;
-  margin-top: 24rpx;
-  margin-bottom: 20rpx;
-  padding: 16rpx 0;
+  margin-top: 8rpx;
+  margin-bottom: 16rpx;
+  padding: 12rpx 0;
   background: transparent;
   border-top: 1rpx solid rgba(255,255,255,0.1);
   border-bottom: 1rpx solid rgba(255,255,255,0.1);
@@ -1229,14 +1229,23 @@ page {
 
 .stats-container.note {
   border-color: rgba(255, 107, 157, 0.25);
+  margin-top: -8rpx;
+  margin-bottom: 8rpx;
+  border-bottom: none;
 }
 
 .stats-container.keysig {
   border-color: rgba(0, 212, 255, 0.25);
+  margin-top: 24rpx;
+  margin-bottom: 8rpx;
+  border-bottom: none;
 }
 
 .stats-container.scale {
   border-color: rgba(168, 85, 247, 0.25);
+  margin-top: 24rpx;
+  margin-bottom: 8rpx;
+  border-bottom: none;
 }
 
 .stats-row {
@@ -2043,11 +2052,15 @@ page {
   z-index: 0;
   display: block;
   clear: both;
-  margin-top: 24rpx;
+  margin-top: 12rpx;
   padding: 20rpx;
   background: rgba(255, 255, 255, 0.06);
   border-radius: 16rpx;
   border: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.history-section.note-history {
+  margin-top: 48rpx;
 }
 
 .history-title {
