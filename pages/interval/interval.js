@@ -157,6 +157,8 @@ Page({
   data: {
     // 模式: 'identify' 识别音程, 'select' 选择音符, 'melody' 旋律识别, 'pitch' 相对音感
     mode: 'identify',
+    // 音频加载状态
+    audioLoading: true,
     // 显示方式: 'noteName' 音名, 'solfa' 简谱
     displayType: 'noteName',
     // 是否播放声音
@@ -228,6 +230,78 @@ Page({
     selectClef: 'treble'           // 辨识音程谱号: 'treble' 高音谱号, 'bass' 低音谱号
   },
 
+  // 音频池（使用真实钢琴音）
+  audioPool: {},
+  audioIndex: {},
+  loadedCount: 0,
+  totalCount: 0,
+
+  // MIDI转文件编号
+  midiToFileNumber(midi) {
+    return midi - 20
+  },
+
+  // 预加载钢琴音频
+  preloadAudio() {
+    const midiStart = 48  // C3
+    const midiEnd = 83    // B5
+    this.totalCount = (midiEnd - midiStart + 1) * 2
+
+    for (let midi = midiStart; midi <= midiEnd; midi++) {
+      const fileNum = this.midiToFileNumber(midi)
+      const src = `/piano/${fileNum}.mp3`
+
+      this.audioPool[midi] = []
+      this.audioIndex[midi] = 0
+
+      for (let i = 0; i < 2; i++) {
+        const audio = wx.createInnerAudioContext({
+          useWebAudioImplement: true
+        })
+        audio.src = src
+        audio.volume = 1.0
+        audio.obeyMuteSwitch = false
+
+        audio.onCanplay(() => {
+          this.loadedCount++
+          if (this.loadedCount >= this.totalCount) {
+            this.setData({ audioLoading: false })
+          }
+        })
+
+        audio.onError(() => {
+          this.loadedCount++
+        })
+
+        this.audioPool[midi].push(audio)
+      }
+    }
+
+    // 超时后强制完成加载
+    setTimeout(() => {
+      if (this.data.audioLoading) {
+        this.setData({ audioLoading: false })
+      }
+    }, 3000)
+  },
+
+  // 播放真实钢琴音（使用音频池）
+  playRealPianoNote(midi) {
+    // 限制在有效范围内
+    if (midi < 48) midi = 48
+    if (midi > 83) midi = 83
+
+    const pool = this.audioPool[midi]
+    if (!pool || pool.length === 0) return
+
+    const index = this.audioIndex[midi]
+    const audio = pool[index]
+    this.audioIndex[midi] = (index + 1) % pool.length
+
+    audio.seek(0)
+    audio.play()
+  },
+
   onLoad() {
     // 加载统计数据
     const stats = wx.getStorageSync('intervalStats') || { total: 0, correct: 0 }
@@ -247,7 +321,8 @@ Page({
     // 生成音符选项
     this.generateNoteOptions()
 
-    this.audioContext = wx.createWebAudioContext()
+    // 预加载钢琴音频
+    this.preloadAudio()
 
     // 自动生成第一道题目
     setTimeout(() => {
@@ -256,7 +331,12 @@ Page({
   },
 
   onUnload() {
-    // 页面卸载时不需要额外保存，题目已在生成时保存
+    // 清理音频资源
+    Object.values(this.audioPool).forEach(pool => {
+      pool.forEach(audio => audio.destroy())
+    })
+    this.audioPool = {}
+    this.audioIndex = {}
   },
 
   onHide() {
@@ -796,8 +876,7 @@ Page({
   // 播放单个音符
   playNote(noteIndex, octave = 4) {
     const midi = noteToMidi(noteIndex, octave)
-    const frequency = midiToFrequency(midi)
-    this.playPianoNote(frequency)
+    this.playRealPianoNote(midi)
   },
 
   // 播放两个音符
@@ -805,20 +884,16 @@ Page({
     const midi1 = noteToMidi(note1Index, octave1)
     const midi2 = noteToMidi(note2Index, octave2)
 
-    const freq1 = midiToFrequency(midi1)
-    const freq2 = midiToFrequency(midi2)
-
-    this.playPianoNote(freq1)
+    this.playRealPianoNote(midi1)
     setTimeout(() => {
-      this.playPianoNote(freq2)
+      this.playRealPianoNote(midi2)
     }, 600)
   },
 
   // 播放半音音符（支持升降号）
   playNoteChromatic(note) {
     const midi = (note.octave + 1) * 12 + note.semitone
-    const frequency = midiToFrequency(midi)
-    this.playPianoNote(frequency)
+    this.playRealPianoNote(midi)
   },
 
   // 播放两个半音音符
@@ -826,9 +901,9 @@ Page({
     const midi1 = (note1.octave + 1) * 12 + note1.semitone
     const midi2 = (note2.octave + 1) * 12 + note2.semitone
 
-    this.playPianoNote(midiToFrequency(midi1))
+    this.playRealPianoNote(midi1)
     setTimeout(() => {
-      this.playPianoNote(midiToFrequency(midi2))
+      this.playRealPianoNote(midi2)
     }, 600)
   },
 
@@ -890,37 +965,6 @@ Page({
       isChromatic: true,
       isAccidental: chromaticNote.name.includes('#') || chromaticNote.name.includes('♭')
     }
-  },
-
-  // 播放钢琴音符
-  playPianoNote(frequency, duration = 1.2) {
-    if (!this.audioContext) {
-      this.audioContext = wx.createWebAudioContext()
-    }
-
-    const ctx = this.audioContext
-    const now = ctx.currentTime
-
-    const harmonics = [1, 2, 3, 4, 5, 6]
-    const harmonicGains = [1, 0.5, 0.25, 0.15, 0.1, 0.05]
-
-    harmonics.forEach((h, i) => {
-      const osc = ctx.createOscillator()
-      osc.type = 'sine'
-      osc.frequency.setValueAtTime(frequency * h, now)
-
-      const gain = ctx.createGain()
-      gain.gain.setValueAtTime(0, now)
-      gain.gain.linearRampToValueAtTime(0.25 * harmonicGains[i], now + 0.005)
-      gain.gain.exponentialRampToValueAtTime(0.1 * harmonicGains[i], now + 0.1)
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration)
-
-      osc.connect(gain)
-      gain.connect(ctx.destination)
-
-      osc.start(now)
-      osc.stop(now + duration)
-    })
   },
 
   // 重新播放
@@ -1149,7 +1193,7 @@ Page({
     // 重新播放测试音
     if (this.data.pitchTestNote) {
       const midi = noteToMidi(this.data.pitchTestNote.index, this.data.pitchTestNote.octave)
-      this.playPianoNote(midiToFrequency(midi))
+      this.playRealPianoNote(midi)
     }
   },
 
@@ -1508,8 +1552,8 @@ Page({
           } else if (record.mode === 'melody' && qd.melodyNotes) {
             this.playMelody()
           } else if (record.mode === 'pitch' && qd.pitchTestNote) {
-            const midi = this.noteToMidi ? this.noteToMidi(qd.pitchTestNote.index, qd.pitchTestNote.octave) : null
-            if (midi) this.playPianoNote(this.midiToFrequency(midi))
+            const midi = noteToMidi(qd.pitchTestNote.index, qd.pitchTestNote.octave)
+            this.playRealPianoNote(midi)
           }
         }, 300)
       }
@@ -1544,8 +1588,7 @@ Page({
   playDoNote() {
     const region = PITCH_REGIONS.find(r => r.key === this.data.pitchRegion)
     const midi = noteToMidi(0, region.octave) // C音的索引是0
-    const frequency = midiToFrequency(midi)   // A4=440Hz已在midiToFrequency中使用
-    this.playPianoNote(frequency)
+    this.playRealPianoNote(midi)
     this.setData({ pitchDoPlayed: true })
   },
 
@@ -1567,7 +1610,7 @@ Page({
 
     // 播放测试音
     const midi = noteToMidi(randomIndex, region.octave)
-    this.playPianoNote(midiToFrequency(midi))
+    this.playRealPianoNote(midi)
 
     // 题目生成后保存到历史记录
     setTimeout(() => {
@@ -1579,7 +1622,7 @@ Page({
   replayPitchNote() {
     if (!this.data.pitchTestNote) return
     const midi = noteToMidi(this.data.pitchTestNote.index, this.data.pitchTestNote.octave)
-    this.playPianoNote(midiToFrequency(midi))
+    this.playRealPianoNote(midi)
   },
 
   // 选择相对音感答案
@@ -1612,7 +1655,7 @@ Page({
     const noteName = e.currentTarget.dataset.name
     const region = PITCH_REGIONS.find(r => r.key === this.data.pitchRegion)
     const midi = noteToMidi(noteIndex, region.octave)
-    this.playPianoNote(midiToFrequency(midi))
+    this.playRealPianoNote(midi)
 
     // 高亮按键
     this.setData({ activeKey: noteName })
@@ -1627,7 +1670,7 @@ Page({
     const noteName = e.currentTarget.dataset.name
     const region = PITCH_REGIONS.find(r => r.key === this.data.pitchRegion)
     const midi = (region.octave + 1) * 12 + semitone
-    this.playPianoNote(midiToFrequency(midi))
+    this.playRealPianoNote(midi)
 
     // 高亮按键
     this.setData({ activeKey: noteName })

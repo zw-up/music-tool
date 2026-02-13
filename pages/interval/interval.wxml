@@ -1,6 +1,11 @@
 <!--pages/interval/interval.wxml-->
 <view class="container" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
 
+  <!-- 音频加载提示 -->
+  <view class="loading-mask" wx:if="{{audioLoading}}">
+    <text>音频加载中...</text>
+  </view>
+
   <!-- 模式切换面板（大图标） -->
   <view class="mode-switch-panel">
     <view class="mode-btn {{mode === 'identify' ? 'active' : ''}}" bindtap="switchMode" data-mode="identify">
