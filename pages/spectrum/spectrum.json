@@ -1,4 +1,5 @@
 {
   "usingComponents": {},
-  "navigationBarTitleText": "频率测试"
+  "navigationBarTitleText": "钢琴指板图",
+  "pageOrientation": "landscape"
 }

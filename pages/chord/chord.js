@@ -4,6 +4,39 @@
 const ROOT_NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 const ROOT_NOTES_FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
 
+// 调式列表（只显示常用调）
+const KEY_LIST = ['C', 'D', 'E', 'F', 'G', 'A', 'B']
+
+// 调式和弦级数（大调自然音阶）
+// I-大, ii-小, iii-小, IV-大, V-大, vi-小, vii°-减
+const SCALE_DEGREES = [
+  { degree: 'I', type: '', typeName: '大三和弦', interval: 0 },
+  { degree: 'ii', type: 'm', typeName: '小三和弦', interval: 2 },
+  { degree: 'iii', type: 'm', typeName: '小三和弦', interval: 4 },
+  { degree: 'IV', type: '', typeName: '大三和弦', interval: 5 },
+  { degree: 'V', type: '', typeName: '大三和弦', interval: 7 },
+  { degree: 'vi', type: 'm', typeName: '小三和弦', interval: 9 },
+  { degree: 'vii°', type: 'dim', typeName: '减三和弦', interval: 11 }
+]
+
+// 根据调式生成7个基本和弦
+function generateKeyChords(keyRoot) {
+  const rootIndex = ROOT_NOTES.indexOf(keyRoot)
+  if (rootIndex === -1) return []
+
+  return SCALE_DEGREES.map(deg => {
+    const noteIndex = (rootIndex + deg.interval) % 12
+    const noteName = ROOT_NOTES[noteIndex]
+    return {
+      degree: deg.degree,
+      chordName: noteName + deg.type,
+      root: noteName,
+      type: deg.type,
+      typeName: deg.typeName
+    }
+  })
+}
+
 // 和弦类型定义
 const CHORD_TYPES = [
   // 三和弦
@@ -155,6 +188,8 @@ function midiToFrequency(midi) {
 
 Page({
   data: {
+    // 模式切换
+    mode: 'search', // 'search' 查询模式, 'key' 调式模式
     // 根音选择
     rootNotes: ROOT_NOTES,
     selectedRoot: 'C',
@@ -173,7 +208,11 @@ Page({
     // 播放状态
     isPlaying: false,
     // 显示设置
-    showFlats: false
+    showFlats: false,
+    // 调式和弦
+    keyList: KEY_LIST,
+    selectedKey: 'C',
+    keyChords: []
   },
 
   audioContext: null,
@@ -181,10 +220,47 @@ Page({
   onLoad() {
     this.audioContext = wx.createWebAudioContext()
     this.updateCurrentChord()
+    this.updateKeyChords()
   },
 
   onUnload() {
     // 清理音频
+  },
+
+  // 切换模式
+  switchMode(e) {
+    const mode = e.currentTarget.dataset.mode
+    this.setData({ mode })
+  },
+
+  // 选择调式
+  selectKey(e) {
+    const key = e.currentTarget.dataset.key
+    this.setData({ selectedKey: key })
+    this.updateKeyChords()
+  },
+
+  // 更新调式和弦
+  updateKeyChords() {
+    const keyChords = generateKeyChords(this.data.selectedKey)
+    // 为每个和弦获取吉他指法
+    const chordsWithShape = keyChords.map(chord => {
+      const shape = GUITAR_CHORD_SHAPES[chord.chordName] || null
+      return { ...chord, guitarShape: shape }
+    })
+    this.setData({ keyChords: chordsWithShape })
+  },
+
+  // 从调式和弦中选择一个来显示详情
+  selectKeyChord(e) {
+    const { root, type } = e.currentTarget.dataset
+    const chordType = CHORD_TYPES.find(t => t.name === type) || CHORD_TYPES[0]
+    this.setData({
+      selectedRoot: root,
+      selectedChordType: chordType,
+      mode: 'search'
+    })
+    this.updateCurrentChord()
   },
 
   // 选择根音

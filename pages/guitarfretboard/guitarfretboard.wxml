@@ -1,0 +1,66 @@
+<!--pages/guitarfretboard/guitarfretboard.wxml-->
+<view class="container">
+  <!-- 吉他指板 -->
+  <view class="fretboard">
+    <!-- 品位标记 -->
+    <view class="fret-markers">
+      <view class="fret-num" wx:for="{{fretNumbers}}" wx:key="*this">{{item === 0 ? '' : item}}</view>
+    </view>
+
+    <!-- 弦 -->
+    <view class="strings">
+      <view class="string-row" wx:for="{{strings}}" wx:key="stringNum" wx:for-item="string">
+        <view class="string-label">{{string.stringNum}}</view>
+        <view class="frets">
+          <view
+            class="fret {{fretIndex === 0 ? 'nut' : ''}}"
+            wx:for="{{string.notes}}"
+            wx:key="fret"
+            wx:for-index="fretIndex"
+            bindtap="onFretTap"
+            data-string="{{string.stringNum}}"
+            data-fret="{{fretIndex}}"
+          >
+            <!-- 空弦小圆圈标识 -->
+            <view class="open-circle" wx:if="{{fretIndex === 0}}"></view>
+            <!-- 点击反馈红点 -->
+            <view class="tap-dot" wx:if="{{tappedPosition.string === string.stringNum && tappedPosition.fret === fretIndex}}"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 品位点嵌入标记 -->
+    <view class="fret-inlays">
+      <view class="inlay-dot single" style="left: calc((3 + 0.5) / 14 * 100%);">
+        <view class="dot mid" style="top: 53%;"></view>
+      </view>
+      <view class="inlay-dot single" style="left: calc((5 + 0.5) / 14 * 100%);">
+        <view class="dot mid" style="top: 53%;"></view>
+      </view>
+      <view class="inlay-dot double" style="left: calc((7 + 0.5) / 14 * 100%);">
+        <view class="dot light" style="top: 29%;"></view>
+        <view class="dot dark" style="top: 77%;"></view>
+      </view>
+      <view class="inlay-dot single" style="left: calc((9 + 0.5) / 14 * 100%);">
+        <view class="dot mid" style="top: 53%;"></view>
+      </view>
+      <view class="inlay-dot double" style="left: calc((12 + 0.5) / 14 * 100%);">
+        <view class="dot light" style="top: 29%;"></view>
+        <view class="dot dark" style="top: 77%;"></view>
+      </view>
+    </view>
+
+    <!-- 底部品位标记 -->
+    <view class="fret-markers-bottom">
+      <view class="bottom-dot" style="left: calc((3 + 0.5) / 14 * 100%);"></view>
+      <view class="bottom-dot" style="left: calc((5 + 0.5) / 14 * 100%);"></view>
+      <view class="bottom-dot" style="left: calc((7 + 0.5) / 14 * 100%);"></view>
+      <view class="bottom-dot" style="left: calc((9 + 0.5) / 14 * 100%);"></view>
+      <view class="bottom-dot double" style="left: calc((12 + 0.5) / 14 * 100%);">
+        <view class="dot-inner"></view>
+        <view class="dot-inner"></view>
+      </view>
+    </view>
+  </view>
+</view>

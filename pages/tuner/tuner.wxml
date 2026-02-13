@@ -16,6 +16,7 @@
         <view class="adjust-btn" bindtap="decreaseA4">-</view>
         <text class="freq-value">{{a4Frequency}} Hz</text>
         <view class="adjust-btn" bindtap="increaseA4">+</view>
+        <view class="reset-btn" bindtap="resetA4">重置</view>
       </view>
     </view>
     <view class="setting-row">
@@ -34,6 +35,13 @@
 
   <!-- 当前调弦显示 -->
   <view class="tuning-display">
+    <view class="tuning-header">
+      <view class="tuning-info">
+        <text class="tuning-instrument">{{currentTuning.instrument}}</text>
+        <text class="tuning-mode-label">{{currentTuning.label}}</text>
+      </view>
+      <text class="tuning-hint">点击琴弦播放参考音</text>
+    </view>
     <view class="tuning-strings">
       <view
         class="string-item {{currentString === index ? 'active' : ''}} {{stringStatus[index]}}"
@@ -45,6 +53,9 @@
         <text class="string-num">{{item.string}}</text>
         <text class="string-note">{{item.note}}</text>
         <text class="string-freq">{{item.freq}}Hz</text>
+        <view class="play-icon">
+          <text>{{playingString === index ? '■' : '▶'}}</text>
+        </view>
       </view>
     </view>
   </view>

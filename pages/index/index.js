@@ -89,5 +89,10 @@ Page({
   // 跳转到鼓声训练
   goToDrum() {
     wx.navigateTo({ url: '/pages/drum/drum' })
+  },
+
+  // 跳转到吉他指板图
+  goToGuitarFretboard() {
+    wx.navigateTo({ url: '/pages/guitarfretboard/guitarfretboard' })
   }
 })

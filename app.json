@@ -5,12 +5,12 @@
     "pages/rhythm/rhythm",
     "pages/metronome/metronome",
     "pages/staffreading/staffreading",
-    "pages/eartraining/eartraining",
     "pages/spectrum/spectrum",
     "pages/tuner/tuner",
     "pages/interval/interval",
     "pages/chord/chord",
-    "pages/drum/drum"
+    "pages/drum/drum",
+    "pages/guitarfretboard/guitarfretboard"
   ],
   "window": {
     "backgroundTextStyle": "dark",

@@ -1,784 +1,170 @@
 /* pages/spectrum/spectrum.wxss */
 
+/* 加载遮罩 */
+.loading-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  color: #aaa;
+  font-size: 24rpx;
+}
+
 page {
-  background: linear-gradient(160deg, #0a0f0f 0%, #0f1a18 40%, #0a1210 70%, #0a0f0f 100%);
-  min-height: 100vh;
+  background: #3a3a3a;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .container {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* 钢琴滚动区域 */
+.piano-scroll {
+  width: 100%;
+  height: 100vh !important;
+  white-space: nowrap;
+  background: #3a3a3a;
+}
+
+/* 钢琴键盘容器 */
+.piano-keyboard {
+  display: inline-flex;
+  height: 100vh !important;
   box-sizing: border-box;
-  background: transparent;
-}
-
-/* 模式切换标签 */
-.mode-tabs {
-  display: flex;
-  background: rgba(15, 26, 24, 0.9);
-  border-bottom: 1rpx solid rgba(0, 255, 180, 0.15);
-}
-
-.mode-tab {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20rpx 0;
-  color: #888;
-  font-size: 28rpx;
-  transition: all 0.3s;
-  border-bottom: 4rpx solid transparent;
-}
-
-.mode-tab.active {
-  color: #00ffb4;
-  border-bottom-color: #00ffb4;
-}
-
-.mode-tab text {
-  font-weight: bold;
-}
-
-/* ===== 音高分析模式 ===== */
-.analyzer-mode {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-/* 音域选择区域 */
-.voice-range-section {
-  padding: 16rpx 20rpx;
-  background: rgba(15, 26, 24, 0.8);
-  border-bottom: 1rpx solid rgba(0, 255, 180, 0.1);
-}
-
-.range-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12rpx;
-}
-
-.range-title {
-  font-size: 26rpx;
-  font-weight: bold;
-  color: #fff;
-}
-
-.range-current {
-  font-size: 22rpx;
-  color: #00ffb4;
-}
-
-.voice-range-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12rpx;
-}
-
-.voice-range-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 16rpx 8rpx;
-  background: rgba(255, 255, 255, 0.06);
-  border-radius: 12rpx;
-  border: 2rpx solid rgba(255, 255, 255, 0.1);
-  transition: all 0.3s;
-}
-
-.voice-range-card.active {
-  background: linear-gradient(135deg, rgba(0, 255, 180, 0.2) 0%, rgba(0, 200, 150, 0.2) 100%);
-  border-color: #00ffb4;
-  box-shadow: 0 4rpx 16rpx rgba(0, 255, 180, 0.2);
-}
-
-.range-icon {
-  font-size: 32rpx;
-  margin-bottom: 6rpx;
-}
-
-.range-info {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.range-name {
-  font-size: 22rpx;
-  font-weight: bold;
-  color: #fff;
-  margin-bottom: 2rpx;
-}
-
-.voice-range-card.active .range-name {
-  color: #00ffb4;
-}
-
-.range-desc {
-  font-size: 18rpx;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.range-sub-desc {
-  font-size: 16rpx;
-  color: rgba(255, 255, 255, 0.4);
-  margin-top: 2rpx;
-}
-
-/* 主画布区域 */
-.pitch-area {
-  display: flex;
-  flex: 1;
-  min-height: 300rpx;
-}
-
-/* 音符刻度标签 */
-.note-labels {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 50rpx 0 8rpx 0;
-  width: 90rpx;
-  background: rgba(15, 26, 24, 0.8);
-}
-
-.note-labels.left {
-  border-right: 1rpx solid rgba(0, 255, 180, 0.15);
-  padding-left: 6rpx;
-}
-
-.note-labels.right {
-  border-left: 1rpx solid rgba(0, 255, 180, 0.15);
-  padding-right: 6rpx;
-  align-items: flex-end;
-}
-
-.note-label {
-  font-size: 18rpx;
-  color: #888;
-  height: 0;
-  display: flex;
-  align-items: center;
-  gap: 4rpx;
-}
-
-.note-label text {
-  white-space: nowrap;
-}
-
-.note-labels.left .note-label {
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.note-labels.right .note-label {
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-.freq-hz {
-  font-size: 16rpx;
-  color: #00ffb4;
-  opacity: 0.7;
-}
-
-/* 中间画布区域 */
-.canvas-wrapper {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-/* 时间刻度 */
-.time-scale {
-  display: flex;
-  justify-content: space-between;
-  padding: 12rpx 0 8rpx 0;
-  background: rgba(15, 26, 24, 0.8);
-  border-bottom: 1rpx solid rgba(0, 255, 180, 0.15);
-}
-
-.time-scale text {
-  font-size: 20rpx;
-  color: #888;
-  width: 40rpx;
-  text-align: center;
-}
-
-/* 画布容器 */
-.canvas-box {
-  flex: 1;
   position: relative;
-  background: #0a0f0f;
 }
 
-.pitch-canvas {
-  width: 100%;
-  height: 100%;
-}
-
-/* 底部信息栏 */
-.bottom-bar {
+/* 白键 */
+.white-key {
+  width: 56rpx;
+  height: 100vh !important;
+  background: linear-gradient(180deg,
+    #e8e8e8 0%,
+    #f5f5f5 2%,
+    #fafafa 5%,
+    #ffffff 10%,
+    #fefefe 90%,
+    #f0f0f0 95%,
+    #e8e8e8 100%
+  );
+  border-left: 1rpx solid #d0d0d0;
+  border-right: 1rpx solid #c8c8c8;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 12rpx 24rpx;
-  background: rgba(15, 26, 24, 0.9);
-  border-top: 1rpx solid rgba(0, 255, 180, 0.15);
+  justify-content: flex-end;
+  padding-bottom: 20rpx;
+  box-shadow:
+    inset 2rpx 0 0 rgba(255,255,255,0.8),
+    inset -2rpx 0 0 rgba(0,0,0,0.05);
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  box-sizing: border-box;
 }
 
-.time-display {
-  display: flex;
-  align-items: center;
+.white-key:first-child {
+  border-left: none;
 }
 
-.time-text {
-  font-size: 26rpx;
-  color: #ff9500;
-  font-family: 'Courier New', monospace;
+.white-key:active,
+.white-key.active {
+  background: linear-gradient(180deg,
+    #a8d8ff 0%,
+    #b8e5ff 2%,
+    #c8ecff 5%,
+    #d0f0ff 10%,
+    #c8eeff 90%,
+    #b0e0ff 95%,
+    #a8d8ff 100%
+  );
 }
 
-/* 当前音高显示 */
-.current-pitch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16rpx 24rpx;
-  background: rgba(15, 26, 24, 0.8);
-}
-
-.pitch-info {
-  display: flex;
-  align-items: baseline;
-  gap: 4rpx;
-  min-width: 180rpx;
-}
-
-.pitch-freq {
-  font-size: 44rpx;
-  font-weight: bold;
-  color: #00ffb4;
-  font-family: 'Courier New', monospace;
-}
-
-.pitch-unit {
-  font-size: 22rpx;
-  color: #888;
-}
-
-.pitch-note {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 100rpx;
-}
-
-.note-display {
-  font-size: 40rpx;
-  font-weight: bold;
-  color: #ffd93d;
-  font-family: 'Courier New', monospace;
-}
-
-.pitch-range-badge {
-  padding: 6rpx 14rpx;
-  background: rgba(0, 255, 180, 0.2);
-  border: 1rpx solid rgba(0, 255, 180, 0.4);
-  border-radius: 16rpx;
-}
-
-.pitch-range-badge text {
+.key-label {
   font-size: 20rpx;
-  color: #00ffb4;
-  font-weight: bold;
+  color: #999;
+  font-weight: 500;
 }
 
-/* 控制按钮 */
-.control-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16rpx;
-  padding: 20rpx 0;
-  background: rgba(10, 15, 15, 0.9);
+/* 黑键包装器 */
+.black-key-wrapper {
+  width: 0;
+  height: 100vh !important;
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
 }
 
-.control-btn {
+/* 黑键 */
+.black-key {
+  position: absolute;
+  left: -20rpx;
+  top: 0;
+  width: 40rpx;
+  height: 58vh;
+  background: linear-gradient(180deg,
+    #4a4a4a 0%,
+    #3a3a3a 3%,
+    #2a2a2a 10%,
+    #222222 50%,
+    #1a1a1a 90%,
+    #111111 100%
+  );
+  border-radius: 0 0 6rpx 6rpx;
+  box-shadow:
+    -2rpx 0 2rpx rgba(0,0,0,0.3),
+    2rpx 0 2rpx rgba(0,0,0,0.3),
+    0 6rpx 12rpx rgba(0,0,0,0.5);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  padding: 18rpx 60rpx;
-  border-radius: 50rpx;
-  color: #fff;
-  font-size: 28rpx;
-}
-
-.control-btn.start {
-  background: linear-gradient(135deg, #00cc99 0%, #00aa77 100%);
-}
-
-.control-btn.recording {
-  background: linear-gradient(135deg, #ff4444 0%, #cc2222 100%);
-  animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
-
-.btn-icon {
-  font-size: 24rpx;
-  margin-right: 10rpx;
-}
-
-.btn-text {
-  font-weight: bold;
-}
-
-/* 灵敏度切换 */
-.sensitivity-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  padding: 8rpx 20rpx;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 20rpx;
-}
-
-.sens-label {
-  font-size: 22rpx;
-  color: #888;
-}
-
-.sens-value {
-  font-size: 22rpx;
-  font-weight: bold;
-  color: #00ffb4;
-}
-
-.sens-value.high {
-  color: #ffd93d;
-}
-
-/* 状态 */
-.status {
-  text-align: center;
-  padding: 10rpx 0 30rpx 0;
-}
-
-.status-text {
-  font-size: 22rpx;
-  color: #666;
-}
-
-/* 音量指示器 */
-.volume-indicator {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-  padding: 12rpx 24rpx;
-  background: #0a0a0a;
-}
-
-.vol-label {
-  font-size: 20rpx;
-  color: #888;
-  white-space: nowrap;
-}
-
-.vol-bar-bg {
-  flex: 1;
-  height: 12rpx;
-  background: #222;
-  border-radius: 6rpx;
-  overflow: hidden;
-}
-
-.vol-bar-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #00cc66, #ffd93d, #ff4444);
-  border-radius: 6rpx;
-  transition: width 0.1s;
-}
-
-/* 使用提示 */
-.tips-box {
-  display: flex;
-  flex-direction: column;
-  gap: 8rpx;
-  margin: 0 24rpx 24rpx;
-  padding: 20rpx 24rpx;
-  background: rgba(0, 255, 180, 0.05);
-  border: 1rpx solid rgba(0, 255, 180, 0.15);
-  border-radius: 16rpx;
-}
-
-.tips-title {
-  font-size: 24rpx;
-  font-weight: bold;
-  color: #00cc99;
-  margin-bottom: 4rpx;
-}
-
-.tips-text {
-  font-size: 22rpx;
-  color: #888;
-  line-height: 1.5;
-}
-
-/* ===== 频率测试模式 ===== */
-.freqtest-mode {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: 24rpx;
-  overflow-y: auto;
-}
-
-/* 频率显示 */
-.freq-display {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 40rpx 0;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-  border-radius: 24rpx;
-  margin-bottom: 24rpx;
-}
-
-.freq-value {
-  font-size: 100rpx;
-  font-weight: bold;
-  color: #00ffb4;
-  font-family: 'Courier New', monospace;
-  line-height: 1;
-}
-
-.freq-label {
-  font-size: 32rpx;
-  color: #888;
-  margin-top: 8rpx;
-}
-
-.freq-note-name {
-  margin-top: 16rpx;
-  padding: 8rpx 24rpx;
-  background: rgba(255, 217, 61, 0.2);
-  border-radius: 20rpx;
-}
-
-.freq-note-name text {
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #ffd93d;
-}
-
-/* 波形显示 */
-.waveform-section {
-  background: #1a1a1a;
-  border-radius: 20rpx;
-  padding: 24rpx;
-  margin-bottom: 24rpx;
-}
-
-.waveform-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16rpx;
-}
-
-.waveform-title {
-  font-size: 28rpx;
-  font-weight: bold;
-  color: #fff;
-}
-
-.waveform-status {
-  font-size: 22rpx;
-  color: #00ffb4;
-}
-
-.waveform-canvas-box {
-  width: 100%;
-  height: 200rpx;
-  border-radius: 12rpx;
-  overflow: hidden;
-  border: 1rpx solid #333;
-}
-
-.waveform-canvas {
-  width: 100%;
-  height: 100%;
-}
-
-/* 频率滑块区域 */
-.freq-slider-section {
-  background: #1a1a1a;
-  border-radius: 20rpx;
-  padding: 24rpx;
-  margin-bottom: 24rpx;
-}
-
-.slider-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16rpx;
-}
-
-.slider-title {
-  font-size: 28rpx;
-  font-weight: bold;
-  color: #fff;
-}
-
-.slider-range {
-  font-size: 22rpx;
-  color: #888;
-}
-
-.freq-slider {
-  margin: 16rpx 0;
-}
-
-/* 频率范围选择 */
-.range-tabs {
-  display: flex;
-  gap: 12rpx;
-  margin-top: 20rpx;
-}
-
-.range-tab {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 12rpx 8rpx;
-  background: #222;
-  border-radius: 12rpx;
-  border: 2rpx solid transparent;
-  transition: all 0.3s;
-}
-
-.range-tab.active {
-  border-color: #00ffb4;
-  background: rgba(0, 255, 180, 0.1);
-}
-
-.range-tab text:first-child {
-  font-size: 24rpx;
-  font-weight: bold;
-  color: #fff;
-}
-
-.range-tab.active text:first-child {
-  color: #00ffb4;
-}
-
-.range-desc {
-  font-size: 18rpx;
-  color: #666;
-  margin-top: 4rpx;
-}
-
-/* 预设音符区域 */
-.preset-section {
-  background: #1a1a1a;
-  border-radius: 20rpx;
-  padding: 24rpx;
-  margin-bottom: 24rpx;
-}
-
-.preset-header {
-  margin-bottom: 16rpx;
-}
-
-.preset-title {
-  font-size: 28rpx;
-  font-weight: bold;
-  color: #fff;
-}
-
-/* 八度选择 */
-.octave-selector {
-  display: flex;
-  gap: 12rpx;
-  margin-bottom: 20rpx;
-}
-
-.octave-btn {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12rpx 0;
-  background: #222;
-  border-radius: 8rpx;
-  border: 2rpx solid transparent;
-  transition: all 0.3s;
-}
-
-.octave-btn.active {
-  border-color: #ffd93d;
-  background: rgba(255, 217, 61, 0.1);
-}
-
-.octave-btn text {
-  font-size: 22rpx;
-  color: #888;
-}
-
-.octave-btn.active text {
-  color: #ffd93d;
-  font-weight: bold;
-}
-
-/* 音符网格 */
-.note-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12rpx;
-}
-
-.note-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 16rpx 8rpx;
-  background: #222;
-  border-radius: 12rpx;
-  border: 2rpx solid transparent;
-  transition: all 0.3s;
-}
-
-.note-btn.active {
-  border-color: #00ffb4;
-  background: rgba(0, 255, 180, 0.15);
-}
-
-.note-btn-name {
-  font-size: 26rpx;
-  font-weight: bold;
-  color: #fff;
-}
-
-.note-btn.active .note-btn-name {
-  color: #00ffb4;
-}
-
-.note-btn-freq {
-  font-size: 18rpx;
-  color: #666;
-  margin-top: 4rpx;
-}
-
-.note-btn.active .note-btn-freq {
-  color: #00cc99;
-}
-
-/* 播放控制区域 */
-.play-section {
-  background: #1a1a1a;
-  border-radius: 20rpx;
-  padding: 24rpx;
-  margin-bottom: 24rpx;
-}
-
-.play-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24rpx;
-  border-radius: 16rpx;
-  background: linear-gradient(135deg, #00cc99 0%, #00aa77 100%);
-  margin-bottom: 20rpx;
-  transition: all 0.3s;
-}
-
-.play-btn.playing {
-  background: linear-gradient(135deg, #ff4444 0%, #cc2222 100%);
-  animation: pulse 1.5s infinite;
-}
-
-.play-icon {
-  font-size: 32rpx;
-  color: #fff;
-  margin-right: 12rpx;
-}
-
-.play-text {
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #fff;
-}
-
-/* 波形选择 */
-.wave-selector {
-  display: flex;
-  gap: 12rpx;
-}
-
-.wave-btn {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16rpx 0;
-  background: #222;
-  border-radius: 12rpx;
-  border: 2rpx solid transparent;
-  transition: all 0.3s;
-}
-
-.wave-btn.active {
-  border-color: #4facfe;
-  background: rgba(79, 172, 254, 0.15);
-}
-
-.wave-btn text {
-  font-size: 22rpx;
-  color: #888;
-}
-
-.wave-btn.active text {
-  color: #4facfe;
-  font-weight: bold;
-}
-
-/* 音量控制 */
-.volume-section {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-  background: #1a1a1a;
-  border-radius: 20rpx;
-  padding: 24rpx;
-}
-
-.volume-label {
-  font-size: 24rpx;
-  color: #888;
-  white-space: nowrap;
-}
-
-.volume-slider {
-  flex: 1;
-}
-
-.volume-value {
-  font-size: 24rpx;
-  color: #ffd93d;
-  font-weight: bold;
-  width: 80rpx;
-  text-align: right;
+  padding-bottom: 10rpx;
+}
+
+/* 黑键标签 */
+.black-key-label {
+  font-size: 14rpx;
+  color: #999;
+  font-weight: 500;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+/* 黑键底部效果 */
+.black-key::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 4rpx;
+  right: 4rpx;
+  height: 30rpx;
+  background: linear-gradient(180deg,
+    transparent 0%,
+    rgba(0,0,0,0.3) 100%
+  );
+  border-radius: 0 0 6rpx 6rpx;
+}
+
+.black-key:active,
+.black-key.active {
+  height: 56vh;
+  background: linear-gradient(180deg,
+    #4080c0 0%,
+    #3070b0 3%,
+    #2060a0 10%,
+    #1a5090 50%,
+    #154080 90%,
+    #103070 100%
+  );
 }

@@ -1,264 +1,89 @@
 <!--pages/spectrum/spectrum.wxml-->
 <view class="container">
-
-  <!-- 模式切换 -->
-  <view class="mode-tabs">
-    <view class="mode-tab {{mode === 'analyzer' ? 'active' : ''}}" bindtap="switchMode" data-mode="analyzer">
-      <text>练声模式</text>
-    </view>
-    <view class="mode-tab {{mode === 'freqtest' ? 'active' : ''}}" bindtap="switchMode" data-mode="freqtest">
-      <text>频率测试</text>
-    </view>
+  <!-- 加载提示 -->
+  <view class="loading-mask" wx:if="{{loading}}">
+    <text>音频加载中...</text>
   </view>
-
-  <!-- 练声模式 -->
-  <view class="analyzer-mode" wx:if="{{mode === 'analyzer'}}">
-
-    <!-- 音域选择 -->
-    <view class="voice-range-section">
-      <view class="range-header">
-        <text class="range-title">选择练习音域</text>
-        <text class="range-current">当前：{{currentRangeInfo.name}} ({{currentRangeInfo.desc}})</text>
+  <!-- 钢琴键盘 -->
+  <scroll-view class="piano-scroll" scroll-x scroll-with-animation style="height: 100%;">
+    <view class="piano-keyboard" style="height: 100%;">
+      <!-- C3-B3 小字组 -->
+      <view class="white-key {{activeKey === 'C3' ? 'active' : ''}}" bindtap="playNote" data-note="C3" data-midi="48">
+        <text class="key-label">C3</text>
       </view>
-      <view class="voice-range-grid">
-        <view class="voice-range-card {{voiceRange === item.key ? 'active' : ''}}"
-              wx:for="{{voiceRangeList}}" wx:key="key"
-              bindtap="switchVoiceRange" data-range="{{item.key}}">
-          <text class="range-icon">{{item.icon}}</text>
-          <view class="range-info">
-            <text class="range-name">{{item.name}}</text>
-            <text class="range-desc">{{item.desc}}</text>
-            <text class="range-sub-desc">{{item.subDesc}}</text>
-          </view>
-        </view>
+      <view class="black-key-wrapper">
+        <view class="black-key {{activeKey === 'C#3' ? 'active' : ''}}" bindtap="playNote" data-note="C#3" data-midi="49"></view>
       </view>
+      <view class="white-key {{activeKey === 'D3' ? 'active' : ''}}" bindtap="playNote" data-note="D3" data-midi="50"></view>
+      <view class="black-key-wrapper">
+        <view class="black-key {{activeKey === 'D#3' ? 'active' : ''}}" bindtap="playNote" data-note="D#3" data-midi="51"></view>
+      </view>
+      <view class="white-key {{activeKey === 'E3' ? 'active' : ''}}" bindtap="playNote" data-note="E3" data-midi="52"></view>
+      <view class="white-key {{activeKey === 'F3' ? 'active' : ''}}" bindtap="playNote" data-note="F3" data-midi="53"></view>
+      <view class="black-key-wrapper">
+        <view class="black-key {{activeKey === 'F#3' ? 'active' : ''}}" bindtap="playNote" data-note="F#3" data-midi="54"></view>
+      </view>
+      <view class="white-key {{activeKey === 'G3' ? 'active' : ''}}" bindtap="playNote" data-note="G3" data-midi="55"></view>
+      <view class="black-key-wrapper">
+        <view class="black-key {{activeKey === 'G#3' ? 'active' : ''}}" bindtap="playNote" data-note="G#3" data-midi="56"></view>
+      </view>
+      <view class="white-key {{activeKey === 'A3' ? 'active' : ''}}" bindtap="playNote" data-note="A3" data-midi="57"></view>
+      <view class="black-key-wrapper">
+        <view class="black-key {{activeKey === 'A#3' ? 'active' : ''}}" bindtap="playNote" data-note="A#3" data-midi="58"></view>
+      </view>
+      <view class="white-key {{activeKey === 'B3' ? 'active' : ''}}" bindtap="playNote" data-note="B3" data-midi="59"></view>
+
+      <!-- C4-B4 小字一组 -->
+      <view class="white-key {{activeKey === 'C4' ? 'active' : ''}}" bindtap="playNote" data-note="C4" data-midi="60">
+        <text class="key-label">C4</text>
+      </view>
+      <view class="black-key-wrapper">
+        <view class="black-key {{activeKey === 'C#4' ? 'active' : ''}}" bindtap="playNote" data-note="C#4" data-midi="61"></view>
+      </view>
+      <view class="white-key {{activeKey === 'D4' ? 'active' : ''}}" bindtap="playNote" data-note="D4" data-midi="62"></view>
+      <view class="black-key-wrapper">
+        <view class="black-key {{activeKey === 'D#4' ? 'active' : ''}}" bindtap="playNote" data-note="D#4" data-midi="63"></view>
+      </view>
+      <view class="white-key {{activeKey === 'E4' ? 'active' : ''}}" bindtap="playNote" data-note="E4" data-midi="64"></view>
+      <view class="white-key {{activeKey === 'F4' ? 'active' : ''}}" bindtap="playNote" data-note="F4" data-midi="65"></view>
+      <view class="black-key-wrapper">
+        <view class="black-key {{activeKey === 'F#4' ? 'active' : ''}}" bindtap="playNote" data-note="F#4" data-midi="66"></view>
+      </view>
+      <view class="white-key {{activeKey === 'G4' ? 'active' : ''}}" bindtap="playNote" data-note="G4" data-midi="67"></view>
+      <view class="black-key-wrapper">
+        <view class="black-key {{activeKey === 'G#4' ? 'active' : ''}}" bindtap="playNote" data-note="G#4" data-midi="68"></view>
+      </view>
+      <view class="white-key {{activeKey === 'A4' ? 'active' : ''}}" bindtap="playNote" data-note="A4" data-midi="69"></view>
+      <view class="black-key-wrapper">
+        <view class="black-key {{activeKey === 'A#4' ? 'active' : ''}}" bindtap="playNote" data-note="A#4" data-midi="70"></view>
+      </view>
+      <view class="white-key {{activeKey === 'B4' ? 'active' : ''}}" bindtap="playNote" data-note="B4" data-midi="71"></view>
+
+      <!-- C5-B5 小字二组 -->
+      <view class="white-key {{activeKey === 'C5' ? 'active' : ''}}" bindtap="playNote" data-note="C5" data-midi="72">
+        <text class="key-label">C5</text>
+      </view>
+      <view class="black-key-wrapper">
+        <view class="black-key {{activeKey === 'C#5' ? 'active' : ''}}" bindtap="playNote" data-note="C#5" data-midi="73"></view>
+      </view>
+      <view class="white-key {{activeKey === 'D5' ? 'active' : ''}}" bindtap="playNote" data-note="D5" data-midi="74"></view>
+      <view class="black-key-wrapper">
+        <view class="black-key {{activeKey === 'D#5' ? 'active' : ''}}" bindtap="playNote" data-note="D#5" data-midi="75"></view>
+      </view>
+      <view class="white-key {{activeKey === 'E5' ? 'active' : ''}}" bindtap="playNote" data-note="E5" data-midi="76"></view>
+      <view class="white-key {{activeKey === 'F5' ? 'active' : ''}}" bindtap="playNote" data-note="F5" data-midi="77"></view>
+      <view class="black-key-wrapper">
+        <view class="black-key {{activeKey === 'F#5' ? 'active' : ''}}" bindtap="playNote" data-note="F#5" data-midi="78"></view>
+      </view>
+      <view class="white-key {{activeKey === 'G5' ? 'active' : ''}}" bindtap="playNote" data-note="G5" data-midi="79"></view>
+      <view class="black-key-wrapper">
+        <view class="black-key {{activeKey === 'G#5' ? 'active' : ''}}" bindtap="playNote" data-note="G#5" data-midi="80"></view>
+      </view>
+      <view class="white-key {{activeKey === 'A5' ? 'active' : ''}}" bindtap="playNote" data-note="A5" data-midi="81"></view>
+      <view class="black-key-wrapper">
+        <view class="black-key {{activeKey === 'A#5' ? 'active' : ''}}" bindtap="playNote" data-note="A#5" data-midi="82"></view>
+      </view>
+      <view class="white-key {{activeKey === 'B5' ? 'active' : ''}}" bindtap="playNote" data-note="B5" data-midi="83"></view>
     </view>
-
-    <!-- 主画布区域 -->
-    <view class="pitch-area">
-      <!-- 左侧音符刻度（带Hz） -->
-      <view class="note-labels left">
-        <view class="note-label" wx:for="{{displayNotes}}" wx:key="name">
-          <text>{{item.name}}</text>
-          <text class="freq-hz">{{item.freqLabel}}</text>
-        </view>
-      </view>
-
-      <!-- 中间画布 -->
-      <view class="canvas-wrapper">
-        <!-- 顶部时间刻度 -->
-        <view class="time-scale">
-          <text>0</text>
-          <text>1</text>
-          <text>2</text>
-          <text>3</text>
-          <text>4</text>
-          <text>5</text>
-        </view>
-        <view class="canvas-box">
-          <canvas
-            type="2d"
-            id="pitchCanvas"
-            class="pitch-canvas"
-          ></canvas>
-        </view>
-      </view>
-
-      <!-- 右侧音符刻度（带Hz） -->
-      <view class="note-labels right">
-        <view class="note-label" wx:for="{{displayNotes}}" wx:key="name">
-          <text class="freq-hz">{{item.freqLabel}}</text>
-          <text>{{item.name}}</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 底部信息栏 -->
-    <view class="bottom-bar">
-      <view class="time-display">
-        <text class="time-text">{{currentTime}} / {{totalTime}}</text>
-      </view>
-    </view>
-
-    <!-- 当前音高显示 -->
-    <view class="current-pitch">
-      <view class="pitch-info">
-        <text class="pitch-freq">{{frequency}}</text>
-        <text class="pitch-unit">Hz</text>
-      </view>
-      <view class="pitch-note">
-        <text class="note-display">{{noteName}}</text>
-      </view>
-      <view class="pitch-range-badge">
-        <text>{{currentRangeInfo.desc}}</text>
-      </view>
-    </view>
-
-    <!-- 音量指示器 -->
-    <view class="volume-indicator" wx:if="{{isRecording}}">
-      <text class="vol-label">输入音量</text>
-      <view class="vol-bar-bg">
-        <view class="vol-bar-fill" style="width: {{volumeLevel}}%;"></view>
-      </view>
-    </view>
-
-    <!-- 控制按钮 -->
-    <view class="control-section">
-      <view class="control-btn {{isRecording ? 'recording' : 'start'}}" bindtap="toggleRecording">
-        <text class="btn-icon">{{isRecording ? '■' : '●'}}</text>
-        <text class="btn-text">{{isRecording ? '停止' : '开始练声'}}</text>
-      </view>
-      <!-- 灵敏度切换 -->
-      <view class="sensitivity-toggle" bindtap="toggleSensitivity">
-        <text class="sens-label">灵敏度:</text>
-        <text class="sens-value {{sensitivity}}">{{sensitivity === 'high' ? '高' : '标准'}}</text>
-      </view>
-    </view>
-
-    <view class="status">
-      <text class="status-text">{{statusText}}</text>
-    </view>
-
-    <!-- 使用提示 -->
-    <view class="tips-box" wx:if="{{!isRecording}}">
-      <text class="tips-title">使用说明</text>
-      <text class="tips-text">1. 选择适合自己的音域范围</text>
-      <text class="tips-text">2. 点击"开始练声"按钮</text>
-      <text class="tips-text">3. 对准麦克风稳定发声(如"啊")</text>
-      <text class="tips-text">4. 绿色曲线显示你的音高变化</text>
-      <text class="tips-text tips-hint">提示：如检测不灵敏，可切换到"高"灵敏度</text>
-    </view>
-  </view>
-
-  <!-- 频率测试模式 -->
-  <view class="freqtest-mode" wx:if="{{mode === 'freqtest'}}">
-    <!-- 当前频率显示 -->
-    <view class="freq-display">
-      <text class="freq-value">{{testFrequency}}</text>
-      <text class="freq-label">Hz</text>
-      <view class="freq-note-name" wx:if="{{testNoteName}}">
-        <text>{{testNoteName}}</text>
-      </view>
-    </view>
-
-    <!-- 波形显示 -->
-    <view class="waveform-section">
-      <view class="waveform-header">
-        <text class="waveform-title">波形预览</text>
-        <text class="waveform-status">{{isPlaying ? '播放中' : '静止'}}</text>
-      </view>
-      <view class="waveform-canvas-box">
-        <canvas
-          type="2d"
-          id="waveCanvas"
-          class="waveform-canvas"
-        ></canvas>
-      </view>
-    </view>
-
-    <!-- 频率滑块 -->
-    <view class="freq-slider-section">
-      <view class="slider-header">
-        <text class="slider-title">频率调节</text>
-        <text class="slider-range">{{freqMin}}Hz - {{freqMax}}Hz</text>
-      </view>
-      <slider
-        class="freq-slider"
-        min="{{freqMin}}"
-        max="{{freqMax}}"
-        step="1"
-        value="{{testFrequency}}"
-        activeColor="#00ff00"
-        backgroundColor="#333"
-        block-size="24"
-        block-color="#00ff00"
-        bindchange="onFreqSliderChange"
-        bindchanging="onFreqSliderChanging"
-      />
-      <!-- 频率范围切换 -->
-      <view class="range-tabs">
-        <view class="range-tab {{freqRange === 'low' ? 'active' : ''}}" bindtap="switchFreqRange" data-range="low">
-          <text>低频</text>
-          <text class="range-desc">20-200Hz</text>
-        </view>
-        <view class="range-tab {{freqRange === 'mid' ? 'active' : ''}}" bindtap="switchFreqRange" data-range="mid">
-          <text>中频</text>
-          <text class="range-desc">200-2000Hz</text>
-        </view>
-        <view class="range-tab {{freqRange === 'high' ? 'active' : ''}}" bindtap="switchFreqRange" data-range="high">
-          <text>高频</text>
-          <text class="range-desc">2000-20000Hz</text>
-        </view>
-        <view class="range-tab {{freqRange === 'full' ? 'active' : ''}}" bindtap="switchFreqRange" data-range="full">
-          <text>全频</text>
-          <text class="range-desc">20-20000Hz</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 预设音符选择 -->
-    <view class="preset-section">
-      <view class="preset-header">
-        <text class="preset-title">音符预设</text>
-      </view>
-      <!-- 八度选择 -->
-      <view class="octave-selector">
-        <view class="octave-btn {{testOctave === item ? 'active' : ''}}"
-              wx:for="{{octaveList}}" wx:key="*this"
-              bindtap="selectOctave" data-octave="{{item}}">
-          <text>第{{item}}八度</text>
-        </view>
-      </view>
-      <!-- 音符按钮 -->
-      <view class="note-grid">
-        <view class="note-btn {{testSelectedNote === item.name ? 'active' : ''}}"
-              wx:for="{{presetNotes}}" wx:key="name"
-              bindtap="selectPresetNote" data-note="{{item.name}}" data-freq="{{item.freq}}">
-          <text class="note-btn-name">{{item.name}}</text>
-          <text class="note-btn-freq">{{item.freq}}Hz</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 播放控制 -->
-    <view class="play-section">
-      <view class="play-btn {{isPlaying ? 'playing' : ''}}" bindtap="togglePlay">
-        <text class="play-icon">{{isPlaying ? '■' : '▶'}}</text>
-        <text class="play-text">{{isPlaying ? '停止' : '播放频率'}}</text>
-      </view>
-      <!-- 波形选择 -->
-      <view class="wave-selector">
-        <view class="wave-btn {{waveType === 'sine' ? 'active' : ''}}" bindtap="selectWave" data-wave="sine">
-          <text>正弦波</text>
-        </view>
-        <view class="wave-btn {{waveType === 'square' ? 'active' : ''}}" bindtap="selectWave" data-wave="square">
-          <text>方波</text>
-        </view>
-        <view class="wave-btn {{waveType === 'triangle' ? 'active' : ''}}" bindtap="selectWave" data-wave="triangle">
-          <text>三角波</text>
-        </view>
-        <view class="wave-btn {{waveType === 'sawtooth' ? 'active' : ''}}" bindtap="selectWave" data-wave="sawtooth">
-          <text>锯齿波</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 音量控制 -->
-    <view class="volume-section">
-      <text class="volume-label">音量</text>
-      <slider
-        class="volume-slider"
-        min="0"
-        max="100"
-        step="1"
-        value="{{volume}}"
-        activeColor="#ffd93d"
-        backgroundColor="#333"
-        block-size="20"
-        block-color="#ffd93d"
-        bindchange="onVolumeChange"
-      />
-      <text class="volume-value">{{volume}}%</text>
-    </view>
-  </view>
+  </scroll-view>
 </view>
