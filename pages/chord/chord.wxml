@@ -1,11 +1,5 @@
 <!--pages/chord/chord.wxml-->
-<view class="container">
-  <!-- 页面标题 -->
-  <view class="page-header">
-    <text class="page-title">吉他和弦查询</text>
-    <text class="page-subtitle">选择调式查看对应和弦指法</text>
-  </view>
-
+<view class="container" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
   <!-- 调式选择 -->
   <view class="key-section">
     <view class="key-grid">
@@ -14,6 +8,10 @@
             bindtap="selectKey" data-key="{{item}}">
         {{item}}
       </view>
+    </view>
+    <!-- 滑动提示 -->
+    <view class="swipe-hint">
+      <text>← 左右滑动切换调式 →</text>
     </view>
   </view>
 

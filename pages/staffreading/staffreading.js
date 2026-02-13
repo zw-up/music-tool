@@ -248,6 +248,8 @@ Page({
   data: {
     mode: 'note', // 'note' 音符识别, 'keysig' 调号判断, 'scale' 调号识别
     clef: 'treble', // 'treble' 高音谱号, 'bass' 低音谱号
+    // 音频加载状态
+    audioLoading: true,
     // 音符显示方式：'noteName' 音名, 'solfa' 简谱
     noteDisplayType: 'noteName',
     // 音符答案选项（音名和简谱对照）
@@ -320,6 +322,85 @@ Page({
     showFavoritePanel: false // 是否显示收藏面板
   },
 
+  // 音频池（使用真实钢琴音）
+  audioPool: {},
+  audioIndex: {},
+  loadedCount: 0,
+  totalCount: 0,
+
+  // 音名转MIDI
+  noteNameToMidi(noteName, octave) {
+    const noteIndex = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'].indexOf(noteName)
+    if (noteIndex === -1) return 60 // 默认C4
+    return (octave + 1) * 12 + noteIndex
+  },
+
+  // MIDI转文件编号
+  midiToFileNumber(midi) {
+    return midi - 20
+  },
+
+  // 预加载钢琴音频
+  preloadAudio() {
+    const midiStart = 48  // C3
+    const midiEnd = 83    // B5
+    this.totalCount = (midiEnd - midiStart + 1) * 2
+
+    for (let midi = midiStart; midi <= midiEnd; midi++) {
+      const fileNum = this.midiToFileNumber(midi)
+      const src = `/piano/${fileNum}.mp3`
+
+      this.audioPool[midi] = []
+      this.audioIndex[midi] = 0
+
+      for (let i = 0; i < 2; i++) {
+        const audio = wx.createInnerAudioContext({
+          useWebAudioImplement: true
+        })
+        audio.src = src
+        audio.volume = 1.0
+        audio.obeyMuteSwitch = false
+
+        audio.onCanplay(() => {
+          this.loadedCount++
+          if (this.loadedCount >= this.totalCount) {
+            this.setData({ audioLoading: false })
+          }
+        })
+
+        audio.onError(() => {
+          this.loadedCount++
+        })
+
+        this.audioPool[midi].push(audio)
+      }
+    }
+
+    // 超时后强制完成加载
+    setTimeout(() => {
+      if (this.data.audioLoading) {
+        this.setData({ audioLoading: false })
+      }
+    }, 3000)
+  },
+
+  // 播放真实钢琴音（使用音频池）
+  playRealPianoNote(midi) {
+    // 限制在有效范围内 (C3-B5)
+    if (midi < 48) midi = 48
+    if (midi > 83) midi = 83
+
+    const pool = this.audioPool[midi]
+    if (!pool || pool.length === 0) return
+
+    const index = this.audioIndex[midi]
+    const audio = pool[index]
+    this.audioIndex[midi] = (index + 1) % pool.length
+
+    audio.seek(0)
+    audio.play()
+  },
+
   onLoad() {
     const stats = wx.getStorageSync('staffReadingStats') || { total: 0, correct: 0 }
     const mode = this.data.mode
@@ -332,12 +413,19 @@ Page({
       historyRecords,
       accuracy: stats.total > 0 ? Math.round(stats.correct / stats.total * 100) : 0
     })
-    this.audioContext = wx.createWebAudioContext()
+    // 预加载钢琴音频
+    this.preloadAudio()
     this.generateQuestion()
   },
 
   onUnload() {
-    // 离开页面时保存统计数据
+    // 清理音频资源
+    Object.values(this.audioPool).forEach(pool => {
+      pool.forEach(audio => audio.destroy())
+    })
+    this.audioPool = {}
+    this.audioIndex = {}
+    // 保存统计数据
     const app = getApp()
     if (app && app.globalData) {
       app.globalData.staffReadingStats = this.data.stats
@@ -1015,71 +1103,10 @@ Page({
     })
   },
 
-  // 播放音符声音 - 钢琴音色
+  // 播放音符声音 - 使用真实钢琴音
   playNoteSound(noteName, octave) {
-    const frequency = noteToFrequency(noteName, octave)
-
-    if (!this.audioContext) {
-      this.audioContext = wx.createWebAudioContext()
-    }
-
-    const ctx = this.audioContext
-    const now = ctx.currentTime
-    const duration = 1.0
-
-    // 创建振荡器 - 模拟钢琴泛音
-    const fundamental = ctx.createOscillator()
-    fundamental.type = 'sine'
-    fundamental.frequency.setValueAtTime(frequency, now)
-
-    const harmonic2 = ctx.createOscillator()
-    harmonic2.type = 'sine'
-    harmonic2.frequency.setValueAtTime(frequency * 2, now)
-
-    const harmonic3 = ctx.createOscillator()
-    harmonic3.type = 'sine'
-    harmonic3.frequency.setValueAtTime(frequency * 3, now)
-
-    // 增益节点 - 钢琴包络
-    const fundamentalGain = ctx.createGain()
-    fundamentalGain.gain.setValueAtTime(0, now)
-    fundamentalGain.gain.linearRampToValueAtTime(0.5, now + 0.01)
-    fundamentalGain.gain.exponentialRampToValueAtTime(0.3, now + 0.1)
-    fundamentalGain.gain.exponentialRampToValueAtTime(0.01, now + duration)
-
-    const harmonic2Gain = ctx.createGain()
-    harmonic2Gain.gain.setValueAtTime(0, now)
-    harmonic2Gain.gain.linearRampToValueAtTime(0.15, now + 0.01)
-    harmonic2Gain.gain.exponentialRampToValueAtTime(0.01, now + duration * 0.7)
-
-    const harmonic3Gain = ctx.createGain()
-    harmonic3Gain.gain.setValueAtTime(0, now)
-    harmonic3Gain.gain.linearRampToValueAtTime(0.08, now + 0.01)
-    harmonic3Gain.gain.exponentialRampToValueAtTime(0.01, now + duration * 0.5)
-
-    // 主音量
-    const masterGain = ctx.createGain()
-    masterGain.gain.setValueAtTime(0.6, now)
-
-    // 连接节点
-    fundamental.connect(fundamentalGain)
-    harmonic2.connect(harmonic2Gain)
-    harmonic3.connect(harmonic3Gain)
-
-    fundamentalGain.connect(masterGain)
-    harmonic2Gain.connect(masterGain)
-    harmonic3Gain.connect(masterGain)
-
-    masterGain.connect(ctx.destination)
-
-    // 开始播放
-    fundamental.start(now)
-    harmonic2.start(now)
-    harmonic3.start(now)
-
-    fundamental.stop(now + duration)
-    harmonic2.stop(now + duration)
-    harmonic3.stop(now + duration)
+    const midi = this.noteNameToMidi(noteName, octave)
+    this.playRealPianoNote(midi)
   },
 
   // 重新播放音符

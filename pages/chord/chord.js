@@ -195,5 +195,45 @@ Page({
       osc.start(now)
       osc.stop(now + duration)
     })
+  },
+
+  // ===== 滑动切换调式 =====
+  onTouchStart(e) {
+    this.touchStartX = e.touches[0].clientX
+    this.touchStartY = e.touches[0].clientY
+  },
+
+  onTouchEnd(e) {
+    if (!this.touchStartX) return
+
+    const touchEndX = e.changedTouches[0].clientX
+    const touchEndY = e.changedTouches[0].clientY
+    const deltaX = touchEndX - this.touchStartX
+    const deltaY = touchEndY - this.touchStartY
+
+    // 确保是水平滑动（水平移动距离大于垂直移动距离）
+    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+      const keys = this.data.keyList
+      const currentIndex = keys.indexOf(this.data.selectedKey)
+
+      let newIndex
+      if (deltaX < 0) {
+        // 向左滑动，切换到下一个调式
+        newIndex = (currentIndex + 1) % keys.length
+      } else {
+        // 向右滑动，切换到上一个调式
+        newIndex = (currentIndex - 1 + keys.length) % keys.length
+      }
+
+      const newKey = keys[newIndex]
+      this.setData({
+        selectedKey: newKey,
+        selectedChordIndex: -1
+      })
+      this.updateKeyChords()
+    }
+
+    this.touchStartX = null
+    this.touchStartY = null
   }
 })

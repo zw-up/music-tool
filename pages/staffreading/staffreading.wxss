@@ -1,5 +1,21 @@
 /* pages/staffreading/staffreading.wxss */
 
+/* 加载遮罩 */
+.loading-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  color: #aaa;
+  font-size: 24rpx;
+}
+
 page {
   background: linear-gradient(160deg, #0f0f1a 0%, #1a1025 40%, #251530 70%, #1a1025 100%);
   min-height: 100vh;

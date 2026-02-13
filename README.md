@@ -1,4 +1,4 @@
-更新时间: 2026-01-28
+更新时间: 2026-02-13
 
 ==============
 
@@ -14,28 +14,52 @@ music-tool/
 ├── pages/                    # 页面目录
 │   │
 │   ├── index/                # 首页 - 功能入口
-│   │   ├── index.js          # 首页逻辑、统计数据加载、页面跳转
-│   │   ├── index.wxml        # 首页布局
+│   │   ├── index.js          # 首页逻辑、页面跳转
+│   │   ├── index.wxml        # 首页布局（2×2工具网格）
 │   │   ├── index.wxss        # 首页样式
 │   │   └── index.json        # 首页配置
-│   │
-│   ├── fretboard/            # 指板找音 - 吉他指板训练
-│   │   ├── fretboard.js      # 指板逻辑、音符生成、测试模式、音频播放
-│   │   ├── fretboard.wxml    # 指板UI、弦与品位布局
-│   │   ├── fretboard.wxss    # 指板样式、动画效果
-│   │   └── fretboard.json    # 页面配置
-│   │
-│   ├── spectrum/             # 频率分析 - 音频频谱分析器
-│   │   ├── spectrum.js       # FFT频谱分析、音高检测、麦克风录音
-│   │   ├── spectrum.wxml     # 频谱图、波形图、音高测试UI
-│   │   ├── spectrum.wxss     # 频谱样式、仪表盘样式
-│   │   └── spectrum.json     # 页面配置
 │   │
 │   ├── tuner/                # 调音器 - 乐器调音工具
 │   │   ├── tuner.js          # 自相关音高检测、多种调弦模式、A4频率调整
 │   │   ├── tuner.wxml        # 调音仪表盘、弦位显示、状态指示
-│   │   ├── tuner.wxss        # 调音器样式、指针动画
+│   │   ├── tuner.wxss        # 调音器样式、指针动画、渐变背景
 │   │   └── tuner.json        # 页面配置
+│   │
+│   ├── spectrum/             # 钢琴指板图 - 虚拟钢琴键盘
+│   │   ├── spectrum.js       # 音频池预加载、真实钢琴音播放
+│   │   ├── spectrum.wxml     # 钢琴键盘UI（C3-B5，3个八度）
+│   │   ├── spectrum.wxss     # 钢琴键样式、黑白键布局
+│   │   └── spectrum.json     # 页面配置
+│   │
+│   ├── guitarfretboard/      # 吉他指板图 - 吉他指板音符展示
+│   │   ├── guitarfretboard.js    # 指板逻辑、音符显示
+│   │   ├── guitarfretboard.wxml  # 指板UI、弦与品位布局
+│   │   ├── guitarfretboard.wxss  # 指板样式
+│   │   └── guitarfretboard.json  # 页面配置
+│   │
+│   ├── chord/                # 吉他和弦查询 - 调式和弦指法
+│   │   ├── chord.js          # 和弦生成、指法数据、滑动切换
+│   │   ├── chord.wxml        # 和弦卡片、指法图展示
+│   │   ├── chord.wxss        # 和弦样式、指板图样式
+│   │   └── chord.json        # 页面配置
+│   │
+│   ├── interval/             # 音程训练 - 听力训练工具
+│   │   ├── interval.js       # 音程识别、相对音感、真实钢琴音
+│   │   ├── interval.wxml     # 训练UI、钢琴键盘、选项按钮
+│   │   ├── interval.wxss     # 训练样式
+│   │   └── interval.json     # 页面配置
+│   │
+│   ├── staffreading/         # 五线谱训练 - 识谱练习
+│   │   ├── staffreading.js   # 识谱逻辑、调号识别、真实钢琴音
+│   │   ├── staffreading.wxml # 五线谱UI、音符显示
+│   │   ├── staffreading.wxss # 五线谱样式
+│   │   └── staffreading.json # 页面配置
+│   │
+│   ├── fretboard/            # 指板找音 - 吉他指板训练
+│   │   ├── fretboard.js      # 指板逻辑、音符生成、测试模式
+│   │   ├── fretboard.wxml    # 指板UI、弦与品位布局
+│   │   ├── fretboard.wxss    # 指板样式、动画效果
+│   │   └── fretboard.json    # 页面配置
 │   │
 │   ├── rhythm/               # 节奏拨弦 - 节奏型练习
 │   │   ├── rhythm.js         # 节奏逻辑
@@ -49,20 +73,20 @@ music-tool/
 │   │   ├── metronome.wxss    # 节拍器样式
 │   │   └── metronome.json    # 页面配置
 │   │
-│   ├── staffreading/         # 五线谱识谱 - 五线谱训练
-│   │   ├── staffreading.js   # 识谱逻辑
-│   │   ├── staffreading.wxml # 五线谱UI
-│   │   ├── staffreading.wxss # 五线谱样式
-│   │   └── staffreading.json # 页面配置
-│   │
-│   └── eartraining/          # 钢琴听音 - 听音辨音训练
-│       ├── eartraining.js    # 听音逻辑、音频播放
-│       ├── eartraining.wxml  # 听音UI
-│       ├── eartraining.wxss  # 听音样式
-│       └── eartraining.json  # 页面配置
+│   └── drum/                 # 鼓机 - 打击乐练习
+│       ├── drum.js           # 鼓机逻辑
+│       ├── drum.wxml         # 鼓机UI
+│       ├── drum.wxss         # 鼓机样式
+│       └── drum.json         # 页面配置
+│
+├── piano/                    # 钢琴音频资源目录
+│   ├── 28.mp3               # C3 (MIDI 48)
+│   ├── 29.mp3               # C#3 (MIDI 49)
+│   ├── ...                  # 中间音符
+│   └── 63.mp3               # B5 (MIDI 83)
 │
 └── pic/                      # 图片资源目录
-    └── yamaha.jpg            # 首页Banner图片
+    └── yamaha.jpg            # 首页Banner图片 (已压缩至76KB)
 ```
 
 ### 功能模块关系图
@@ -70,19 +94,19 @@ music-tool/
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                         首页 (index)                            │
-│                     统计总览 / 功能入口                          │
+│                     工具入口（2×2网格布局）                       │
 └─────────────────────────────────────────────────────────────────┘
                                 │
         ┌───────────────────────┼───────────────────────┐
         │                       │                       │
         ▼                       ▼                       ▼
 ┌───────────────┐      ┌───────────────┐      ┌───────────────┐
-│   实战训练     │      │   基础训练     │      │   其他工具     │
+│   乐器工具     │      │   训练工具     │      │   辅助工具     │
 ├───────────────┤      ├───────────────┤      ├───────────────┤
-│ - 指板找音    │      │ - 频率分析    │      │ - 节拍器      │
-│ - 节奏拨弦    │      │ - 五线谱识谱  │      │ - 调音器      │
-│               │      │ - 钢琴听音    │      │ - 指板图      │
-│               │      │ - 分辨音程    │      │ - 和弦查询    │
+│ - 调音器      │      │ - 音程训练    │      │ - 指板找音    │
+│ - 钢琴指板图  │      │ - 五线谱训练  │      │ - 节奏拨弦    │
+│ - 吉他指板图  │      │ - 相对音感    │      │ - 节拍器      │
+│ - 吉他和弦查询│      │               │      │ - 鼓机        │
 └───────────────┘      └───────────────┘      └───────────────┘
 ```
 
@@ -90,76 +114,119 @@ music-tool/
 
 | 模块 | 技术要点 |
 |------|----------|
-| 音频播放 | Web Audio API (振荡器合成、泛音叠加) |
-| 音高检测 | FFT频谱分析 + 自相关算法 |
-| 频谱显示 | Canvas 2D 实时绘制 |
-| 录音采集 | RecorderManager (PCM格式) |
-| 数据存储 | wx.setStorageSync (本地统计) |
+| 音频播放 | InnerAudioContext + WebAudioImplement (真实钢琴音) |
+| 音频预加载 | 音频池机制，每音符2实例，减少播放延迟 |
+| 音高检测 | 自相关算法 (调音器) |
+| 数据存储 | wx.setStorageSync (本地统计、收藏、历史) |
+| 交互体验 | 左右滑动切换模式/调式 |
 
 ==============
 
-## 版本更新内容 (2026-01-28)
+## 版本更新内容 (2026-02-13)
 
 ### 新增功能
 
-#### 1. 频率分析页面 (spectrum)
-- **自由分析模式**: 实时检测声音频率，显示对应音符和音高
-- **音高测试模式**:
-  - 支持选择目标音 (C3-C5范围，12个音名 × 3个八度)
-  - 实时对比目标频率与实际频率
-  - 偏差仪表显示 (±50 cents)
-  - 准确度判定: ±5cents=准确, ±15cents=接近
-- **频谱分析图**: 横坐标频率(0-8kHz)，纵坐标响度(dB)
-- **波形图**: 实时音频波形显示
-- **FFT实现**: 纯JavaScript实现快速傅里叶变换
+#### 1. 吉他指板图页面 (guitarfretboard)
+- 完整吉他指板展示
+- 显示所有品位的音符名称
+- 支持查看不同把位的音符分布
 
-#### 2. 调音器页面 (tuner)
-- **自相关音高检测**: 比FFT更适合乐器调音的算法
-- **调音仪表盘**:
-  - 指针式显示，居中表示音准
-  - 三色状态灯 (蓝=偏低/绿=准确/红=偏高)
-  - 偏差以cents显示
-- **多种调弦模式**:
-  - 标准调弦 (E A D G B E)
-  - Drop D 调弦
-  - 降半音调弦
-  - Open G 调弦
-  - 尤克里里 (G C E A)
-  - 贝斯 (E A D G)
-- **可调基准音**: A4 = 430-450 Hz 可调
-- **弦位显示**: 点击选择目标弦，调准变绿
+#### 2. 吉他和弦查询页面 (chord) - 全新重构
+- **调式和弦展示**: 7个常用调式 (C, D, E, F, G, A, B)
+- **完整和弦指法图**:
+  - 可视化吉他指板图
+  - 显示按弦位置和手指编号
+  - 横按标记
+  - 空弦(○)和不弹(×)标记
+- **和弦类型**: 每个调式展示7个基本和弦 (I, ii, iii, IV, V, vi, vii°)
+- **试听功能**: 点击播放和弦音
+- **滑动切换**: 左右滑动快速切换调式
 
-### 优化改进
+### 音频优化
 
-#### 指板页面 (fretboard)
-- **弦序修正**: 从上到下正确显示为 1-2-3-4-5-6 弦
-- **弦粗细调整**: 1弦最细(顶部)，6弦最粗(底部)
-- **圆心点居中**: 3、5、9品的标记点移至3弦和4弦正中间
-- **空弦提示优化**:
-  - 添加"空弦↓"箭头提示
-  - 按钮缩小为18rpx，更精致
-- **品位扩展**: 支持0-13品完整显示
-- **底部标记**: 1弦下方添加品位圆点标记(3,5,7,9,12品)
+#### 真实钢琴音替代合成音
+所有涉及C3-B5音域的功能现已使用真实钢琴音频:
+
+| 页面 | 优化内容 |
+|------|----------|
+| 钢琴指板图 (spectrum) | 36个真实钢琴音 (C3-B5) |
+| 音程训练 (interval) | 判断音程、辨识音程、相对音感全部使用真实音 |
+| 五线谱训练 (staffreading) | 辨识音符播放真实钢琴音 |
+
+#### 音频技术优化
+- **音频池预加载**: 页面加载时预加载所有音频
+- **双实例机制**: 每个音符2个音频实例，支持快速连续播放
+- **WebAudioImplement**: 使用微信小程序WebAudio实现，降低延迟
+- **加载提示**: 显示"音频加载中..."，3秒超时保护
+- **资源清理**: 页面卸载时自动销毁音频实例
+
+### 视觉优化
+
+#### 调音器页面 (tuner)
+- **背景优化**: 紫蓝渐变背景 (145deg)
+- **按钮样式**: 渐变背景 + 毛玻璃效果 (backdrop-filter)
+- **控制按钮**: 160rpx圆形按钮，脉冲动画效果
+- **卡片样式**: 半透明背景 + 细边框 + 圆角
+- **状态指示灯**: 发光效果 (box-shadow)
+
+#### 吉他和弦查询页面 (chord)
+- **紫色主题**: 统一使用紫色渐变
+- **圆形调式按钮**: 选中时放大+发光
+- **卡片式和弦展示**: 点击展开指法详情
+- **指板图**: 仿真吉他指板样式
+
+### 交互优化
+
+#### 滑动切换功能
+以下页面支持左右滑动切换:
+- **音程训练**: 滑动切换4种训练模式
+- **五线谱训练**: 滑动切换3种训练模式
+- **吉他和弦查询**: 滑动切换7个调式
 
 ### 首页更新
-- "定位音名"改为"频率分析"，链接到新页面
-- "调音器"从"敬请期待"改为可用状态
+- **工具顺序调整**: 调音器 → 钢琴指板图 → 吉他指板图 → 吉他和弦查询
+- **名称更新**: "和弦查询"改为"吉他和弦查询"
+- **移除页面**: 删除未使用的 eartraining 页面
+
+### 项目优化
+
+#### 包体积优化
+- **音频压缩**: 36个钢琴音频共156KB (16kbps, 16000Hz, mono)
+- **图片压缩**: yamaha.jpg 从1.4MB压缩至76KB
+- **总包大小**: 控制在2MB以内 (约940KB)
 
 ### 文件变更
 
 | 操作 | 文件路径 |
 |------|----------|
-| 新增 | pages/spectrum/spectrum.js |
-| 新增 | pages/spectrum/spectrum.wxml |
-| 新增 | pages/spectrum/spectrum.wxss |
-| 新增 | pages/spectrum/spectrum.json |
-| 新增 | pages/tuner/tuner.js |
-| 新增 | pages/tuner/tuner.wxml |
-| 新增 | pages/tuner/tuner.wxss |
-| 新增 | pages/tuner/tuner.json |
-| 修改 | pages/fretboard/fretboard.js |
-| 修改 | pages/fretboard/fretboard.wxml |
-| 修改 | pages/fretboard/fretboard.wxss |
-| 修改 | pages/index/index.js |
-| 修改 | pages/index/index.wxml |
-| 修改 | app.json |
+| 新增 | pages/guitarfretboard/guitarfretboard.js |
+| 新增 | pages/guitarfretboard/guitarfretboard.wxml |
+| 新增 | pages/guitarfretboard/guitarfretboard.wxss |
+| 新增 | pages/guitarfretboard/guitarfretboard.json |
+| 新增 | piano/*.mp3 (36个钢琴音频文件) |
+| 重构 | pages/chord/chord.js (简化为调式和弦) |
+| 重构 | pages/chord/chord.wxml |
+| 重构 | pages/chord/chord.wxss |
+| 修改 | pages/spectrum/spectrum.js (真实钢琴音) |
+| 修改 | pages/spectrum/spectrum.wxml |
+| 修改 | pages/spectrum/spectrum.wxss |
+| 修改 | pages/interval/interval.js (真实钢琴音) |
+| 修改 | pages/interval/interval.wxml |
+| 修改 | pages/interval/interval.wxss |
+| 修改 | pages/staffreading/staffreading.js (真实钢琴音) |
+| 修改 | pages/staffreading/staffreading.wxml |
+| 修改 | pages/staffreading/staffreading.wxss |
+| 修改 | pages/tuner/tuner.wxss (视觉优化) |
+| 修改 | pages/index/index.wxml (工具顺序调整) |
+| 修改 | app.json (添加guitarfretboard，移除eartraining) |
+| 压缩 | pic/yamaha.jpg (1.4MB → 76KB) |
+
+### 音频文件映射
+
+| MIDI范围 | 音符范围 | 文件编号 | 文件数量 |
+|----------|----------|----------|----------|
+| 48-59 | C3-B3 | 28-39 | 12个 |
+| 60-71 | C4-B4 | 40-51 | 12个 |
+| 72-83 | C5-B5 | 52-63 | 12个 |
+
+**映射公式**: `文件编号 = MIDI - 20`
