@@ -8,48 +8,20 @@
       <text>返回</text>
     </view>
 
-    <!-- 设置区 -->
-    <view class="settings-panel">
-      <view class="setting-item">
-        <text class="setting-title">模式</text>
-        <view class="toggle-group">
-          <view
-            class="toggle-btn {{noteMode === item.value ? 'active' : ''}}"
-            wx:for="{{noteModes}}"
-            wx:key="value"
-            bindtap="switchNoteMode"
-            data-notemode="{{item.value}}"
-          >{{item.label}}</view>
-        </view>
+    <!-- 模式选择（音名/简谱）-->
+    <view class="mode-section">
+      <view class="mode-title">模式</view>
+      <view class="mode-btns">
+        <view class="mode-btn {{noteMode === 'letter' ? 'active' : ''}}" bindtap="switchNoteMode" data-notemode="letter">音名</view>
+        <view class="mode-btn {{noteMode === 'jianpu' ? 'active' : ''}}" bindtap="switchNoteMode" data-notemode="jianpu">简谱</view>
       </view>
     </view>
 
-    <!-- 统计 -->
-    <view class="stats-panel">
-      <view class="stat-row">
-        <text class="stat-label">正确</text>
-        <text class="stat-value">{{stats.correct}}</text>
+    <!-- 显示切换按钮 -->
+    <view class="display-toggle">
+      <view class="display-toggle-btn {{displayMode !== 'none' ? 'active' : ''}}" bindtap="toggleDisplay">
+        {{displayMode === 'none' ? '显示' : '隐藏'}}
       </view>
-      <view class="stat-row">
-        <text class="stat-label">总计</text>
-        <text class="stat-value">{{stats.total}}</text>
-      </view>
-      <view class="stat-row">
-        <text class="stat-label">正确率</text>
-        <text class="stat-value highlight">{{accuracy}}%</text>
-      </view>
-      <view class="stat-row" wx:if="{{answerTime > 0}}">
-        <text class="stat-label">上一题</text>
-        <text class="stat-value time">{{answerTime}}s</text>
-      </view>
-    </view>
-
-    <!-- 操作按钮 -->
-    <view class="action-btns">
-      <view class="action-btn show-btn" bindtap="toggleShowNotes">
-        {{showNotes ? '隐藏' : '显示'}}
-      </view>
-      <view class="action-btn reset-btn" bindtap="resetStats">重置</view>
     </view>
 
     <!-- 开始训练按钮 -->
@@ -61,29 +33,73 @@
         播放
       </view>
     </view>
+
+    <!-- 收藏和历史记录按钮 -->
+    <view class="side-fav-btns">
+      <view class="side-fav-btn {{showFavoritePanel ? 'active' : ''}}" bindtap="toggleFavoritePanel" wx:if="{{favorites.length > 0}}">
+        收藏夹
+      </view>
+      <view class="side-fav-btn history {{showHistoryPanel ? 'active' : ''}}" bindtap="toggleHistoryPanel" wx:if="{{historyRecords.length > 0}}">
+        历史记录
+      </view>
+    </view>
+
+    <!-- 数据统计 -->
+    <view class="stats-section">
+      <view class="stats-header" bindtap="toggleStatsCollapse">
+        <text class="stats-title">数据统计</text>
+        <text class="stats-toggle-icon">{{statsCollapsed ? '▼' : '▲'}}</text>
+      </view>
+      <view class="stats-list" wx:if="{{!statsCollapsed}}">
+        <view class="stat-row">
+          <text class="stat-label">正确题数</text>
+          <text class="stat-value">{{stats.correct}}</text>
+        </view>
+        <view class="stat-row">
+          <text class="stat-label">总答题数</text>
+          <text class="stat-value">{{stats.total}}</text>
+        </view>
+        <view class="stat-row">
+          <text class="stat-label">正确率</text>
+          <text class="stat-value highlight">{{accuracy}}%</text>
+        </view>
+        <view class="reset-btn" bindtap="resetStats">重置数据</view>
+      </view>
+    </view>
   </view>
 
   <!-- 中间指板区 -->
   <view class="center-panel">
     <!-- 提示区域 -->
-    <view class="hint-bar" wx:if="{{testNote && !answered}}">
+    <view class="hint-bar" wx:if="{{testNote}}">
       <text>请找到: </text>
       <block wx:if="{{noteMode === 'jianpu'}}">
-        <view class="target-jianpu">
-          <view class="target-dots-top" wx:if="{{testNote.jianpuDots > 0}}">
-            <text class="target-dot" wx:for="{{testNote.jianpuDotsArray}}" wx:key="index">●</text>
-          </view>
-          <view class="target-num-row">
-            <text class="target-sharp" wx:if="{{testNote.jianpuSharp}}">#</text>
+        <view class="target-note-display">
+          <text class="target-sharp" wx:if="{{testNote.jianpuSharp}}">#</text>
+          <view class="target-note-with-dots">
+            <view class="target-dots-top" wx:if="{{testNote.jianpuDots > 0}}">
+              <text class="target-dot" wx:for="{{testNote.jianpuDotsArray}}" wx:key="index">●</text>
+            </view>
             <text class="target-num">{{testNote.jianpuDisplay}}</text>
-          </view>
-          <view class="target-dots-bottom" wx:if="{{testNote.jianpuDots < 0}}">
-            <text class="target-dot" wx:for="{{testNote.jianpuDotsArray}}" wx:key="index">●</text>
+            <view class="target-dots-bottom" wx:if="{{testNote.jianpuDots < 0}}">
+              <text class="target-dot" wx:for="{{testNote.jianpuDotsArray}}" wx:key="index">●</text>
+            </view>
           </view>
         </view>
       </block>
-      <text wx:else class="target-note">{{testNote.noteName}}</text>
-      <text class="octave-hint">({{testNote.octaveText}})</text>
+      <block wx:else>
+        <view class="target-note-display">
+          <view class="target-note-with-dots">
+            <view class="target-dots-top" wx:if="{{testNote.jianpuDots > 0}}">
+              <text class="target-dot" wx:for="{{testNote.jianpuDotsArray}}" wx:key="index">●</text>
+            </view>
+            <text class="target-note">{{testNote.noteName}}</text>
+            <view class="target-dots-bottom" wx:if="{{testNote.jianpuDots < 0}}">
+              <text class="target-dot" wx:for="{{testNote.jianpuDotsArray}}" wx:key="index">●</text>
+            </view>
+          </view>
+        </view>
+      </block>
       <view class="position-info">
         <text class="position-count">共{{totalPositions}}个位置</text>
         <text class="position-found" wx:if="{{foundPositions.length > 0}}">已找到{{foundPositions.length}}个</text>
@@ -92,11 +108,45 @@
 
     <!-- 未开始提示 -->
     <view class="hint-bar start-hint" wx:if="{{!testNote}}">
-      <text>点击左侧「开始训练」按钮开始练习</text>
+      <text>点击指板查看音名，点击「开始训练」进行练习</text>
     </view>
 
     <!-- 吉他指板 -->
-    <view class="fretboard">
+    <view class="fretboard {{displayMode !== 'none' ? 'show-notes' : ''}}">
+      <!-- 点击显示的音符信息（放在指板内部） -->
+      <view class="note-tooltip" wx:if="{{showNoteTooltip && tappedNoteInfo}}" style="left: {{tooltipLeft}}%; top: {{tooltipTop}}%;" bindtap="hideNoteTooltip">
+        <view class="tooltip-content">
+          <block wx:if="{{noteMode === 'jianpu'}}">
+            <view class="tooltip-note-display">
+              <text class="tooltip-sharp" wx:if="{{tappedNoteInfo.jianpuSharp}}">#</text>
+              <view class="tooltip-note-with-dots">
+                <view class="tooltip-dots-top" wx:if="{{tappedNoteInfo.jianpuDots > 0}}">
+                  <text class="tooltip-dot" wx:for="{{tappedNoteInfo.jianpuDotsArray}}" wx:key="index">●</text>
+                </view>
+                <text class="tooltip-num">{{tappedNoteInfo.jianpuDisplay}}</text>
+                <view class="tooltip-dots-bottom" wx:if="{{tappedNoteInfo.jianpuDots < 0}}">
+                  <text class="tooltip-dot" wx:for="{{tappedNoteInfo.jianpuDotsArray}}" wx:key="index">●</text>
+                </view>
+              </view>
+            </view>
+          </block>
+          <block wx:else>
+            <view class="tooltip-note-display">
+              <view class="tooltip-note-with-dots">
+                <view class="tooltip-dots-top" wx:if="{{tappedNoteInfo.jianpuDots > 0}}">
+                  <text class="tooltip-dot" wx:for="{{tappedNoteInfo.jianpuDotsArray}}" wx:key="index">●</text>
+                </view>
+                <text class="tooltip-note">{{tappedNoteInfo.noteName}}</text>
+                <view class="tooltip-dots-bottom" wx:if="{{tappedNoteInfo.jianpuDots < 0}}">
+                  <text class="tooltip-dot" wx:for="{{tappedNoteInfo.jianpuDotsArray}}" wx:key="index">●</text>
+                </view>
+              </view>
+            </view>
+          </block>
+          <text class="tooltip-position">{{tappedNoteInfo.stringNum}}弦{{tappedNoteInfo.fret}}品</text>
+        </view>
+      </view>
+
       <!-- 空弦提示箭头 -->
       <view class="open-string-hint">
         <text class="arrow-label">空弦</text>
@@ -123,23 +173,36 @@
               data-fret="{{fretIndex}}"
               data-note="{{item}}"
             >
-              <view class="note-dot {{noteClassMap[string.stringNum + '-' + fretIndex] || ''}}">
-                <block wx:if="{{showNotes || revealedMap[string.stringNum + '-' + fretIndex]}}">
-                  <block wx:if="{{noteMode === 'jianpu'}}">
-                    <view class="jianpu-note">
+              <view class="note-dot {{noteClassMap[string.stringNum + '-' + fretIndex] || ''}} {{showNoteTooltip && tappedNoteInfo && tappedNoteInfo.stringNum === string.stringNum && tappedNoteInfo.fret === fretIndex ? 'tapped' : ''}}">
+                <!-- 显示音名模式 -->
+                <block wx:if="{{displayMode === 'letter' || (revealedMap[string.stringNum + '-' + fretIndex] && noteMode === 'letter')}}">
+                  <view class="note-name-display">
+                    <text class="note-sharp" wx:if="{{item.hasSharp}}">#</text>
+                    <view class="note-with-dots">
+                      <view class="note-dots-top" wx:if="{{item.jianpuDots > 0}}">
+                        <text class="note-dot-mark" wx:for="{{item.jianpuDotsArray}}" wx:key="index">●</text>
+                      </view>
+                      <text class="note-name-text">{{item.baseNoteName}}</text>
+                      <view class="note-dots-bottom" wx:if="{{item.jianpuDots < 0}}">
+                        <text class="note-dot-mark" wx:for="{{item.jianpuDotsArray}}" wx:key="index">●</text>
+                      </view>
+                    </view>
+                  </view>
+                </block>
+                <!-- 显示简谱模式 -->
+                <block wx:elif="{{displayMode === 'jianpu' || (revealedMap[string.stringNum + '-' + fretIndex] && noteMode === 'jianpu')}}">
+                  <view class="jianpu-note">
+                    <text class="jianpu-sharp" wx:if="{{item.jianpuSharp}}">#</text>
+                    <view class="jianpu-with-dots">
                       <view class="jianpu-dots-top" wx:if="{{item.jianpuDots > 0}}">
                         <text class="jianpu-dot" wx:for="{{item.jianpuDotsArray}}" wx:key="index">●</text>
                       </view>
-                      <view class="jianpu-num-row">
-                        <text class="jianpu-sharp" wx:if="{{item.jianpuSharp}}">#</text>
-                        <text class="jianpu-number">{{item.jianpuDisplay}}</text>
-                      </view>
+                      <text class="jianpu-number">{{item.jianpuDisplay}}</text>
                       <view class="jianpu-dots-bottom" wx:if="{{item.jianpuDots < 0}}">
                         <text class="jianpu-dot" wx:for="{{item.jianpuDotsArray}}" wx:key="index">●</text>
                       </view>
                     </view>
-                  </block>
-                  <text wx:else>{{item.noteName}}</text>
+                  </view>
                 </block>
               </view>
             </view>
@@ -147,39 +210,39 @@
         </view>
       </view>
 
-      <!-- 品位点嵌入指板 - 在弦之间显示 -->
+      <!-- 品位点嵌入指板 - 实心圆点标记 -->
       <view class="fret-inlays">
-        <!-- 单点品位: 3, 5, 9 - 在3弦和4弦之间（中间50%位置） -->
-        <view class="inlay-dot single" style="left: 25%;">
-          <view class="dot" style="top: 50%;"></view>
+        <!-- 3品: 3弦和4弦中间 -->
+        <view class="inlay-dot single" style="left: calc((3 + 0.5) / 14 * 100%);">
+          <view class="dot mid" style="top: 53%;"></view>
         </view>
-        <view class="inlay-dot single" style="left: 39.29%;">
-          <view class="dot" style="top: 50%;"></view>
+        <!-- 5品: 3弦和4弦中间 -->
+        <view class="inlay-dot single" style="left: calc((5 + 0.5) / 14 * 100%);">
+          <view class="dot mid" style="top: 53%;"></view>
         </view>
-        <view class="inlay-dot single" style="left: 67.86%;">
-          <view class="dot" style="top: 50%;"></view>
+        <!-- 7品: 2弦上、5弦上（双点） -->
+        <view class="inlay-dot double" style="left: calc((7 + 0.5) / 14 * 100%);">
+          <view class="dot light" style="top: 29%;"></view>
+          <view class="dot dark" style="top: 77%;"></view>
         </view>
-        <!-- 双点品位: 7, 12 - 在2弦和3弦之间(30%)，4弦和5弦之间(70%) -->
-        <view class="inlay-dot double" style="left: 53.57%;">
-          <view class="dot" style="top: 30%;"></view>
-          <view class="dot" style="top: 70%;"></view>
+        <!-- 9品: 3弦和4弦中间 -->
+        <view class="inlay-dot single" style="left: calc((9 + 0.5) / 14 * 100%);">
+          <view class="dot mid" style="top: 53%;"></view>
         </view>
-        <view class="inlay-dot double" style="left: 89.29%;">
-          <view class="dot" style="top: 30%;"></view>
-          <view class="dot" style="top: 70%;"></view>
+        <!-- 12品: 2弦上、5弦上（双点） -->
+        <view class="inlay-dot double" style="left: calc((12 + 0.5) / 14 * 100%);">
+          <view class="dot light" style="top: 29%;"></view>
+          <view class="dot dark" style="top: 77%;"></view>
         </view>
       </view>
 
-      <!-- 底部品位标记 - 在1弦下方 -->
+      <!-- 底部品位标记 -->
       <view class="fret-markers-bottom">
-        <view class="bottom-dot single" style="left: 25%;"></view>
-        <view class="bottom-dot single" style="left: 39.29%;"></view>
-        <view class="bottom-dot double" style="left: 53.57%;">
-          <view class="dot-inner"></view>
-          <view class="dot-inner"></view>
-        </view>
-        <view class="bottom-dot single" style="left: 67.86%;"></view>
-        <view class="bottom-dot double" style="left: 89.29%;">
+        <view class="bottom-dot single" style="left: calc((3 + 0.5) / 14 * 100%);"></view>
+        <view class="bottom-dot single" style="left: calc((5 + 0.5) / 14 * 100%);"></view>
+        <view class="bottom-dot single" style="left: calc((7 + 0.5) / 14 * 100%);"></view>
+        <view class="bottom-dot single" style="left: calc((9 + 0.5) / 14 * 100%);"></view>
+        <view class="bottom-dot double" style="left: calc((12 + 0.5) / 14 * 100%);">
           <view class="dot-inner"></view>
           <view class="dot-inner"></view>
         </view>
@@ -202,7 +265,7 @@
       <!-- 答题用时 -->
       <view class="answer-time">用时: {{answerTime}}秒</view>
 
-      <!-- 错误时的操作按钮 -->
+      <!-- 错误时的操作按钮（未查看答案） -->
       <view class="feedback-actions" wx:if="{{!isCorrect && !showCorrectAnswer}}">
         <view class="action-item retry" bindtap="retryQuestion">
           <text class="action-icon">↻</text>
@@ -216,12 +279,146 @@
           <text class="action-icon">→</text>
           <text>下一题</text>
         </view>
+        <view class="action-item fav" bindtap="saveToFavorite">
+          <text class="action-icon">★</text>
+          <text>收藏</text>
+        </view>
+        <view class="action-item exit" bindtap="exitTraining">
+          <text class="action-icon">×</text>
+          <text>退出</text>
+        </view>
       </view>
 
-      <!-- 正确或已显示答案后的继续按钮 -->
-      <view class="continue-btn" bindtap="nextQuestion" wx:if="{{isCorrect || showCorrectAnswer}}">
-        继续 →
+      <!-- 查看答案后的操作按钮 -->
+      <view class="feedback-actions" wx:if="{{!isCorrect && showCorrectAnswer}}">
+        <view class="action-item retry" bindtap="retryQuestion">
+          <text class="action-icon">↻</text>
+          <text>重试</text>
+        </view>
+        <view class="action-item next" bindtap="nextQuestion">
+          <text class="action-icon">→</text>
+          <text>下一题</text>
+        </view>
+        <view class="action-item fav" bindtap="saveToFavorite">
+          <text class="action-icon">★</text>
+          <text>收藏</text>
+        </view>
+        <view class="action-item exit" bindtap="exitTraining">
+          <text class="action-icon">×</text>
+          <text>退出</text>
+        </view>
       </view>
+
+      <!-- 正确后的操作按钮 -->
+      <view class="feedback-actions" wx:if="{{isCorrect}}">
+        <view class="action-item next" bindtap="nextQuestion">
+          <text class="action-icon">→</text>
+          <text>继续</text>
+        </view>
+        <view class="action-item fav" bindtap="saveToFavorite">
+          <text class="action-icon">★</text>
+          <text>收藏</text>
+        </view>
+        <view class="action-item exit" bindtap="exitTraining">
+          <text class="action-icon">×</text>
+          <text>退出</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 弹窗遮罩 -->
+    <view class="panel-mask" wx:if="{{showFavoritePanel || showHistoryPanel}}" bindtap="closeAllPanels"></view>
+
+    <!-- 收藏面板 -->
+    <view class="favorite-panel" wx:if="{{showFavoritePanel}}" catchtap="">
+      <view class="panel-section">
+        <view class="panel-title">我的收藏（{{favorites.length}}）</view>
+        <view class="panel-list" wx:if="{{favorites.length > 0}}">
+          <view class="panel-item" wx:for="{{favorites}}" wx:key="id">
+            <view class="panel-item-main" bindtap="loadFavorite" data-id="{{item.id}}">
+              <view class="panel-item-summary">
+                <text>{{item.summary}} · </text>
+                <!-- 音名模式 -->
+                <view class="panel-note-display" wx:if="{{item.noteMode === 'letter'}}">
+                  <text class="panel-note-sharp" wx:if="{{item.questionData.testNote.hasSharp}}">#</text>
+                  <view class="panel-note-with-dots">
+                    <view class="panel-dots-top" wx:if="{{item.questionData.testNote.jianpuDots > 0}}">
+                      <text class="panel-dot" wx:for="{{item.questionData.testNote.jianpuDotsArray}}" wx:for-item="d" wx:key="index">●</text>
+                    </view>
+                    <text class="panel-note-text">{{item.questionData.testNote.baseNoteName}}</text>
+                    <view class="panel-dots-bottom" wx:if="{{item.questionData.testNote.jianpuDots < 0}}">
+                      <text class="panel-dot" wx:for="{{item.questionData.testNote.jianpuDotsArray}}" wx:for-item="d" wx:key="index">●</text>
+                    </view>
+                  </view>
+                </view>
+                <!-- 简谱模式 -->
+                <view class="panel-note-display" wx:else>
+                  <text class="panel-note-sharp" wx:if="{{item.questionData.testNote.jianpuSharp}}">#</text>
+                  <view class="panel-note-with-dots">
+                    <view class="panel-dots-top" wx:if="{{item.questionData.testNote.jianpuDots > 0}}">
+                      <text class="panel-dot" wx:for="{{item.questionData.testNote.jianpuDotsArray}}" wx:for-item="d" wx:key="index">●</text>
+                    </view>
+                    <text class="panel-note-text">{{item.questionData.testNote.jianpuDisplay}}</text>
+                    <view class="panel-dots-bottom" wx:if="{{item.questionData.testNote.jianpuDots < 0}}">
+                      <text class="panel-dot" wx:for="{{item.questionData.testNote.jianpuDotsArray}}" wx:for-item="d" wx:key="index">●</text>
+                    </view>
+                  </view>
+                </view>
+              </view>
+              <text class="panel-item-time">{{item.createTime}}</text>
+            </view>
+            <view class="panel-item-delete" catchtap="deleteFavorite" data-id="{{item.id}}">×</view>
+          </view>
+        </view>
+        <view class="panel-empty" wx:else>暂无收藏</view>
+      </view>
+      <view class="panel-close" bindtap="toggleFavoritePanel">关闭</view>
+    </view>
+
+    <!-- 历史记录面板 -->
+    <view class="favorite-panel" wx:if="{{showHistoryPanel}}" catchtap="">
+      <view class="panel-section">
+        <view class="panel-title">历史记录（{{historyRecords.length}}）</view>
+        <view class="panel-list" wx:if="{{historyRecords.length > 0}}">
+          <view class="panel-item" wx:for="{{historyRecords}}" wx:key="id">
+            <view class="panel-item-main" bindtap="loadHistory" data-id="{{item.id}}">
+              <view class="panel-item-summary">
+                <text>{{item.summary}} · </text>
+                <!-- 音名模式 -->
+                <view class="panel-note-display" wx:if="{{item.noteMode === 'letter'}}">
+                  <text class="panel-note-sharp" wx:if="{{item.questionData.testNote.hasSharp}}">#</text>
+                  <view class="panel-note-with-dots">
+                    <view class="panel-dots-top" wx:if="{{item.questionData.testNote.jianpuDots > 0}}">
+                      <text class="panel-dot" wx:for="{{item.questionData.testNote.jianpuDotsArray}}" wx:for-item="d" wx:key="index">●</text>
+                    </view>
+                    <text class="panel-note-text">{{item.questionData.testNote.baseNoteName}}</text>
+                    <view class="panel-dots-bottom" wx:if="{{item.questionData.testNote.jianpuDots < 0}}">
+                      <text class="panel-dot" wx:for="{{item.questionData.testNote.jianpuDotsArray}}" wx:for-item="d" wx:key="index">●</text>
+                    </view>
+                  </view>
+                </view>
+                <!-- 简谱模式 -->
+                <view class="panel-note-display" wx:else>
+                  <text class="panel-note-sharp" wx:if="{{item.questionData.testNote.jianpuSharp}}">#</text>
+                  <view class="panel-note-with-dots">
+                    <view class="panel-dots-top" wx:if="{{item.questionData.testNote.jianpuDots > 0}}">
+                      <text class="panel-dot" wx:for="{{item.questionData.testNote.jianpuDotsArray}}" wx:for-item="d" wx:key="index">●</text>
+                    </view>
+                    <text class="panel-note-text">{{item.questionData.testNote.jianpuDisplay}}</text>
+                    <view class="panel-dots-bottom" wx:if="{{item.questionData.testNote.jianpuDots < 0}}">
+                      <text class="panel-dot" wx:for="{{item.questionData.testNote.jianpuDotsArray}}" wx:for-item="d" wx:key="index">●</text>
+                    </view>
+                  </view>
+                </view>
+              </view>
+              <text class="panel-item-time">{{item.createTime}}</text>
+            </view>
+            <view class="panel-item-delete" catchtap="deleteHistory" data-id="{{item.id}}">×</view>
+          </view>
+        </view>
+        <view class="panel-empty" wx:else>暂无历史记录</view>
+      </view>
+      <view class="panel-close" bindtap="toggleHistoryPanel">关闭</view>
     </view>
   </view>
 </view>

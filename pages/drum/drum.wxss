@@ -1,0 +1,285 @@
+/* pages/drum/drum.wxss */
+
+page {
+  background: linear-gradient(160deg, #0f0f1a 0%, #1a1025 40%, #251530 70%, #1a1025 100%);
+  min-height: 100vh;
+}
+
+.container {
+  padding: 20rpx;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding-bottom: 60rpx;
+}
+
+/* 标题 */
+.page-header {
+  text-align: center;
+  padding: 20rpx 0 24rpx;
+}
+
+.page-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+  margin-bottom: 8rpx;
+}
+
+.page-subtitle {
+  font-size: 24rpx;
+  color: rgba(255,255,255,0.5);
+}
+
+.section-label {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: rgba(255,255,255,0.7);
+  margin-bottom: 16rpx;
+}
+
+/* 鼓面打击区 */
+.drum-pad-section {
+  margin-bottom: 28rpx;
+}
+
+.drum-pad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14rpx;
+}
+
+.drum-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20rpx 8rpx;
+  border-radius: 16rpx;
+  transition: all 0.15s;
+  border: 2rpx solid rgba(255,255,255,0.1);
+  min-height: 120rpx;
+}
+
+.drum-pad:active,
+.drum-pad.active {
+  transform: scale(0.92);
+  border-color: rgba(255,255,255,0.5);
+  box-shadow: 0 0 24rpx rgba(255,255,255,0.2);
+}
+
+.drum-emoji {
+  font-size: 44rpx;
+  margin-bottom: 6rpx;
+}
+
+.drum-name {
+  font-size: 22rpx;
+  color: #fff;
+  font-weight: bold;
+}
+
+/* 节奏型选择 */
+.rhythm-section {
+  margin-bottom: 28rpx;
+}
+
+.rhythm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.rhythm-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 20rpx;
+  background: rgba(255,255,255,0.06);
+  border-radius: 14rpx;
+  border: 1rpx solid rgba(255,255,255,0.08);
+  transition: all 0.3s;
+}
+
+.rhythm-item.active {
+  background: linear-gradient(135deg, rgba(255, 107, 157, 0.2), rgba(196, 69, 105, 0.2));
+  border-color: rgba(255, 107, 157, 0.4);
+}
+
+.rhythm-info {
+  flex: 1;
+}
+
+.rhythm-name {
+  display: block;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #fff;
+  margin-bottom: 4rpx;
+}
+
+.rhythm-desc {
+  font-size: 22rpx;
+  color: rgba(255,255,255,0.5);
+}
+
+.rhythm-time {
+  font-size: 24rpx;
+  color: #a855f7;
+  font-weight: bold;
+  padding: 6rpx 14rpx;
+  background: rgba(168, 85, 247, 0.15);
+  border-radius: 10rpx;
+}
+
+/* 速度控制 */
+.tempo-section {
+  margin-bottom: 28rpx;
+  background: rgba(255,255,255,0.06);
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  border: 1rpx solid rgba(255,255,255,0.08);
+}
+
+.tempo-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.tempo-row .section-label {
+  margin-bottom: 0;
+}
+
+.tempo-value {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #ff6b9d;
+}
+
+.tempo-slider {
+  margin: 0 -8rpx 16rpx;
+}
+
+.tempo-presets {
+  display: flex;
+  justify-content: center;
+  gap: 16rpx;
+}
+
+.preset-btn {
+  padding: 10rpx 28rpx;
+  background: rgba(255,255,255,0.08);
+  border-radius: 20rpx;
+  color: rgba(255,255,255,0.5);
+  font-size: 24rpx;
+  transition: all 0.3s;
+  border: 1rpx solid rgba(255,255,255,0.1);
+}
+
+.preset-btn.active {
+  background: rgba(255, 107, 157, 0.2);
+  color: #ff6b9d;
+  border-color: rgba(255, 107, 157, 0.4);
+}
+
+/* 播放控制 */
+.play-section {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 28rpx;
+}
+
+.play-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  padding: 22rpx 80rpx;
+  background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+  border-radius: 50rpx;
+  box-shadow: 0 6rpx 24rpx rgba(255, 107, 157, 0.35);
+  transition: all 0.3s;
+}
+
+.play-btn.playing {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  box-shadow: 0 6rpx 24rpx rgba(239, 68, 68, 0.35);
+}
+
+.play-icon {
+  font-size: 28rpx;
+  color: #fff;
+}
+
+.play-text {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+/* 节拍可视化 */
+.beat-visual {
+  background: rgba(255,255,255,0.06);
+  border-radius: 16rpx;
+  padding: 20rpx;
+  border: 1rpx solid rgba(255,255,255,0.08);
+}
+
+.beat-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.beat-row:last-child {
+  margin-bottom: 0;
+}
+
+.beat-label {
+  font-size: 22rpx;
+  color: rgba(255,255,255,0.5);
+  width: 80rpx;
+  flex-shrink: 0;
+  text-align: right;
+  margin-right: 16rpx;
+}
+
+.beat-cells {
+  display: flex;
+  flex: 1;
+  gap: 6rpx;
+}
+
+.beat-cell {
+  flex: 1;
+  height: 36rpx;
+  background: rgba(255,255,255,0.06);
+  border-radius: 6rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.1s;
+}
+
+.beat-cell.on {
+  background: rgba(168, 85, 247, 0.3);
+}
+
+.beat-cell.on .cell-dot {
+  width: 14rpx;
+  height: 14rpx;
+  background: #a855f7;
+  border-radius: 50%;
+}
+
+.beat-cell.current {
+  background: rgba(255, 107, 157, 0.4);
+  box-shadow: 0 0 12rpx rgba(255, 107, 157, 0.5);
+}
+
+.beat-cell.current.on .cell-dot {
+  background: #ff6b9d;
+  box-shadow: 0 0 8rpx rgba(255, 107, 157, 0.8);
+}

@@ -5,6 +5,7 @@ const TIME_SIGNATURES = [
   { beats: 2, noteValue: 4, display: '2/4' },
   { beats: 3, noteValue: 4, display: '3/4' },
   { beats: 4, noteValue: 4, display: '4/4' },
+  { beats: 3, noteValue: 8, display: '3/8' },
   { beats: 6, noteValue: 8, display: '6/8' }
 ]
 
@@ -29,11 +30,13 @@ const BEAT_TYPES = {
 
 // 基础节奏型练习 (以一拍为单位)
 // duration: 相对于一拍的时值比例, accent: 强弱
+// beatsPerPattern: 该节奏型占几拍（大附点/大切分占2拍，其余占1拍）
 const BASIC_RHYTHM_PATTERNS = [
   {
     name: '四分音符',
     symbol: '♩',
     description: 'ta',
+    beatsPerPattern: 1,
     subdivision: [
       { duration: 1, accent: 'strong' }
     ]
@@ -42,6 +45,7 @@ const BASIC_RHYTHM_PATTERNS = [
     name: '二八',
     symbol: '♫',
     description: 'ti-ti',
+    beatsPerPattern: 1,
     subdivision: [
       { duration: 0.5, accent: 'strong' },
       { duration: 0.5, accent: 'weak' }
@@ -51,6 +55,7 @@ const BASIC_RHYTHM_PATTERNS = [
     name: '四十六',
     symbol: '♬♬',
     description: 'tika-tika',
+    beatsPerPattern: 1,
     subdivision: [
       { duration: 0.25, accent: 'strong' },
       { duration: 0.25, accent: 'weak' },
@@ -62,6 +67,7 @@ const BASIC_RHYTHM_PATTERNS = [
     name: '前八后十六',
     symbol: '♪♬',
     description: 'ti-tika',
+    beatsPerPattern: 1,
     subdivision: [
       { duration: 0.5, accent: 'strong' },
       { duration: 0.25, accent: 'weak' },
@@ -72,36 +78,49 @@ const BASIC_RHYTHM_PATTERNS = [
     name: '前十六后八',
     symbol: '♬♪',
     description: 'tika-ti',
+    beatsPerPattern: 1,
     subdivision: [
-      { duration: 0.25, accent: 'strong' },
       { duration: 0.25, accent: 'weak' },
-      { duration: 0.5, accent: 'medium' }
+      { duration: 0.25, accent: 'weak' },
+      { duration: 0.5, accent: 'strong' }
     ]
   },
   {
     name: '大附点',
     symbol: '♩.♪',
     description: 'tam-ti',
+    beatsPerPattern: 2,
     subdivision: [
-      { duration: 0.75, accent: 'strong' },
-      { duration: 0.25, accent: 'weak' }
+      { duration: 1.5, accent: 'strong' },
+      { duration: 0.5, accent: 'weak' }
     ]
   },
   {
     name: '小附点',
     symbol: '♪.♬',
     description: 'tim-ka',
+    beatsPerPattern: 1,
     subdivision: [
-      { duration: 0.375, accent: 'strong' },
-      { duration: 0.125, accent: 'weak' },
-      { duration: 0.375, accent: 'medium' },
-      { duration: 0.125, accent: 'weak' }
+      { duration: 0.75, accent: 'strong' },
+      { duration: 0.25, accent: 'weak' }
     ]
   },
   {
     name: '大切分',
     symbol: '♪♩♪',
-    description: 'ti-ta-ti',
+    description: 'ti-tam-ti',
+    beatsPerPattern: 2,
+    subdivision: [
+      { duration: 0.5, accent: 'weak' },
+      { duration: 1, accent: 'strong' },
+      { duration: 0.5, accent: 'weak' }
+    ]
+  },
+  {
+    name: '小切分',
+    symbol: '♬♪♬',
+    description: 'tika-ti-tika',
+    beatsPerPattern: 1,
     subdivision: [
       { duration: 0.25, accent: 'weak' },
       { duration: 0.5, accent: 'strong' },
@@ -109,26 +128,14 @@ const BASIC_RHYTHM_PATTERNS = [
     ]
   },
   {
-    name: '小切分',
-    symbol: '♬♪♬',
-    description: 'tika-ti-tika',
-    subdivision: [
-      { duration: 0.125, accent: 'weak' },
-      { duration: 0.25, accent: 'strong' },
-      { duration: 0.125, accent: 'weak' },
-      { duration: 0.125, accent: 'weak' },
-      { duration: 0.25, accent: 'medium' },
-      { duration: 0.125, accent: 'weak' }
-    ]
-  },
-  {
     name: '三连音',
     symbol: '③',
     description: 'tri-o-la',
+    beatsPerPattern: 1,
     subdivision: [
       { duration: 0.333, accent: 'strong' },
-      { duration: 0.333, accent: 'weak' },
-      { duration: 0.334, accent: 'weak' }
+      { duration: 0.333, accent: 'strong' },
+      { duration: 0.334, accent: 'strong' }
     ]
   }
 ]
@@ -152,7 +159,7 @@ function getDefaultBeatPattern(beats) {
 
 Page({
   data: {
-    bpm: 100,
+    bpm: 60,
     isPlaying: false,
     currentBeat: 0,
     currentSubBeat: 0, // 当前节奏型内的细分位置
@@ -168,7 +175,7 @@ Page({
     beatPattern: ['strong', 'weak', 'medium', 'weak'], // 4/4默认
     editingBeat: false,
     beatTypes: BEAT_TYPES,
-    showRhythmSection: true, // 默认展开节奏型
+    showRhythmSection: false, // 默认收起节奏型
     beatsPerMeasure: 4, // 每小节拍数
     totalSubdivisionDots: [], // 节奏型模式下的所有细分点
     // 强弱选择弹窗
@@ -176,18 +183,29 @@ Page({
     selectedBeatIndex: -1,
     // 节奏型自定义强弱
     rhythmBeatPattern: [], // 存储节奏型每个细分的强弱
-    isRhythmBeatEdit: false // 是否在编辑节奏型强弱
+    isRhythmBeatEdit: false, // 是否在编辑节奏型强弱
+    // 帮助提示弹窗
+    showTapTempoHelp: false,
+    showRhythmHelp: false,
+    showTimeSignatureHelp: false,
+    // Tap Tempo 状态
+    tapCount: 0,
+    tapBpmPreview: 0,
+    // 最近练习记录
+    historyRecords: []
   },
 
   onLoad() {
     this.audioContext = wx.createWebAudioContext()
     const totalPracticeTime = wx.getStorageSync('metronomePracticeTime') || 0
+    const historyRecords = wx.getStorageSync('metronomeHistory') || []
 
     const beatPattern = getDefaultBeatPattern(4)
 
     this.setData({
       totalPracticeTime,
-      beatPattern
+      beatPattern,
+      historyRecords
     })
 
     this._currentBeat = 0
@@ -195,11 +213,92 @@ Page({
   },
 
   onUnload() {
+    this.saveToHistory()
     this.stopMetronome()
   },
 
   onHide() {
+    this.saveToHistory()
     this.stopMetronome()
+  },
+
+  // 保存到最近练习
+  saveToHistory() {
+    const { bpm, currentTimeSignature, currentBasicRhythm } = this.data
+
+    // 生成记录摘要
+    let summary = ''
+    if (currentBasicRhythm) {
+      summary = `${currentBasicRhythm.name} · ${bpm} BPM`
+    } else {
+      summary = `${currentTimeSignature.display} · ${bpm} BPM`
+    }
+
+    const record = {
+      id: Date.now(),
+      bpm,
+      timeSignature: currentTimeSignature,
+      basicRhythm: currentBasicRhythm ? { name: currentBasicRhythm.name, symbol: currentBasicRhythm.symbol } : null,
+      summary,
+      createTime: new Date().toLocaleString('zh-CN', { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+    }
+
+    let historyRecords = wx.getStorageSync('metronomeHistory') || []
+
+    // 检查是否已存在相同配置
+    const existIndex = historyRecords.findIndex(r => r.summary === record.summary)
+    if (existIndex >= 0) {
+      historyRecords.splice(existIndex, 1)
+    }
+
+    // 添加到最前面
+    historyRecords.unshift(record)
+
+    // 只保留最近4条
+    historyRecords = historyRecords.slice(0, 4)
+
+    wx.setStorageSync('metronomeHistory', historyRecords)
+    this.setData({ historyRecords })
+  },
+
+  // 加载历史记录
+  loadHistory(e) {
+    const id = e.currentTarget.dataset.id
+    const record = this.data.historyRecords.find(r => r.id === id)
+    if (record) {
+      this.stopMetronome()
+
+      // 恢复配置
+      if (record.basicRhythm) {
+        // 找到对应的节奏型
+        const rhythm = this.data.basicRhythmPatterns.find(r => r.name === record.basicRhythm.name)
+        if (rhythm) {
+          this._applyRhythmSelection(rhythm)
+        }
+      } else if (record.timeSignature) {
+        const beatPattern = getDefaultBeatPattern(record.timeSignature.beats)
+        this.setData({
+          currentTimeSignature: record.timeSignature,
+          beatPattern,
+          currentBasicRhythm: null,
+          totalSubdivisionDots: [],
+          rhythmBeatPattern: [],
+          beatsPerMeasure: record.timeSignature.beats
+        })
+      }
+
+      this.setData({ bpm: record.bpm })
+      wx.showToast({ title: '已加载', icon: 'success' })
+    }
+  },
+
+  // 删除历史记录
+  deleteHistory(e) {
+    const id = e.currentTarget.dataset.id
+    let historyRecords = this.data.historyRecords.filter(r => r.id !== id)
+    wx.setStorageSync('metronomeHistory', historyRecords)
+    this.setData({ historyRecords })
+    wx.showToast({ title: '已删除', icon: 'success' })
   },
 
   toggleMetronome() {
@@ -215,6 +314,9 @@ Page({
     this._currentSubBeat = 0
     this.setData({ isPlaying: true, currentBeat: 0, currentSubBeat: 0 })
     this.practiceStartTime = Date.now()
+
+    // 开始播放时保存到最近练习
+    this.saveToHistory()
 
     // 确保音频上下文已激活
     if (!this.audioContext) {
@@ -293,29 +395,22 @@ Page({
     this.beatTimer = setTimeout(() => this.playBeat(), interval)
   },
 
-  // 基础节奏型模式 - 每拍内循环节奏型
+  // 基础节奏型模式 - 循环播放节奏型
   playBasicRhythm() {
     if (!this.data.isPlaying || !this.data.currentBasicRhythm) return
 
     const rhythm = this.data.currentBasicRhythm
     const subdivision = rhythm.subdivision
     const subBeat = this._currentSubBeat
-    const beat = this._currentBeat
-    const beatsPerMeasure = this.data.beatsPerMeasure
 
     // 使用自定义的强弱模式
-    const dotIndex = beat * subdivision.length + subBeat
-    const accent = this.data.rhythmBeatPattern[dotIndex] || subdivision[subBeat].accent
+    const accent = this.data.rhythmBeatPattern[subBeat] || subdivision[subBeat].accent
 
-    this.setData({ currentBeat: beat, currentSubBeat: subBeat })
+    this.setData({ currentBeat: 0, currentSubBeat: subBeat })
     this.playClick(accent)
 
     // 计算下一个细分
-    const nextSubBeat = (subBeat + 1) % subdivision.length
-    if (nextSubBeat === 0) {
-      this._currentBeat = (beat + 1) % beatsPerMeasure
-    }
-    this._currentSubBeat = nextSubBeat
+    this._currentSubBeat = (subBeat + 1) % subdivision.length
 
     // 计算时间间隔
     const beatDuration = 60000 / this.data.bpm
@@ -420,12 +515,23 @@ Page({
     const newTimeSignature = this.data.timeSignatures[index]
     const beatPattern = getDefaultBeatPattern(newTimeSignature.beats)
 
+    if (this.data.isPlaying) {
+      this.stopMetronome()
+    }
+
     this._currentBeat = 0
+    this._currentSubBeat = 0
+
+    // 选择拍号训练时，清除节奏型选择，切换到拍号模式
     this.setData({
       currentTimeSignature: newTimeSignature,
       currentBeat: 0,
+      currentSubBeat: 0,
       beatPattern,
-      beatsPerMeasure: newTimeSignature.beats
+      beatsPerMeasure: newTimeSignature.beats,
+      currentBasicRhythm: null,
+      totalSubdivisionDots: [],
+      rhythmBeatPattern: []
     })
   },
 
@@ -439,36 +545,37 @@ Page({
     this.setData({ showRhythmSection: !this.data.showRhythmSection })
   },
 
+  // 根据节奏型计算细分点（独立于拍号，只根据节奏型自身的拍数）
+  _calcRhythmDots(rhythm) {
+    const beatsPerPattern = rhythm.beatsPerPattern || 1
+    const subdivisionCount = rhythm.subdivision.length
+    const totalDots = subdivisionCount
+    const totalSubdivisionDots = []
+    const rhythmBeatPattern = []
+
+    // 使用节奏型自带的强弱设置
+    for (let i = 0; i < totalDots; i++) {
+      totalSubdivisionDots.push(i)
+      rhythmBeatPattern.push(rhythm.subdivision[i].accent)
+    }
+
+    return { totalSubdivisionDots, rhythmBeatPattern, beatsPerMeasure: beatsPerPattern }
+  },
+
   // 选择基础节奏型
   selectBasicRhythm(e) {
     const index = e.currentTarget.dataset.index
     const rhythm = this.data.basicRhythmPatterns[index]
+    this._applyRhythmSelection(rhythm)
+  },
 
+  // 应用节奏型选择
+  _applyRhythmSelection(rhythm) {
     if (this.data.isPlaying) {
       this.stopMetronome()
     }
 
-    // 计算总细分点数：每拍的细分数 × 每小节拍数
-    const subdivisionCount = rhythm.subdivision.length
-    const totalDots = subdivisionCount * this.data.beatsPerMeasure
-    const totalSubdivisionDots = []
-    const rhythmBeatPattern = []
-
-    for (let i = 0; i < totalDots; i++) {
-      totalSubdivisionDots.push(i)
-      // 初始化每个细分的强弱
-      const beatIndex = Math.floor(i / subdivisionCount)
-      const subIndex = i % subdivisionCount
-      let accent = rhythm.subdivision[subIndex].accent
-      // 小节第一拍第一个音加强
-      if (i === 0) {
-        accent = 'strong'
-      } else if (subIndex === 0) {
-        // 其他拍的第一个音
-        accent = rhythm.subdivision[subIndex].accent === 'strong' ? 'medium' : rhythm.subdivision[subIndex].accent
-      }
-      rhythmBeatPattern.push(accent)
-    }
+    const rhythmData = this._calcRhythmDots(rhythm)
 
     this._currentSubBeat = 0
     this._currentBeat = 0
@@ -476,8 +583,7 @@ Page({
       currentBasicRhythm: rhythm,
       currentBeat: 0,
       currentSubBeat: 0,
-      totalSubdivisionDots,
-      rhythmBeatPattern
+      ...rhythmData
     })
   },
 
@@ -578,20 +684,82 @@ Page({
 
   onTapTempo() {
     const now = Date.now()
-    if (this.lastTapTime) {
-      const interval = now - this.lastTapTime
-      if (interval < 2000) {
-        const bpm = Math.round(60000 / interval)
-        if (bpm >= 30 && bpm <= 240) {
-          this.setData({ bpm })
-        }
-      }
+
+    // 振动反馈
+    wx.vibrateShort({ type: 'light' })
+
+    // 初始化或超时重置（2秒没点击就重置）
+    if (!this.tapTimes || this.tapTimes.length === 0 ||
+        (this.tapTimes.length > 0 && now - this.tapTimes[this.tapTimes.length - 1] > 2000)) {
+      this.tapTimes = [now]
+      this.setData({ tapCount: 1, tapBpmPreview: 0 })
+      return
     }
-    this.lastTapTime = now
+
+    // 记录这次点击
+    this.tapTimes.push(now)
+    const tapCount = this.tapTimes.length
+
+    // 计算平均间隔
+    let totalInterval = 0
+    for (let i = 1; i < this.tapTimes.length; i++) {
+      totalInterval += this.tapTimes[i] - this.tapTimes[i - 1]
+    }
+    const avgInterval = totalInterval / (this.tapTimes.length - 1)
+    const previewBpm = Math.round(60000 / avgInterval)
+
+    // 更新预览（至少2次点击才显示预览）
+    if (tapCount >= 2 && previewBpm >= 30 && previewBpm <= 240) {
+      this.setData({ tapCount, tapBpmPreview: previewBpm })
+    } else {
+      this.setData({ tapCount, tapBpmPreview: 0 })
+    }
+
+    // 至少4次点击才正式设定BPM
+    if (tapCount >= 4 && previewBpm >= 30 && previewBpm <= 240) {
+      this.setData({ bpm: previewBpm })
+      // 播放确认音
+      this.playClick('strong')
+    }
+
+    // 最多保留8次记录，避免太旧的数据影响
+    if (this.tapTimes.length > 8) {
+      this.tapTimes = this.tapTimes.slice(-8)
+    }
+  },
+
+  // 重置 Tap Tempo
+  resetTapTempo() {
+    this.tapTimes = []
+    this.setData({ tapCount: 0, tapBpmPreview: 0 })
   },
 
   goBack() {
     this.stopMetronome()
     wx.reLaunch({ url: '/pages/index/index' })
+  },
+
+  showTapTempoHelpModal() {
+    this.setData({ showTapTempoHelp: true })
+  },
+
+  closeTapTempoHelp() {
+    this.setData({ showTapTempoHelp: false })
+  },
+
+  showRhythmHelpModal() {
+    this.setData({ showRhythmHelp: true })
+  },
+
+  closeRhythmHelp() {
+    this.setData({ showRhythmHelp: false })
+  },
+
+  showTimeSignatureHelp() {
+    this.setData({ showTimeSignatureHelp: true })
+  },
+
+  closeTimeSignatureHelp() {
+    this.setData({ showTimeSignatureHelp: false })
   }
 })

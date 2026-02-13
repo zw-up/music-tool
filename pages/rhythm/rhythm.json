@@ -1,6 +1,4 @@
 {
   "usingComponents": {},
-  "navigationBarTitleText": "节奏练习",
-  "navigationStyle": "custom",
-  "pageOrientation": "auto"
+  "navigationBarTitleText": "节奏型训练"
 }

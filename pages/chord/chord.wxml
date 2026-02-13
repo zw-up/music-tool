@@ -1,0 +1,121 @@
+<!--pages/chord/chord.wxml-->
+<view class="container" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+  <!-- 调式选择 -->
+  <view class="key-section">
+    <view class="key-grid">
+      <view class="key-btn {{selectedKey === item ? 'active' : ''}}"
+            wx:for="{{keyList}}" wx:key="*this"
+            bindtap="selectKey" data-key="{{item}}">
+        {{item}}
+      </view>
+    </view>
+    <!-- 滑动提示 -->
+    <view class="swipe-hint">
+      <text>← 左右滑动切换调式 →</text>
+    </view>
+  </view>
+
+  <!-- 调式和弦列表 -->
+  <view class="chords-section">
+    <view class="section-header">
+      <text class="section-title">{{selectedKey}}大调 · 七个基本和弦</text>
+    </view>
+
+    <view class="chords-list">
+      <view class="chord-card {{selectedChordIndex === index ? 'expanded' : ''}}"
+            wx:for="{{keyChords}}" wx:key="degree"
+            bindtap="toggleChord" data-index="{{index}}">
+        <!-- 和弦基本信息 -->
+        <view class="chord-header">
+          <view class="chord-degree">{{item.degree}}</view>
+          <view class="chord-info">
+            <text class="chord-name">{{item.chordName}}</text>
+            <text class="chord-type">{{item.typeName}}</text>
+          </view>
+          <view class="chord-fret-preview" wx:if="{{item.guitarShape}}">
+            <text wx:for="{{item.guitarShape.frets}}" wx:key="index" wx:for-item="fret" class="fret-num">{{fret === -1 ? '×' : (fret === 0 ? '○' : fret)}}</text>
+          </view>
+          <view class="no-shape-hint" wx:else>
+            <text>-</text>
+          </view>
+        </view>
+
+        <!-- 展开的指法图 -->
+        <view class="chord-detail" wx:if="{{selectedChordIndex === index && item.guitarShape}}">
+          <view class="guitar-diagram">
+            <!-- 琴枕 -->
+            <view class="nut" wx:if="{{!item.guitarShape.barres.length || item.guitarShape.barres[0].fret > 1}}"></view>
+            <view class="fret-number-left" wx:if="{{item.guitarShape.barres.length && item.guitarShape.barres[0].fret > 1}}">
+              {{item.guitarShape.barres[0].fret}}
+            </view>
+
+            <!-- 指板 -->
+            <view class="fretboard">
+              <!-- 弦 -->
+              <view class="strings">
+                <view class="string" wx:for="{{6}}" wx:key="*this"></view>
+              </view>
+
+              <!-- 品柱 -->
+              <view class="frets">
+                <view class="fret" wx:for="{{5}}" wx:key="*this"></view>
+              </view>
+
+              <!-- 横按标记 -->
+              <view class="barre" wx:for="{{item.guitarShape.barres}}" wx:key="fret"
+                    style="top: {{(item.from - 1) * 16.66}}%; height: {{(item.to - item.from + 1) * 16.66}}%; left: {{(item.fret - (item.guitarShape.barres[0].fret || 1)) * 20 + 10}}%;">
+              </view>
+
+              <!-- 按弦点 -->
+              <view class="finger-dots">
+                <block wx:for="{{item.guitarShape.frets}}" wx:key="index" wx:for-index="stringIdx" wx:for-item="fretNum">
+                  <!-- 不弹标记 -->
+                  <view class="mute-mark" wx:if="{{fretNum === -1}}"
+                        style="top: {{stringIdx * 16.66 + 8.33}}%;">×</view>
+                  <!-- 空弦标记 -->
+                  <view class="open-mark" wx:if="{{fretNum === 0}}"
+                        style="top: {{stringIdx * 16.66 + 8.33}}%;">○</view>
+                  <!-- 按弦点 -->
+                  <view class="dot" wx:if="{{fretNum > 0}}"
+                        style="top: {{stringIdx * 16.66 + 8.33}}%; left: {{(fretNum - (item.guitarShape.barres[0].fret || 1) + 0.5) * 20 + 10}}%;">
+                    <text class="finger-num" wx:if="{{item.guitarShape.fingers[stringIdx] > 0}}">{{item.guitarShape.fingers[stringIdx]}}</text>
+                  </view>
+                </block>
+              </view>
+            </view>
+
+            <!-- 弦名标签 -->
+            <view class="string-labels">
+              <text wx:for="{{guitarTuning}}" wx:key="string">{{item.note}}</text>
+            </view>
+          </view>
+
+          <!-- 播放按钮 -->
+          <view class="play-btn {{isPlaying ? 'playing' : ''}}" catchtap="playChord" data-index="{{index}}">
+            <text class="play-icon">{{isPlaying ? '♪' : '▶'}}</text>
+            <text>{{isPlaying ? '播放中' : '试听'}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 调式说明 -->
+  <view class="info-section">
+    <view class="info-title">和弦级数说明</view>
+    <view class="info-content">
+      <view class="info-row">
+        <text class="degree-label">I · IV · V</text>
+        <text class="degree-desc">大三和弦（主、下属、属）</text>
+      </view>
+      <view class="info-row">
+        <text class="degree-label">ii · iii · vi</text>
+        <text class="degree-desc">小三和弦</text>
+      </view>
+      <view class="info-row">
+        <text class="degree-label">vii°</text>
+        <text class="degree-desc">减三和弦（导和弦）</text>
+      </view>
+    </view>
+  </view>
+</view>

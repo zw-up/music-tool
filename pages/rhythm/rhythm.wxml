@@ -1,96 +1,331 @@
 <!--pages/rhythm/rhythm.wxml-->
 <view class="container">
-  <!-- 顶部标题栏 -->
-  <view class="header">
-    <view class="header-left" bindtap="goBack">
-      <text class="back-icon">←</text>
-    </view>
-    <view class="header-title">节奏练习</view>
-    <view class="header-right">
-      <view class="reset-btn" bindtap="resetStats">重置</view>
-    </view>
-  </view>
-
   <!-- BPM 控制 -->
-  <view class="bpm-control">
-    <view class="bpm-btn" bindtap="adjustBpm" data-action="decrease">-</view>
-    <view class="bpm-display">
-      <text class="bpm-value">{{bpm}}</text>
-      <text class="bpm-label">BPM</text>
-    </view>
-    <view class="bpm-btn" bindtap="adjustBpm" data-action="increase">+</view>
-  </view>
-
-  <!-- 当前节奏显示 -->
-  <view class="rhythm-display" wx:if="{{currentPattern || currentExercise}}">
-    <view class="rhythm-name">{{currentPattern.name || currentExercise.name}}</view>
-    <view class="rhythm-pattern">{{currentPattern.display || currentExercise.description}}</view>
-    <view class="beat-indicator">
-      <view
-        class="beat-dot {{currentBeat === index ? 'active' : ''}}"
-        wx:for="{{currentPattern.beats || currentExercise.pattern}}"
-        wx:key="index"
-        wx:if="{{item > 0}}"
-      ></view>
+  <view class="bpm-section">
+    <view class="bpm-control">
+      <view class="bpm-btn large" bindtap="adjustBpm" data-action="decrease">-5</view>
+      <view class="bpm-btn small" bindtap="fineTuneBpm" data-action="decrease">-1</view>
+      <view class="bpm-display">
+        <text class="bpm-value">{{bpm}}</text>
+        <text class="bpm-label">BPM</text>
+      </view>
+      <view class="bpm-btn small" bindtap="fineTuneBpm" data-action="increase">+1</view>
+      <view class="bpm-btn large" bindtap="adjustBpm" data-action="increase">+5</view>
     </view>
   </view>
 
-  <!-- 播放控制 -->
-  <view class="play-control">
-    <view class="play-btn {{isPlaying ? 'playing' : ''}}" bindtap="playRhythm">
-      <text>{{isPlaying ? '停止' : '播放'}}</text>
+  <!-- 节奏序列展示区 -->
+  <view class="sequence-section">
+    <view class="sequence-header">
+      <text class="sequence-title">节奏序列</text>
+      <text class="sequence-beats" wx:if="{{totalBeats > 0}}">（共{{totalBeats}}拍）</text>
+      <view class="sequence-actions">
+        <view class="favorite-btn {{showFavoritePanel ? 'active' : ''}}" bindtap="toggleFavoritePanel" wx:if="{{favoriteRecords.length > 0}}">
+          <text>收藏夹</text>
+        </view>
+        <view class="save-btn" bindtap="saveToFavorites" wx:if="{{rhythmSequence.length > 0}}">
+          <text>+ 收藏当前</text>
+        </view>
+        <view class="loop-btn {{loopEnabled ? 'active' : ''}}" bindtap="toggleLoop">
+          <text>循环</text>
+        </view>
+        <view class="clear-btn" bindtap="clearSequence" wx:if="{{rhythmSequence.length > 0}}">
+          <text>清空</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 收藏面板 -->
+    <view class="history-panel" wx:if="{{showFavoritePanel}}">
+      <view class="history-title">我的收藏（{{favoriteRecords.length}}）</view>
+      <scroll-view scroll-y class="favorite-scroll">
+        <view class="history-list">
+          <view class="history-item" wx:for="{{favoriteRecords}}" wx:key="id">
+            <view class="history-item-main" bindtap="loadFavoriteRecord" data-id="{{item.id}}">
+              <view class="history-item-symbols">{{item.summary}}</view>
+              <view class="history-item-info">
+                <text class="history-item-count">{{item.count}}个节奏型 · {{item.totalBeats}}拍 · {{item.bpm}}BPM</text>
+                <text class="history-item-time">{{item.createTime}}</text>
+              </view>
+            </view>
+            <view class="history-item-delete" catchtap="deleteFavoriteRecord" data-id="{{item.id}}">×</view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view class="sequence-container">
+      <!-- 空状态 -->
+      <view class="sequence-empty" wx:if="{{rhythmSequence.length === 0}}">
+        <text>点击下方节奏型添加到序列</text>
+      </view>
+
+      <!-- 有内容时 -->
+      <block wx:else>
+        <!-- 折叠状态：紧凑符号流 -->
+        <view class="sequence-collapsed" wx:if="{{!sequenceExpanded}}">
+          <view class="sequence-chips">
+            <block wx:for="{{rhythmSequence}}" wx:key="index">
+              <block wx:for="{{patterns}}" wx:for-item="p" wx:for-index="pi" wx:key="id">
+                <view wx:if="{{p.id === item}}" class="seq-chip {{currentBeatIndex === index ? 'active' : ''}}">
+                  <text class="chip-index">{{index + 1}}</text>
+                  <text class="chip-symbol">{{p.symbol}}</text>
+                </view>
+              </block>
+            </block>
+          </view>
+          <view class="sequence-summary">
+            <text class="summary-count">共 {{rhythmSequence.length}} 个</text>
+            <view class="expand-btn" bindtap="toggleSequenceExpand">
+              <text>展开编辑</text>
+              <text class="expand-arrow">▼</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 展开状态：完整网格 -->
+        <view class="sequence-expanded" wx:else>
+          <view class="collapse-bar" bindtap="toggleSequenceExpand">
+            <text>收起</text>
+            <text class="expand-arrow up">▲</text>
+          </view>
+          <view class="sequence-grid">
+            <block wx:for="{{rhythmSequence}}" wx:key="index">
+              <view class="sequence-item {{currentBeatIndex === index ? 'active' : ''}}" bindtap="removePattern" data-index="{{index}}">
+                <view class="seq-index">{{index + 1}}</view>
+                <block wx:for="{{patterns}}" wx:for-item="p" wx:for-index="pi" wx:key="id">
+                  <block wx:if="{{p.id === item}}">
+                    <text class="seq-symbol">{{p.symbol}}</text>
+                    <text class="seq-name">{{p.name}}</text>
+                  </block>
+                </block>
+                <view class="seq-remove">×</view>
+              </view>
+            </block>
+          </view>
+        </view>
+      </block>
     </view>
   </view>
 
-  <!-- 基础节奏型 -->
+  <!-- 主播放按钮 -->
+  <view class="play-section">
+    <view class="play-btn {{isPlaying ? 'playing' : ''}}" bindtap="togglePlay">
+      <view class="play-icon">{{isPlaying ? '■' : '▶'}}</view>
+    </view>
+  </view>
+
+  <!-- 节奏型选择区 -->
   <view class="section">
-    <view class="section-title">基础节奏型</view>
+    <view class="section-header">
+      <view class="section-title-wrapper">
+        <view class="section-title">点击添加节奏型<text class="section-title-hint">（以四分音符为一拍训练）</text></view>
+        <view class="help-icon small" catchtap="showRhythmHelpModal">?</view>
+      </view>
+    </view>
     <view class="pattern-grid">
       <view
-        class="pattern-card {{currentPattern === item ? 'active' : ''}}"
+        class="pattern-card"
         wx:for="{{patterns}}"
-        wx:key="name"
-        bindtap="selectPattern"
+        wx:key="id"
+        bindtap="addPattern"
         data-index="{{index}}"
       >
-        <view class="pattern-name">{{item.name}}</view>
-        <view class="pattern-display">{{item.display}}</view>
-        <view class="pattern-difficulty">
-          <text class="star" wx:for="{{item.difficulty}}" wx:key="*this">★</text>
+        <text class="pattern-symbol">{{item.symbol}}</text>
+        <view class="pattern-info">
+          <view class="pattern-name-row">
+            <text class="pattern-name">{{item.name}}</text>
+            <text class="pattern-beat-badge" wx:if="{{item.beats === 2}}">2拍</text>
+          </view>
+          <text class="pattern-desc">{{item.description}}</text>
         </view>
       </view>
     </view>
   </view>
 
-  <!-- 实用练习 -->
-  <view class="section">
-    <view class="section-title">实用练习</view>
-    <view class="exercise-list">
-      <view
-        class="exercise-card {{currentExercise === item ? 'active' : ''}}"
-        wx:for="{{exercises}}"
-        wx:key="name"
-        bindtap="selectExercise"
-        data-index="{{index}}"
-      >
-        <view class="exercise-info">
-          <view class="exercise-name">{{item.name}}</view>
-          <view class="exercise-desc">{{item.description}}</view>
+  <!-- 最近练习区域 -->
+  <view class="recent-section" wx:if="{{recentRecords.length > 0}}">
+    <view class="recent-title">最近练习（{{recentRecords.length}}）</view>
+    <scroll-view scroll-x class="recent-scroll">
+      <view class="recent-list">
+        <view class="recent-item" wx:for="{{recentRecords}}" wx:key="id">
+          <view class="recent-item-main" bindtap="loadRecentRecord" data-id="{{item.id}}">
+            <view class="recent-item-symbols">{{item.summary}}</view>
+            <view class="recent-item-info">{{item.totalBeats}}拍 · {{item.bpm}}BPM</view>
+          </view>
+          <view class="recent-item-delete" catchtap="deleteRecentRecord" data-id="{{item.id}}">×</view>
         </view>
-        <view class="exercise-bpm">{{item.bpm}} BPM</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 音量控制 -->
+  <view class="settings-section">
+    <view class="setting-item">
+      <text class="setting-label">音量</text>
+      <slider
+        class="volume-slider"
+        value="{{volume * 100}}"
+        min="0"
+        max="100"
+        block-size="20"
+        activeColor="#f093fb"
+        bindchange="onVolumeChange"
+      />
+    </view>
+  </view>
+
+  <!-- 节奏型帮助弹窗 -->
+  <view class="help-modal" wx:if="{{showRhythmHelp}}" bindtap="closeRhythmHelp">
+    <view class="help-content rhythm-help" catchtap="">
+      <view class="help-header">
+        <text class="help-title">节奏型说明</text>
+        <view class="help-close" bindtap="closeRhythmHelp">×</view>
+      </view>
+      <view class="help-body">
+        <!-- 一拍单位 -->
+        <view class="help-category">
+          <view class="category-header">
+            <view class="category-badge one-beat">1拍</view>
+            <text class="category-title">一拍为单位的节奏型</text>
+          </view>
+          <view class="rhythm-examples">
+            <view class="rhythm-example">
+              <text class="example-symbol">♩</text>
+              <view class="example-info">
+                <text class="example-name">四分音符</text>
+                <text class="example-desc">一拍一个音 (ta) - 强</text>
+              </view>
+            </view>
+            <view class="rhythm-example">
+              <text class="example-symbol">♫</text>
+              <view class="example-info">
+                <text class="example-name">二八</text>
+                <text class="example-desc">一拍两个音 (ti-ti) - 强弱</text>
+              </view>
+            </view>
+            <view class="rhythm-example">
+              <text class="example-symbol">♬♬</text>
+              <view class="example-info">
+                <text class="example-name">四十六</text>
+                <text class="example-desc">一拍四个音 (tika-tika) - 强弱弱弱</text>
+              </view>
+            </view>
+            <view class="rhythm-example">
+              <text class="example-symbol">③</text>
+              <view class="example-info">
+                <text class="example-name">三连音</text>
+                <text class="example-desc">一拍三个音 (tri-o-la) - 强强强</text>
+              </view>
+            </view>
+          </view>
+        </view>
+        <!-- 混合节奏 -->
+        <view class="help-category">
+          <view class="category-header">
+            <view class="category-badge mix-beat">混合</view>
+            <text class="category-title">一拍内的混合节奏</text>
+          </view>
+          <view class="rhythm-examples">
+            <view class="rhythm-example">
+              <text class="example-symbol">♪♬</text>
+              <view class="example-info">
+                <text class="example-name">前八后十六</text>
+                <text class="example-desc">长-短-短 (ti-tika) - 强弱弱</text>
+              </view>
+            </view>
+            <view class="rhythm-example">
+              <text class="example-symbol">♬♪</text>
+              <view class="example-info">
+                <text class="example-name">前十六后八</text>
+                <text class="example-desc">短-短-长 (tika-ti) - 弱弱强</text>
+              </view>
+            </view>
+            <view class="rhythm-example">
+              <text class="example-symbol">♪.♬</text>
+              <view class="example-info">
+                <text class="example-name">小附点</text>
+                <text class="example-desc">长-短 (tim-ka) - 强弱</text>
+              </view>
+            </view>
+            <view class="rhythm-example">
+              <text class="example-symbol">♬♪♬</text>
+              <view class="example-info">
+                <text class="example-name">小切分</text>
+                <text class="example-desc">短-长-短 (tika-ti-tika) - 弱强弱</text>
+              </view>
+            </view>
+          </view>
+        </view>
+        <!-- 两拍单位 -->
+        <view class="help-category">
+          <view class="category-header">
+            <view class="category-badge two-beat">2拍</view>
+            <text class="category-title">两拍为单位的节奏型</text>
+          </view>
+          <view class="rhythm-examples">
+            <view class="rhythm-example">
+              <text class="example-symbol">♩.♪</text>
+              <view class="example-info">
+                <text class="example-name">大附点</text>
+                <text class="example-desc">长音1.5拍 + 短音0.5拍 (tam-ti) - 强弱</text>
+              </view>
+            </view>
+            <view class="rhythm-example">
+              <text class="example-symbol">♪♩♪</text>
+              <view class="example-info">
+                <text class="example-name">大切分</text>
+                <text class="example-desc">短0.5拍 + 长1拍 + 短0.5拍 (ti-tam-ti) - 弱强弱</text>
+              </view>
+            </view>
+          </view>
+          <view class="help-tip two-beat-tip">
+            <text class="tip-icon">*</text>
+            <text class="tip-text">这类节奏跨越两拍，练习时注意内心数"1-2, 1-2"来保持稳定</text>
+          </view>
+        </view>
       </view>
     </view>
   </view>
 
-  <!-- 统计信息 -->
-  <view class="stats-card">
-    <view class="stat-item">
-      <text class="stat-num">{{stats.total}}</text>
-      <text class="stat-label">练习次数</text>
+  <!-- 使用说明 -->
+  <view class="tips-section">
+    <view class="tips-title">使用说明</view>
+    <view class="tips-content">
+      <text>1. 点击下方节奏型卡片添加到序列</text>
+      <text>2. 点击序列中的节奏型可以移除</text>
+      <text>3. 设置好BPM后点击播放按钮开始练习</text>
+      <text>4. 开启"循环"可以持续播放</text>
     </view>
-    <view class="stat-item">
-      <text class="stat-num highlight">{{accuracy}}%</text>
-      <text class="stat-label">正确率</text>
+  </view>
+
+  <!-- 预览弹框 -->
+  <view class="preview-modal" wx:if="{{showPreviewModal}}" bindtap="closePreviewModal">
+    <view class="preview-content" catchtap="">
+      <view class="preview-header">
+        <text class="preview-title">节奏序列预览</text>
+        <view class="preview-close" bindtap="closePreviewModal">×</view>
+      </view>
+      <view class="preview-body">
+        <view class="preview-info">
+          <text class="preview-info-item">{{previewRecord.totalBeats}}拍</text>
+          <text class="preview-info-item">{{previewRecord.bpm}} BPM</text>
+          <text class="preview-info-item">{{previewPatterns.length}}个节奏型</text>
+        </view>
+        <scroll-view scroll-y class="preview-patterns-scroll">
+          <view class="preview-patterns">
+            <view class="preview-pattern-item" wx:for="{{previewPatterns}}" wx:key="index">
+              <text class="preview-pattern-index">{{index + 1}}</text>
+              <text class="preview-pattern-symbol">{{item.symbol}}</text>
+              <text class="preview-pattern-name">{{item.name}}</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+      <view class="preview-footer">
+        <view class="preview-btn cancel" bindtap="closePreviewModal">取消</view>
+        <view class="preview-btn confirm" bindtap="confirmLoadPreview">加载到训练序列</view>
+      </view>
     </view>
   </view>
 </view>

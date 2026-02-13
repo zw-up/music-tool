@@ -5,7 +5,8 @@ const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 
 // 调弦模式配置
 const TUNING_CONFIGS = {
   standard: {
-    label: '标准',
+    instrument: '吉他',
+    label: '标准调弦',
     strings: [
       { string: '1弦', note: 'E4', freq: 329.63 },
       { string: '2弦', note: 'B3', freq: 246.94 },
@@ -16,6 +17,7 @@ const TUNING_CONFIGS = {
     ]
   },
   dropD: {
+    instrument: '吉他',
     label: 'Drop D',
     strings: [
       { string: '1弦', note: 'E4', freq: 329.63 },
@@ -27,6 +29,7 @@ const TUNING_CONFIGS = {
     ]
   },
   halfStepDown: {
+    instrument: '吉他',
     label: '降半音',
     strings: [
       { string: '1弦', note: 'D#4', freq: 311.13 },
@@ -38,6 +41,7 @@ const TUNING_CONFIGS = {
     ]
   },
   openG: {
+    instrument: '吉他',
     label: 'Open G',
     strings: [
       { string: '1弦', note: 'D4', freq: 293.66 },
@@ -49,7 +53,8 @@ const TUNING_CONFIGS = {
     ]
   },
   ukulele: {
-    label: '尤克里里',
+    instrument: '尤克里里',
+    label: '标准调弦',
     strings: [
       { string: '1弦', note: 'A4', freq: 440.00 },
       { string: '2弦', note: 'E4', freq: 329.63 },
@@ -58,7 +63,8 @@ const TUNING_CONFIGS = {
     ]
   },
   bass: {
-    label: '贝斯',
+    instrument: '贝斯',
+    label: '标准调弦',
     strings: [
       { string: '1弦', note: 'G2', freq: 98.00 },
       { string: '2弦', note: 'D2', freq: 73.42 },
@@ -192,6 +198,7 @@ Page({
     currentTuning: TUNING_CONFIGS.standard,
     currentString: -1,
     stringStatus: {},
+    playingString: -1,  // 当前正在播放的弦
 
     // 检测结果
     detectedNote: '',
@@ -213,13 +220,62 @@ Page({
   },
 
   recorderManager: null,
+  _recorderInitialized: false,
+  audioContext: null,
 
   onLoad() {
     this.updateTuningConfig()
+    this._initRecorder()
+    this._initAudio()
   },
 
   onUnload() {
     this.stopListening()
+    this.stopReferenceSound()
+    this.recorderManager = null
+    this._recorderInitialized = false
+  },
+
+  // 初始化音频上下文
+  _initAudio() {
+    try {
+      this.audioContext = wx.createWebAudioContext()
+    } catch (e) {
+      console.error('音频初始化失败', e)
+    }
+  },
+
+  // 初始化录音管理器（只执行一次）
+  _initRecorder() {
+    if (this._recorderInitialized) return
+
+    this.recorderManager = wx.getRecorderManager()
+
+    this.recorderManager.onStart(() => {
+      // 录音真正启动后才设置状态
+      this.setData({ isListening: true })
+    })
+
+    this.recorderManager.onFrameRecorded((res) => {
+      if (this.data.isListening && res.frameBuffer) {
+        this.processAudioFrame(res.frameBuffer)
+      }
+    })
+
+    this.recorderManager.onError((err) => {
+      console.error('录音错误:', err)
+      // 只有在正在录音时才显示错误
+      if (this.data.isListening) {
+        this.setData({ isListening: false })
+        wx.showToast({ title: '录音出错', icon: 'none' })
+      }
+    })
+
+    this.recorderManager.onStop(() => {
+      // 录音正常停止，不做额外处理
+    })
+
+    this._recorderInitialized = true
   },
 
   // 返回
@@ -247,6 +303,13 @@ Page({
     })
   },
 
+  // 重置A4为440Hz
+  resetA4() {
+    this.setData({ a4Frequency: 440 }, () => {
+      this.updateTuningConfig()
+    })
+  },
+
   // 选择调弦模式
   selectTuningMode(e) {
     const mode = e.currentTarget.dataset.mode
@@ -263,10 +326,114 @@ Page({
     this.setData({ currentTuning, stringStatus: {} })
   },
 
-  // 选择目标弦
+  // 选择目标弦并播放参考音
   selectString(e) {
     const index = e.currentTarget.dataset.index
-    this.setData({ currentString: index })
+    const { currentTuning, playingString } = this.data
+
+    // 如果点击正在播放的弦，停止播放
+    if (playingString === index) {
+      this.stopReferenceSound()
+      this.setData({ currentString: index, playingString: -1 })
+      return
+    }
+
+    // 停止之前的播放
+    this.stopReferenceSound()
+
+    // 播放新选中弦的参考音
+    const stringInfo = currentTuning.strings[index]
+    this.setData({ currentString: index, playingString: index })
+    this.playReferenceSound(stringInfo.freq)
+  },
+
+  // 停止参考音
+  stopReferenceSound() {
+    if (this.referenceOscillators) {
+      this.referenceOscillators.forEach(osc => {
+        try {
+          osc.stop()
+        } catch (e) {}
+      })
+      this.referenceOscillators = null
+    }
+    if (this.referenceGain) {
+      try {
+        this.referenceGain.disconnect()
+      } catch (e) {}
+      this.referenceGain = null
+    }
+  },
+
+  // 播放参考音（持续播放直到用户停止）
+  playReferenceSound(frequency) {
+    if (!this.audioContext) {
+      this._initAudio()
+    }
+
+    if (!this.audioContext) {
+      wx.vibrateShort({ type: 'medium' })
+      return
+    }
+
+    try {
+      const ctx = this.audioContext
+      const now = ctx.currentTime
+
+      // 主增益
+      const masterGain = ctx.createGain()
+      masterGain.gain.setValueAtTime(0, now)
+      masterGain.gain.linearRampToValueAtTime(0.3, now + 0.1)
+      masterGain.connect(ctx.destination)
+      this.referenceGain = masterGain
+
+      this.referenceOscillators = []
+
+      // 基频
+      const osc1 = ctx.createOscillator()
+      osc1.type = 'sine'
+      osc1.frequency.setValueAtTime(frequency, now)
+      const gain1 = ctx.createGain()
+      gain1.gain.setValueAtTime(0.5, now)
+      osc1.connect(gain1)
+      gain1.connect(masterGain)
+      osc1.start(now)
+      this.referenceOscillators.push(osc1)
+
+      // 二次泛音
+      const osc2 = ctx.createOscillator()
+      osc2.type = 'sine'
+      osc2.frequency.setValueAtTime(frequency * 2, now)
+      const gain2 = ctx.createGain()
+      gain2.gain.setValueAtTime(0.2, now)
+      osc2.connect(gain2)
+      gain2.connect(masterGain)
+      osc2.start(now)
+      this.referenceOscillators.push(osc2)
+
+      // 三次泛音
+      const osc3 = ctx.createOscillator()
+      osc3.type = 'sine'
+      osc3.frequency.setValueAtTime(frequency * 3, now)
+      const gain3 = ctx.createGain()
+      gain3.gain.setValueAtTime(0.1, now)
+      osc3.connect(gain3)
+      gain3.connect(masterGain)
+      osc3.start(now)
+      this.referenceOscillators.push(osc3)
+
+      // 5秒后自动停止
+      setTimeout(() => {
+        if (this.data.playingString >= 0) {
+          this.stopReferenceSound()
+          this.setData({ playingString: -1 })
+        }
+      }, 5000)
+
+    } catch (e) {
+      console.error('播放参考音失败:', e)
+      wx.vibrateShort({ type: 'light' })
+    }
   },
 
   // 切换监听状态
@@ -283,43 +450,42 @@ Page({
     try {
       await wx.authorize({ scope: 'scope.record' })
 
-      this.recorderManager = wx.getRecorderManager()
+      // 确保录音管理器已初始化
+      if (!this._recorderInitialized) {
+        this._initRecorder()
+      }
 
-      this.recorderManager.onFrameRecorded((res) => {
-        if (res.frameBuffer) {
-          this.processAudioFrame(res.frameBuffer)
+      // 如果之前的录音还在，先停止
+      if (this.recorderManager) {
+        try {
+          this.recorderManager.stop()
+        } catch (e) {
+          // 忽略停止时的错误（可能本来就没在录音）
         }
-      })
+      }
 
-      this.recorderManager.onError((err) => {
-        console.error('录音错误:', err)
-        this.setData({ isListening: false })
-        wx.showToast({ title: '录音出错', icon: 'none' })
-      })
-
-      this.recorderManager.start({
-        duration: 600000,
-        sampleRate: 44100,
-        numberOfChannels: 1,
-        encodeBitRate: 128000,
-        format: 'pcm',
-        frameSize: 1
-      })
-
-      this.setData({ isListening: true })
+      // 延迟一下再启动，确保上一次录音已完全停止
+      setTimeout(() => {
+        this.recorderManager.start({
+          duration: 600000,
+          sampleRate: 44100,
+          numberOfChannels: 1,
+          encodeBitRate: 128000,
+          format: 'pcm',
+          frameSize: 1
+        })
+      }, 200)
 
     } catch (e) {
       console.error('启动监听失败:', e)
+      this.setData({ isListening: false })
       wx.showToast({ title: '请授权麦克风权限', icon: 'none' })
     }
   },
 
   // 停止监听
   stopListening() {
-    if (this.recorderManager) {
-      this.recorderManager.stop()
-    }
-
+    // 先设置状态，防止 onError 回调再显示错误
     this.setData({
       isListening: false,
       detectedNote: '',
@@ -330,6 +496,14 @@ Page({
       tuneStatus: '',
       volumeLevel: 0
     })
+
+    if (this.recorderManager) {
+      try {
+        this.recorderManager.stop()
+      } catch (e) {
+        // 忽略停止时的错误
+      }
+    }
   },
 
   // 处理音频帧
@@ -389,34 +563,24 @@ Page({
   checkStringMatch(noteInfo, detectedFreq) {
     const { currentTuning, currentString, stringStatus } = this.data
 
-    // 找到最接近的弦
-    let closestString = -1
-    let closestDiff = Infinity
+    // 如果用户没有选择弦，不做任何处理
+    if (currentString < 0) return
 
-    currentTuning.strings.forEach((s, index) => {
-      const diff = Math.abs(detectedFreq - s.freq)
-      // 在目标频率的10%范围内才算匹配
-      if (diff < s.freq * 0.1 && diff < closestDiff) {
-        closestDiff = diff
-        closestString = index
-      }
-    })
+    // 只检查用户选中的弦
+    const targetString = currentTuning.strings[currentString]
+    const targetFreq = targetString.freq
 
-    if (closestString >= 0) {
+    // 检测频率是否在目标弦的范围内（±15%）
+    const diff = Math.abs(detectedFreq - targetFreq)
+    if (diff < targetFreq * 0.15) {
       // 计算音分差
-      const targetFreq = currentTuning.strings[closestString].freq
       const cents = Math.round(1200 * Math.log2(detectedFreq / targetFreq))
 
       // 如果在±5音分内，标记为已调准
       if (Math.abs(cents) <= 5) {
         const newStatus = { ...stringStatus }
-        newStatus[closestString] = 'in-tune'
-        this.setData({
-          stringStatus: newStatus,
-          currentString: closestString
-        })
-      } else {
-        this.setData({ currentString: closestString })
+        newStatus[currentString] = 'in-tune'
+        this.setData({ stringStatus: newStatus })
       }
     }
   }

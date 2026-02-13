@@ -5,14 +5,17 @@
     "pages/rhythm/rhythm",
     "pages/metronome/metronome",
     "pages/staffreading/staffreading",
-    "pages/eartraining/eartraining",
     "pages/spectrum/spectrum",
-    "pages/tuner/tuner"
+    "pages/tuner/tuner",
+    "pages/interval/interval",
+    "pages/chord/chord",
+    "pages/drum/drum",
+    "pages/guitarfretboard/guitarfretboard"
   ],
   "window": {
     "backgroundTextStyle": "dark",
     "navigationBarBackgroundColor": "#1a1a2e",
-    "navigationBarTitleText": "胡大王音乐工具",
+    "navigationBarTitleText": "胡大王音乐工具集",
     "navigationBarTextStyle": "white"
   },
   "resizable": true,

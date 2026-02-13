@@ -1,12 +1,12 @@
 /* pages/tuner/tuner.wxss */
 
 page {
-  background: #1a1a2e;
+  background: linear-gradient(145deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
   min-height: 100vh;
 }
 
 .container {
-  padding: 20rpx;
+  padding: 24rpx;
   min-height: 100vh;
   box-sizing: border-box;
 }
@@ -15,44 +15,41 @@ page {
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16rpx;
+  justify-content: flex-end;
+  margin-bottom: 20rpx;
 }
 
-.back-btn, .settings-btn {
+.settings-btn {
   display: flex;
   align-items: center;
-  padding: 10rpx 20rpx;
-  background: rgba(255,255,255,0.1);
-  border-radius: 8rpx;
-  color: #fff;
+  padding: 12rpx 28rpx;
+  background: linear-gradient(135deg, rgba(102,126,234,0.3) 0%, rgba(118,75,162,0.3) 100%);
+  border: 1rpx solid rgba(102,126,234,0.4);
+  border-radius: 30rpx;
+  color: #a8b4ff;
   font-size: 24rpx;
+  backdrop-filter: blur(10px);
 }
 
-.back-icon {
-  margin-right: 8rpx;
-  font-size: 28rpx;
-}
-
-.title {
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #fff;
+.settings-btn:active {
+  background: linear-gradient(135deg, rgba(102,126,234,0.5) 0%, rgba(118,75,162,0.5) 100%);
 }
 
 /* 设置面板 */
 .settings-panel {
-  background: rgba(255,255,255,0.08);
-  border-radius: 12rpx;
-  padding: 20rpx;
-  margin-bottom: 16rpx;
+  background: rgba(255,255,255,0.06);
+  border: 1rpx solid rgba(255,255,255,0.1);
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  backdrop-filter: blur(20px);
 }
 
 .setting-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16rpx;
+  margin-bottom: 20rpx;
 }
 
 .setting-row:last-child {
@@ -61,7 +58,8 @@ page {
 
 .setting-label {
   font-size: 26rpx;
-  color: rgba(255,255,255,0.8);
+  color: rgba(255,255,255,0.85);
+  font-weight: 500;
 }
 
 .freq-adjust {
@@ -71,23 +69,44 @@ page {
 }
 
 .adjust-btn {
-  width: 56rpx;
-  height: 56rpx;
+  width: 60rpx;
+  height: 60rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255,255,255,0.15);
+  background: linear-gradient(135deg, rgba(67,233,123,0.2) 0%, rgba(56,249,215,0.2) 100%);
+  border: 1rpx solid rgba(67,233,123,0.3);
   border-radius: 50%;
-  color: #fff;
-  font-size: 32rpx;
+  color: #43e97b;
+  font-size: 36rpx;
+  font-weight: 300;
+}
+
+.adjust-btn:active {
+  background: linear-gradient(135deg, rgba(67,233,123,0.4) 0%, rgba(56,249,215,0.4) 100%);
+  transform: scale(0.95);
 }
 
 .freq-adjust .freq-value {
-  font-size: 28rpx;
+  font-size: 30rpx;
   color: #43e97b;
-  font-weight: bold;
-  min-width: 120rpx;
+  font-weight: 600;
+  min-width: 130rpx;
   text-align: center;
+}
+
+.reset-btn {
+  padding: 10rpx 24rpx;
+  background: rgba(255,255,255,0.08);
+  border: 1rpx solid rgba(255,255,255,0.15);
+  border-radius: 20rpx;
+  color: rgba(255,255,255,0.7);
+  font-size: 22rpx;
+  margin-left: 12rpx;
+}
+
+.reset-btn:active {
+  background: rgba(255,255,255,0.15);
 }
 
 .tuning-modes {
@@ -96,64 +115,106 @@ page {
 }
 
 .tuning-mode {
-  padding: 8rpx 20rpx;
-  background: rgba(255,255,255,0.1);
-  border-radius: 6rpx;
-  color: rgba(255,255,255,0.6);
+  padding: 10rpx 24rpx;
+  background: rgba(255,255,255,0.06);
+  border: 1rpx solid rgba(255,255,255,0.1);
+  border-radius: 20rpx;
+  color: rgba(255,255,255,0.5);
   font-size: 22rpx;
+  transition: all 0.3s;
 }
 
 .tuning-mode.active {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: transparent;
   color: #fff;
+  font-weight: 500;
 }
 
 /* 调弦显示 */
 .tuning-display {
-  background: rgba(255,255,255,0.05);
-  border-radius: 12rpx;
-  padding: 16rpx;
-  margin-bottom: 20rpx;
+  background: rgba(255,255,255,0.04);
+  border: 1rpx solid rgba(255,255,255,0.08);
+  border-radius: 24rpx;
+  padding: 20rpx;
+  margin-bottom: 24rpx;
+}
+
+.tuning-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.tuning-info {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.tuning-instrument {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #43e97b;
+  padding: 6rpx 20rpx;
+  background: rgba(67, 233, 123, 0.12);
+  border: 1rpx solid rgba(67, 233, 123, 0.25);
+  border-radius: 24rpx;
+}
+
+.tuning-mode-label {
+  font-size: 24rpx;
+  color: rgba(255,255,255,0.6);
+}
+
+.tuning-hint {
+  font-size: 20rpx;
+  color: rgba(255,255,255,0.35);
 }
 
 .tuning-strings {
   display: flex;
   justify-content: space-between;
+  gap: 8rpx;
 }
 
 .string-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 12rpx 8rpx;
-  border-radius: 8rpx;
-  min-width: 90rpx;
+  padding: 16rpx 10rpx;
+  border-radius: 16rpx;
+  flex: 1;
+  background: rgba(255,255,255,0.03);
+  border: 1rpx solid transparent;
   transition: all 0.3s;
 }
 
 .string-item.active {
-  background: rgba(102, 126, 234, 0.3);
-  border: 2rpx solid #667eea;
+  background: rgba(102, 126, 234, 0.2);
+  border-color: rgba(102, 126, 234, 0.5);
 }
 
 .string-item.in-tune {
-  background: rgba(67, 233, 123, 0.2);
+  background: rgba(67, 233, 123, 0.15);
+  border-color: rgba(67, 233, 123, 0.4);
 }
 
 .string-num {
   font-size: 20rpx;
-  color: rgba(255,255,255,0.5);
-  margin-bottom: 4rpx;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 6rpx;
 }
 
 .string-note {
-  font-size: 32rpx;
-  font-weight: bold;
+  font-size: 36rpx;
+  font-weight: 700;
   color: #fff;
 }
 
 .string-item.active .string-note {
-  color: #667eea;
+  color: #a8b4ff;
 }
 
 .string-item.in-tune .string-note {
@@ -162,16 +223,35 @@ page {
 
 .string-freq {
   font-size: 18rpx;
-  color: rgba(255,255,255,0.4);
+  color: rgba(255,255,255,0.35);
   margin-top: 4rpx;
+}
+
+.play-icon {
+  margin-top: 10rpx;
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.08);
+  border-radius: 50%;
+  font-size: 14rpx;
+  color: rgba(255,255,255,0.5);
+}
+
+.string-item.active .play-icon {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
 }
 
 /* 主调音区域 */
 .tuner-main {
-  background: linear-gradient(180deg, rgba(26, 26, 46, 0.8) 0%, rgba(40, 40, 70, 0.8) 100%);
-  border-radius: 20rpx;
-  padding: 30rpx 20rpx;
-  margin-bottom: 20rpx;
+  background: linear-gradient(180deg, rgba(30, 30, 60, 0.6) 0%, rgba(20, 20, 45, 0.8) 100%);
+  border: 1rpx solid rgba(255,255,255,0.08);
+  border-radius: 32rpx;
+  padding: 36rpx 24rpx;
+  margin-bottom: 24rpx;
 }
 
 /* 音符显示 */
@@ -179,48 +259,53 @@ page {
   display: flex;
   align-items: baseline;
   justify-content: center;
-  margin-bottom: 20rpx;
+  margin-bottom: 24rpx;
 }
 
 .detected-note {
-  font-size: 100rpx;
-  font-weight: bold;
+  font-size: 120rpx;
+  font-weight: 800;
   color: #fff;
-  text-shadow: 0 4rpx 20rpx rgba(0,0,0,0.3);
+  text-shadow: 0 4rpx 30rpx rgba(255,255,255,0.2);
   transition: color 0.3s;
+  letter-spacing: -4rpx;
 }
 
 .detected-note.flat {
   color: #4facfe;
+  text-shadow: 0 4rpx 30rpx rgba(79,172,254,0.4);
 }
 
 .detected-note.sharp {
   color: #ff6b6b;
+  text-shadow: 0 4rpx 30rpx rgba(255,107,107,0.4);
 }
 
 .detected-note.in-tune {
   color: #43e97b;
+  text-shadow: 0 4rpx 30rpx rgba(67,233,123,0.4);
 }
 
 .detected-octave {
-  font-size: 40rpx;
-  color: rgba(255,255,255,0.6);
+  font-size: 44rpx;
+  color: rgba(255,255,255,0.5);
   margin-left: 8rpx;
+  font-weight: 500;
 }
 
 /* 调音仪表盘 */
 .meter-container {
   position: relative;
-  height: 200rpx;
-  margin: 20rpx 0;
+  height: 180rpx;
+  margin: 24rpx 0;
 }
 
 /* 刻度 */
 .meter-scale {
   position: absolute;
   top: 0;
-  left: 10%;
-  right: 10%;
+  left: 8%;
+  right: 8%;
   height: 60rpx;
 }
 
@@ -233,28 +318,29 @@ page {
 }
 
 .mark-line {
-  width: 4rpx;
-  height: 24rpx;
-  background: rgba(255,255,255,0.3);
+  width: 3rpx;
+  height: 20rpx;
+  background: rgba(255,255,255,0.25);
   border-radius: 2rpx;
 }
 
 .mark-line.center {
-  height: 36rpx;
-  background: #43e97b;
-  width: 6rpx;
+  height: 32rpx;
+  background: linear-gradient(180deg, #43e97b 0%, #38f9d7 100%);
+  width: 5rpx;
+  box-shadow: 0 0 12rpx rgba(67,233,123,0.6);
 }
 
 .mark-label {
   font-size: 18rpx;
-  color: rgba(255,255,255,0.5);
-  margin-top: 6rpx;
+  color: rgba(255,255,255,0.4);
+  margin-top: 8rpx;
 }
 
 /* 指针 */
 .needle-container {
   position: absolute;
-  top: 70rpx;
+  top: 60rpx;
   left: 50%;
   transform: translateX(-50%);
   width: 200rpx;
@@ -265,26 +351,26 @@ page {
   position: absolute;
   bottom: 0;
   left: 50%;
-  width: 6rpx;
-  height: 90rpx;
-  background: linear-gradient(180deg, #ff6b6b 0%, #fff 100%);
+  width: 5rpx;
+  height: 80rpx;
+  background: linear-gradient(180deg, #ff6b6b 0%, #fff 80%, rgba(255,255,255,0.3) 100%);
   border-radius: 3rpx;
   transform-origin: bottom center;
   transform: rotate(0deg);
-  transition: transform 0.15s ease-out;
-  box-shadow: 0 0 10rpx rgba(255,107,107,0.5);
+  transition: transform 0.12s ease-out;
+  box-shadow: 0 0 15rpx rgba(255,107,107,0.6);
 }
 
 .needle-center {
   position: absolute;
-  bottom: -10rpx;
+  bottom: -12rpx;
   left: 50%;
   transform: translateX(-50%);
-  width: 24rpx;
-  height: 24rpx;
-  background: radial-gradient(circle, #fff 0%, #ccc 100%);
+  width: 28rpx;
+  height: 28rpx;
+  background: radial-gradient(circle, #fff 0%, #ddd 60%, #aaa 100%);
   border-radius: 50%;
-  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.3);
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.4);
 }
 
 /* 状态指示灯 */
@@ -294,42 +380,46 @@ page {
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  gap: 40rpx;
+  gap: 50rpx;
 }
 
 .light {
-  width: 24rpx;
-  height: 24rpx;
+  width: 20rpx;
+  height: 20rpx;
   border-radius: 50%;
-  background: rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.08);
+  border: 2rpx solid rgba(255,255,255,0.1);
   transition: all 0.3s;
 }
 
 .light.flat {
-  background: rgba(79, 172, 254, 0.2);
+  border-color: rgba(79, 172, 254, 0.3);
 }
 
 .light.flat.active {
   background: #4facfe;
-  box-shadow: 0 0 20rpx #4facfe;
+  border-color: #4facfe;
+  box-shadow: 0 0 24rpx #4facfe, inset 0 0 8rpx rgba(255,255,255,0.3);
 }
 
 .light.in-tune {
-  background: rgba(67, 233, 123, 0.2);
+  border-color: rgba(67, 233, 123, 0.3);
 }
 
 .light.in-tune.active {
   background: #43e97b;
-  box-shadow: 0 0 20rpx #43e97b;
+  border-color: #43e97b;
+  box-shadow: 0 0 24rpx #43e97b, inset 0 0 8rpx rgba(255,255,255,0.3);
 }
 
 .light.sharp {
-  background: rgba(255, 107, 107, 0.2);
+  border-color: rgba(255, 107, 107, 0.3);
 }
 
 .light.sharp.active {
   background: #ff6b6b;
-  box-shadow: 0 0 20rpx #ff6b6b;
+  border-color: #ff6b6b;
+  box-shadow: 0 0 24rpx #ff6b6b, inset 0 0 8rpx rgba(255,255,255,0.3);
 }
 
 /* 偏差显示 */
@@ -337,14 +427,14 @@ page {
   display: flex;
   align-items: baseline;
   justify-content: center;
-  margin: 16rpx 0;
+  margin: 20rpx 0;
 }
 
 .cents-value {
-  font-size: 48rpx;
-  font-weight: bold;
+  font-size: 52rpx;
+  font-weight: 700;
   color: #fff;
-  font-family: 'Courier New', monospace;
+  font-family: 'SF Mono', 'Courier New', monospace;
 }
 
 .cents-value.flat {
@@ -360,8 +450,8 @@ page {
 }
 
 .cents-unit {
-  font-size: 24rpx;
-  color: rgba(255,255,255,0.5);
+  font-size: 22rpx;
+  color: rgba(255,255,255,0.4);
   margin-left: 8rpx;
 }
 
@@ -371,42 +461,46 @@ page {
   align-items: center;
   justify-content: center;
   gap: 12rpx;
-  margin-bottom: 16rpx;
+  margin-bottom: 20rpx;
 }
 
 .freq-label {
   font-size: 24rpx;
-  color: rgba(255,255,255,0.5);
+  color: rgba(255,255,255,0.4);
 }
 
 .frequency-display .freq-value {
   font-size: 28rpx;
   color: #ffd93d;
-  font-weight: bold;
+  font-weight: 600;
 }
 
 /* 调音提示 */
 .tune-hint {
   text-align: center;
-  font-size: 28rpx;
-  padding: 12rpx 24rpx;
-  border-radius: 20rpx;
-  background: rgba(255,255,255,0.05);
-  color: rgba(255,255,255,0.6);
+  font-size: 26rpx;
+  padding: 14rpx 28rpx;
+  border-radius: 30rpx;
+  background: rgba(255,255,255,0.04);
+  border: 1rpx solid rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.5);
 }
 
 .tune-hint.flat {
-  background: rgba(79, 172, 254, 0.15);
+  background: rgba(79, 172, 254, 0.12);
+  border-color: rgba(79, 172, 254, 0.3);
   color: #4facfe;
 }
 
 .tune-hint.sharp {
-  background: rgba(255, 107, 107, 0.15);
+  background: rgba(255, 107, 107, 0.12);
+  border-color: rgba(255, 107, 107, 0.3);
   color: #ff6b6b;
 }
 
 .tune-hint.in-tune {
-  background: rgba(67, 233, 123, 0.15);
+  background: rgba(67, 233, 123, 0.12);
+  border-color: rgba(67, 233, 123, 0.3);
   color: #43e97b;
 }
 
@@ -414,20 +508,23 @@ page {
 .control-section {
   display: flex;
   justify-content: center;
-  margin: 24rpx 0;
+  margin: 32rpx 0;
 }
 
 .control-btn {
   border-radius: 50%;
-  padding: 8rpx;
+  padding: 6rpx;
+  background: rgba(255,255,255,0.05);
 }
 
 .control-btn.start .btn-inner {
   background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  box-shadow: 0 8rpx 30rpx rgba(67,233,123,0.4);
 }
 
 .control-btn.listening .btn-inner {
   background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+  box-shadow: 0 8rpx 30rpx rgba(255,107,107,0.4);
   animation: pulse 1.5s infinite;
 }
 
@@ -436,25 +533,31 @@ page {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 140rpx;
-  height: 140rpx;
+  width: 160rpx;
+  height: 160rpx;
   border-radius: 50%;
   color: #fff;
 }
 
 @keyframes pulse {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.4); }
-  50% { transform: scale(1.05); box-shadow: 0 0 0 20rpx rgba(255, 107, 107, 0); }
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 8rpx 30rpx rgba(255, 107, 107, 0.4);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 8rpx 40rpx rgba(255, 107, 107, 0.6), 0 0 0 10rpx rgba(255, 107, 107, 0.1);
+  }
 }
 
 .btn-icon {
-  font-size: 36rpx;
-  margin-bottom: 4rpx;
+  font-size: 40rpx;
+  margin-bottom: 6rpx;
 }
 
 .btn-text {
   font-size: 20rpx;
-  font-weight: bold;
+  font-weight: 600;
 }
 
 /* 音量指示 */
@@ -462,10 +565,11 @@ page {
   display: flex;
   align-items: center;
   gap: 16rpx;
-  padding: 16rpx 20rpx;
-  background: rgba(255,255,255,0.05);
-  border-radius: 8rpx;
-  margin-bottom: 16rpx;
+  padding: 16rpx 24rpx;
+  background: rgba(255,255,255,0.04);
+  border: 1rpx solid rgba(255,255,255,0.08);
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
 }
 
 .volume-label {
@@ -476,36 +580,38 @@ page {
 
 .volume-bar {
   flex: 1;
-  height: 12rpx;
-  background: rgba(255,255,255,0.1);
-  border-radius: 6rpx;
+  height: 10rpx;
+  background: rgba(255,255,255,0.08);
+  border-radius: 5rpx;
   overflow: hidden;
 }
 
 .volume-fill {
   height: 100%;
-  background: linear-gradient(90deg, #43e97b 0%, #ffd93d 50%, #ff6b6b 100%);
-  border-radius: 6rpx;
+  background: linear-gradient(90deg, #43e97b 0%, #ffd93d 60%, #ff6b6b 100%);
+  border-radius: 5rpx;
   transition: width 0.1s;
 }
 
 /* 使用说明 */
 .tips {
-  background: rgba(255,255,255,0.05);
-  border-radius: 12rpx;
-  padding: 16rpx;
+  background: rgba(255,255,255,0.03);
+  border: 1rpx solid rgba(255,255,255,0.06);
+  border-radius: 20rpx;
+  padding: 20rpx;
 }
 
 .tip-title {
   display: block;
   font-size: 22rpx;
-  color: rgba(255,255,255,0.7);
-  margin-bottom: 10rpx;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 12rpx;
+  font-weight: 500;
 }
 
 .tip-item {
   display: block;
   font-size: 20rpx;
-  color: rgba(255,255,255,0.5);
-  line-height: 1.8;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.9;
 }

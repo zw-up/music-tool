@@ -72,6 +72,8 @@ function getNoteInfo(stringNum, fret) {
     midi,
     noteName,
     noteNameSimple,
+    baseNoteName: noteName.replace('♯', '').replace('#', ''), // 不含升降号的音名
+    hasSharp: isSharp,  // 是否有升号
     jianpuNum,
     jianpuSharp: isSharp,
     jianpuDots,
@@ -131,6 +133,7 @@ Page({
     isCorrect: false,
     correctAnswer: '',
     showNotes: false,
+    displayMode: 'none',      // 显示模式：'none' 隐藏, 'letter' 音名, 'jianpu' 简谱
     stats: { total: 0, correct: 0 },
     accuracy: 0,
     revealedNotes: [],
@@ -144,7 +147,23 @@ Page({
     revealedMap: {},          // 显示音符的位置 map
     noteClassMap: {},         // CSS 类 map
     // 时间记录
-    answerTime: 0             // 本次答题用时（秒）
+    answerTime: 0,            // 本次答题用时（秒）
+    // 面板折叠
+    panelCollapsed: false,    // 左侧面板是否折叠
+    showModePanel: true,      // 训练模式面板是否展开
+    // 收藏和历史记录
+    favorites: [],            // 收藏列表
+    historyRecords: [],       // 历史记录
+    showFavoritePanel: false, // 是否显示收藏面板
+    showHistoryPanel: false,  // 是否显示历史面板
+    // 点击显示音符信息
+    showNoteTooltip: false,   // 是否显示音符提示
+    tappedNoteInfo: null,     // 点击的音符信息
+    tooltipLeft: 50,          // 提示框水平位置
+    tooltipTop: 50,           // 提示框垂直位置
+    tappedDotLeft: 50,        // 点击红点水平位置
+    tappedDotTop: 50,         // 点击红点垂直位置
+    statsCollapsed: true      // 数据统计是否折叠，默认折叠
   },
 
   onLoad(options) {
@@ -155,12 +174,16 @@ Page({
     }
 
     const stats = wx.getStorageSync('fretboardStats') || { total: 0, correct: 0 }
+    const favorites = wx.getStorageSync('fretboardFavorites') || []
+    const historyRecords = wx.getStorageSync('fretboardHistory') || []
     let showNotes = options.showNotes === 'true'
 
     this.setData({
       strings,
       fretNumbers,
       stats,
+      favorites,
+      historyRecords,
       showNotes,
       accuracy: stats.total > 0 ? Math.round(stats.correct / stats.total * 100) : 0
     })
@@ -243,18 +266,45 @@ Page({
   // 切换音名模式
   switchNoteMode(e) {
     const noteMode = e.currentTarget.dataset.notemode
-    this.setData({
-      noteMode,
-      selectedNote: null,
-      testNote: null,
-      answered: false,
-      revealedNotes: [],
-      answerOptions: []
-    })
+    const updates = { noteMode }
+
+    // 如果当前正在显示音符，同步更新显示模式
+    if (this.data.displayMode !== 'none') {
+      updates.displayMode = noteMode
+    }
+
+    // 如果正在答题中，只切换显示模式，不重置题目
+    if (this.data.testNote && !this.data.answered) {
+      this.setData(updates)
+    } else {
+      this.setData({
+        ...updates,
+        selectedNote: null,
+        testNote: null,
+        answered: false,
+        revealedNotes: [],
+        answerOptions: [],
+        allCorrectPositions: [],
+        foundPositions: [],
+        totalPositions: 0,
+        wrongPosition: null,
+        revealedMap: {},
+        noteClassMap: {}
+      })
+    }
   },
 
   // 点击品位 - 发音并检查答案
   onFretTap(e) {
+    // 如果有弹窗打开，先关闭弹窗
+    if (this.data.showFavoritePanel || this.data.showHistoryPanel) {
+      this.setData({
+        showFavoritePanel: false,
+        showHistoryPanel: false
+      })
+      return
+    }
+
     console.log('品位点击事件触发', e.currentTarget.dataset)
     const { string, fret } = e.currentTarget.dataset
     const stringNum = parseInt(string)
@@ -267,6 +317,12 @@ Page({
 
     // 播放声音
     this.playGuitarNote(noteInfo.frequency)
+
+    // 如果没有开始训练，显示音符信息
+    if (!this.data.testNote) {
+      this.showTappedNoteInfo(noteInfo)
+      return
+    }
 
     // 检查答案（如果有测试题且未完成）
     if (this.data.testNote && !this.data.answered) {
@@ -522,6 +578,26 @@ Page({
     this.generateTestNote()
   },
 
+  // 退出训练模式
+  exitTraining() {
+    this.setData({
+      selectedNote: null,
+      testNote: null,
+      answered: false,
+      isCorrect: false,
+      revealedNotes: [],
+      showCorrectAnswer: false,
+      allCorrectPositions: [],
+      foundPositions: [],
+      totalPositions: 0,
+      wrongPosition: null,
+      revealedMap: {},
+      noteClassMap: {},
+      answerTime: 0
+    })
+    wx.showToast({ title: '已退出训练', icon: 'none', duration: 1000 })
+  },
+
   // 重试当前题目
   retryQuestion() {
     // 保留已找到的位置，清除错误状态
@@ -638,6 +714,9 @@ Page({
       noteClassMap: {}
     })
 
+    // 保存到历史记录
+    this.saveToHistory(note)
+
     setTimeout(() => {
       this.playGuitarNote(note.frequency)
     }, 300)
@@ -700,6 +779,38 @@ Page({
     this.setData({ showNotes: !this.data.showNotes })
   },
 
+  // 切换左侧面板折叠状态
+  togglePanelCollapse() {
+    this.setData({ panelCollapsed: !this.data.panelCollapsed })
+  },
+
+  // 切换训练模式面板
+  toggleModePanel() {
+    this.setData({ showModePanel: !this.data.showModePanel })
+  },
+
+  // 切换数据统计折叠状态
+  toggleStatsCollapse() {
+    this.setData({ statsCollapsed: !this.data.statsCollapsed })
+  },
+
+  // 设置显示模式
+  setDisplayMode(e) {
+    const mode = e.currentTarget.dataset.mode
+    this.setData({ displayMode: mode })
+  },
+
+  // 切换显示/隐藏
+  toggleDisplay() {
+    if (this.data.displayMode === 'none') {
+      // 从隐藏切换到显示，使用当前noteMode
+      this.setData({ displayMode: this.data.noteMode })
+    } else {
+      // 从显示切换到隐藏
+      this.setData({ displayMode: 'none' })
+    }
+  },
+
   // 重置统计
   resetStats() {
     wx.showModal({
@@ -750,5 +861,266 @@ Page({
   // 返回首页
   goBack() {
     wx.reLaunch({ url: '/pages/index/index' })
+  },
+
+  // 显示点击的音符信息
+  showTappedNoteInfo(noteInfo) {
+    // 如果已经显示，且是同一个音，则隐藏
+    if (this.data.showNoteTooltip && this.data.tappedNoteInfo &&
+        this.data.tappedNoteInfo.midi === noteInfo.midi &&
+        this.data.tappedNoteInfo.stringNum === noteInfo.stringNum) {
+      this.setData({ showNoteTooltip: false, tappedNoteInfo: null })
+      return
+    }
+
+    // 计算位置（相对于指板）
+    // 水平位置：弦号区域约占5%，剩余95%是品位区域
+    const fretAreaStart = 5 // 弦号标签占的百分比
+    const fretPercent = fretAreaStart + (noteInfo.fret + 0.5) / 14 * (100 - fretAreaStart)
+
+    // 垂直位置：品位标记约占10%，弦区域约占80%，底部标记约占10%
+    const stringsAreaStart = 12 // 顶部品位标记占的百分比
+    const stringsAreaHeight = 78 // 弦区域占的百分比
+    const stringPercent = stringsAreaStart + (noteInfo.stringNum - 0.5) / 6 * stringsAreaHeight
+
+    // 红点位置
+    const tappedDotLeft = fretPercent
+    const tappedDotTop = stringPercent
+
+    // 提示框位置（在红点上方，稍微偏移）
+    let tooltipLeft = fretPercent
+    let tooltipTop = stringPercent - 10
+
+    // 边界处理
+    if (tooltipLeft < 8) tooltipLeft = 8
+    if (tooltipLeft > 92) tooltipLeft = 92
+    if (tooltipTop < stringsAreaStart) tooltipTop = stringPercent + 10
+    if (tooltipTop > 90) tooltipTop = 85
+
+    this.setData({
+      showNoteTooltip: true,
+      tappedNoteInfo: noteInfo,
+      tooltipLeft,
+      tooltipTop,
+      tappedDotLeft,
+      tappedDotTop
+    })
+
+    // 3秒后自动隐藏
+    if (this.tooltipTimer) {
+      clearTimeout(this.tooltipTimer)
+    }
+    this.tooltipTimer = setTimeout(() => {
+      this.setData({ showNoteTooltip: false, tappedNoteInfo: null })
+    }, 3000)
+  },
+
+  // 隐藏音符提示
+  hideNoteTooltip() {
+    if (this.tooltipTimer) {
+      clearTimeout(this.tooltipTimer)
+    }
+    this.setData({ showNoteTooltip: false, tappedNoteInfo: null })
+  },
+
+  // ===== 收藏功能 =====
+  // 切换收藏面板显示
+  toggleFavoritePanel() {
+    this.setData({
+      showFavoritePanel: !this.data.showFavoritePanel,
+      showHistoryPanel: false
+    })
+  },
+
+  // 切换历史面板显示
+  toggleHistoryPanel() {
+    this.setData({
+      showHistoryPanel: !this.data.showHistoryPanel,
+      showFavoritePanel: false
+    })
+  },
+
+  // 关闭所有面板
+  closeAllPanels() {
+    this.setData({
+      showFavoritePanel: false,
+      showHistoryPanel: false
+    })
+  },
+
+  // 保存当前题目到收藏
+  saveToFavorite() {
+    const { noteMode, testNote } = this.data
+    if (!testNote) {
+      wx.showToast({ title: '请先开始练习', icon: 'none' })
+      return
+    }
+
+    const modeNames = { letter: '音名', jianpu: '简谱' }
+    const summary = modeNames[noteMode]
+
+    const record = {
+      id: Date.now(),
+      noteMode,
+      summary,
+      createTime: new Date().toLocaleString('zh-CN', { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+      questionData: {
+        testNote,
+        noteMode
+      }
+    }
+
+    let favorites = wx.getStorageSync('fretboardFavorites') || []
+
+    // 检查是否已存在相同的题目（相同midi和模式）
+    const existIndex = favorites.findIndex(f =>
+      f.questionData &&
+      f.questionData.testNote &&
+      f.questionData.testNote.midi === testNote.midi &&
+      f.noteMode === noteMode
+    )
+    if (existIndex >= 0) {
+      wx.showToast({ title: '已在收藏中', icon: 'none' })
+      return
+    }
+
+    favorites.unshift(record)
+    wx.setStorageSync('fretboardFavorites', favorites)
+    this.setData({ favorites })
+    wx.showToast({ title: '已收藏', icon: 'success' })
+  },
+
+  // 加载收藏的题目
+  loadFavorite(e) {
+    const id = e.currentTarget.dataset.id
+    const record = this.data.favorites.find(f => f.id === id)
+    if (record && record.questionData) {
+      const qd = record.questionData
+
+      // 找出指板上所有相同音符的位置
+      const allCorrectPositions = []
+      for (let s = 1; s <= 6; s++) {
+        for (let f = 0; f <= 13; f++) {
+          const checkNote = getNoteInfo(s, f)
+          if (checkNote.midi === qd.testNote.midi) {
+            allCorrectPositions.push({ stringNum: s, fret: f })
+          }
+        }
+      }
+
+      this.questionStartTime = Date.now()
+
+      this.setData({
+        noteMode: qd.noteMode,
+        testNote: qd.testNote,
+        answered: false,
+        selectedNote: null,
+        revealedNotes: [],
+        showCorrectAnswer: false,
+        allCorrectPositions,
+        foundPositions: [],
+        totalPositions: allCorrectPositions.length,
+        wrongPosition: null,
+        revealedMap: {},
+        noteClassMap: {},
+        showFavoritePanel: false
+      })
+
+      setTimeout(() => {
+        this.playGuitarNote(qd.testNote.frequency)
+      }, 300)
+
+      wx.showToast({ title: '已加载', icon: 'success' })
+    }
+  },
+
+  // 删除收藏
+  deleteFavorite(e) {
+    const id = e.currentTarget.dataset.id
+    let favorites = this.data.favorites.filter(f => f.id !== id)
+    wx.setStorageSync('fretboardFavorites', favorites)
+    this.setData({ favorites })
+    wx.showToast({ title: '已删除', icon: 'success' })
+  },
+
+  // ===== 历史记录功能 =====
+  // 保存到历史记录（生成题目时调用）
+  saveToHistory(note) {
+    if (!note) return
+
+    const { noteMode } = this.data
+    const modeNames = { letter: '音名', jianpu: '简谱' }
+    const summary = modeNames[noteMode]
+
+    const record = {
+      id: Date.now(),
+      noteMode,
+      summary,
+      createTime: new Date().toLocaleString('zh-CN', { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+      questionData: {
+        testNote: note,
+        noteMode
+      }
+    }
+
+    let historyRecords = wx.getStorageSync('fretboardHistory') || []
+    historyRecords.unshift(record)
+    historyRecords = historyRecords.slice(0, 10) // 保留10条
+
+    wx.setStorageSync('fretboardHistory', historyRecords)
+    this.setData({ historyRecords })
+  },
+
+  // 加载历史记录
+  loadHistory(e) {
+    const id = e.currentTarget.dataset.id
+    const record = this.data.historyRecords.find(h => h.id === id)
+    if (record && record.questionData) {
+      const qd = record.questionData
+
+      // 找出指板上所有相同音符的位置
+      const allCorrectPositions = []
+      for (let s = 1; s <= 6; s++) {
+        for (let f = 0; f <= 13; f++) {
+          const checkNote = getNoteInfo(s, f)
+          if (checkNote.midi === qd.testNote.midi) {
+            allCorrectPositions.push({ stringNum: s, fret: f })
+          }
+        }
+      }
+
+      this.questionStartTime = Date.now()
+
+      this.setData({
+        noteMode: qd.noteMode,
+        testNote: qd.testNote,
+        answered: false,
+        selectedNote: null,
+        revealedNotes: [],
+        showCorrectAnswer: false,
+        allCorrectPositions,
+        foundPositions: [],
+        totalPositions: allCorrectPositions.length,
+        wrongPosition: null,
+        revealedMap: {},
+        noteClassMap: {},
+        showHistoryPanel: false
+      })
+
+      setTimeout(() => {
+        this.playGuitarNote(qd.testNote.frequency)
+      }, 300)
+
+      wx.showToast({ title: '已加载', icon: 'success' })
+    }
+  },
+
+  // 删除历史记录
+  deleteHistory(e) {
+    const id = e.currentTarget.dataset.id
+    let historyRecords = this.data.historyRecords.filter(h => h.id !== id)
+    wx.setStorageSync('fretboardHistory', historyRecords)
+    this.setData({ historyRecords })
+    wx.showToast({ title: '已删除', icon: 'success' })
   }
 })

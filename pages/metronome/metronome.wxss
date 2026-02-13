@@ -1,12 +1,12 @@
 /* pages/metronome/metronome.wxss */
 
 page {
-  background: #f5f5f5;
+  background: linear-gradient(160deg, #1a1510 0%, #2a2018 40%, #1f1812 70%, #1a1510 100%);
   min-height: 100vh;
 }
 
 .container {
-  padding: 0 20rpx 20rpx;
+  padding: 20rpx;
   min-height: 100vh;
   box-sizing: border-box;
 }
@@ -20,20 +20,25 @@ page {
   margin-bottom: 16rpx;
 }
 
-.header-left {
-  width: 80rpx;
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 16rpx 24rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12rpx;
+  color: #fff;
+  font-size: 28rpx;
 }
 
 .back-icon {
-  font-size: 36rpx;
-  color: #333;
-  font-weight: bold;
+  font-size: 32rpx;
 }
 
 .header-title {
   font-size: 36rpx;
   font-weight: bold;
-  color: #333;
+  color: #fff;
 }
 
 .header-right {
@@ -82,6 +87,9 @@ page {
   padding: 40rpx;
   margin-bottom: 24rpx;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .metronome-display.playing {
@@ -97,8 +105,8 @@ page {
 }
 
 .beat-dot {
-  width: 60rpx;
-  height: 60rpx;
+  width: 80rpx;
+  height: 80rpx;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.2);
   color: rgba(255, 255, 255, 0.5);
@@ -106,19 +114,19 @@ page {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 28rpx;
+  font-size: 32rpx;
   font-weight: bold;
   transition: all 0.1s;
 }
 
 .beat-num {
-  font-size: 24rpx;
+  font-size: 28rpx;
   line-height: 1;
 }
 
 .beat-type-label {
-  font-size: 12rpx;
-  margin-top: 2rpx;
+  font-size: 24rpx;
+  margin-top: 4rpx;
 }
 
 /* 节拍类型样式 */
@@ -164,25 +172,26 @@ page {
   box-shadow: 0 0 20rpx rgba(102, 126, 234, 0.8);
 }
 
-/* 节奏型模式圆点样式 - 支持更多圆点 */
+/* 节奏型模式圆点样式 */
 .rhythm-dots {
-  gap: 12rpx;
-  max-width: 600rpx;
+  gap: 24rpx;
+  max-width: 100%;
+  margin-bottom: 24rpx;
 }
 
 .rhythm-dots .beat-dot {
-  width: 36rpx;
-  height: 36rpx;
-  font-size: 20rpx;
+  width: 72rpx;
+  height: 72rpx;
+  font-size: 26rpx;
 }
 
 .rhythm-dots .beat-dot.editable {
-  width: 48rpx;
-  height: 48rpx;
+  width: 72rpx;
+  height: 72rpx;
 }
 
 .rhythm-dots .beat-dot .beat-type-label {
-  font-size: 16rpx;
+  font-size: 22rpx;
 }
 
 .rhythm-dots .beat-dot.active {
@@ -195,9 +204,71 @@ page {
   color: #fff;
 }
 
+/* 拍号选择 */
+.time-signature-selector {
+  display: flex;
+  justify-content: center;
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid rgba(255,255,255,0.1);
+}
+
+.ts-btn {
+  min-width: 80rpx;
+  padding: 10rpx 20rpx;
+  background: rgba(255,255,255,0.1);
+  border-radius: 24rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: rgba(255,255,255,0.7);
+  border: 2rpx solid transparent;
+  transition: all 0.3s;
+}
+
+.ts-btn.active {
+  border-color: #ff9f43;
+  background: linear-gradient(135deg, rgba(255, 159, 67, 0.25) 0%, rgba(238, 90, 36, 0.25) 100%);
+  color: #ff9f43;
+}
+
+.ts-btn:active {
+  transform: scale(0.95);
+}
+
+/* 拍号卡片样式 */
+.ts-card {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16rpx 32rpx;
+  background: rgba(255,255,255,0.08);
+  border-radius: 16rpx;
+  min-width: 100rpx;
+  border: 2rpx solid rgba(255,255,255,0.1);
+  transition: all 0.3s;
+}
+
+.ts-card.active {
+  border-color: #ff9f43;
+  background: linear-gradient(135deg, rgba(255, 159, 67, 0.2) 0%, rgba(238, 90, 36, 0.2) 100%);
+}
+
+.ts-card-value {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.ts-card.active .ts-card-value {
+  color: #ff9f43;
+}
+
 /* BPM 区域 */
 .bpm-section {
-  background: #fff;
+  background: rgba(255,255,255,0.08);
   border-radius: 20rpx;
   padding: 24rpx;
   margin-bottom: 24rpx;
@@ -213,8 +284,8 @@ page {
 
 .bpm-btn {
   border-radius: 12rpx;
-  background: #f5f5f5;
-  color: #333;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
   font-weight: bold;
   display: flex;
   align-items: center;
@@ -222,19 +293,19 @@ page {
 }
 
 .bpm-btn.large {
-  width: 80rpx;
-  height: 60rpx;
+  width: 120rpx;
+  height: 64rpx;
   font-size: 28rpx;
 }
 
 .bpm-btn.small {
-  width: 60rpx;
-  height: 48rpx;
+  width: 96rpx;
+  height: 52rpx;
   font-size: 24rpx;
 }
 
 .bpm-btn:active {
-  background: #e0e0e0;
+  background: rgba(255,255,255,0.25);
 }
 
 .bpm-display {
@@ -247,62 +318,37 @@ page {
 .bpm-value {
   font-size: 72rpx;
   font-weight: bold;
-  color: #333;
+  color: #ff9f43;
   line-height: 1;
 }
 
 .bpm-label {
   font-size: 24rpx;
-  color: #999;
-}
-
-.tap-tempo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 20rpx;
-  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
-  border-radius: 16rpx;
-}
-
-.tap-tempo:active {
-  transform: scale(0.98);
-}
-
-.tap-tempo text:first-child {
-  font-size: 28rpx;
-  font-weight: bold;
-  color: #333;
-}
-
-.tap-hint {
-  font-size: 20rpx;
-  color: #666;
-  margin-top: 4rpx;
+  color: rgba(255,255,255,0.6);
 }
 
 /* 主播放按钮 */
 .play-section {
   display: flex;
   justify-content: center;
-  margin-bottom: 32rpx;
+  margin-bottom: 24rpx;
 }
 
 .play-btn {
-  width: 160rpx;
-  height: 160rpx;
+  width: 120rpx;
+  height: 120rpx;
   border-radius: 50%;
   background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8rpx 32rpx rgba(67, 233, 123, 0.4);
+  box-shadow: 0 6rpx 24rpx rgba(67, 233, 123, 0.4);
   transition: all 0.3s;
 }
 
 .play-btn.playing {
   background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
-  box-shadow: 0 8rpx 32rpx rgba(255, 107, 107, 0.4);
+  box-shadow: 0 6rpx 24rpx rgba(255, 107, 107, 0.4);
 }
 
 .play-btn:active {
@@ -310,7 +356,7 @@ page {
 }
 
 .play-icon {
-  font-size: 56rpx;
+  font-size: 44rpx;
   color: #fff;
 }
 
@@ -330,7 +376,7 @@ page {
 .section-title {
   font-size: 28rpx;
   font-weight: bold;
-  color: #333;
+  color: #fff;
 }
 
 .section-toggle {
@@ -346,16 +392,16 @@ page {
 }
 
 .rhythm-item {
-  background: #fff;
+  background: rgba(255,255,255,0.08);
   border-radius: 16rpx;
   padding: 20rpx;
-  border: 2rpx solid transparent;
+  border: 2rpx solid rgba(255,255,255,0.1);
   transition: all 0.3s;
 }
 
 .rhythm-item.active {
-  border-color: #667eea;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  border-color: #ff9f43;
+  background: linear-gradient(135deg, rgba(255, 159, 67, 0.2) 0%, rgba(238, 90, 36, 0.2) 100%);
 }
 
 .rhythm-item-header {
@@ -368,18 +414,18 @@ page {
 .rhythm-name {
   font-size: 28rpx;
   font-weight: bold;
-  color: #333;
+  color: #fff;
 }
 
 .rhythm-bpm {
   font-size: 24rpx;
-  color: #667eea;
+  color: #ff9f43;
   font-weight: bold;
 }
 
 .rhythm-desc {
   font-size: 24rpx;
-  color: #999;
+  color: rgba(255,255,255,0.6);
 }
 
 /* 基础节奏型网格 */
@@ -391,25 +437,29 @@ page {
 
 .basic-rhythm-item {
   width: calc(50% - 6rpx);
-  background: #fff;
+  background: rgba(255,255,255,0.08);
   border-radius: 16rpx;
   padding: 16rpx;
   display: flex;
   align-items: center;
   gap: 12rpx;
-  border: 2rpx solid transparent;
+  border: 2rpx solid rgba(255,255,255,0.1);
   transition: all 0.3s;
   box-sizing: border-box;
 }
 
 .basic-rhythm-item.active {
-  border-color: #667eea;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  border-color: #ff9f43;
+  background: linear-gradient(135deg, rgba(255, 159, 67, 0.2) 0%, rgba(238, 90, 36, 0.2) 100%);
+}
+
+.basic-rhythm-item.disabled {
+  opacity: 0.35;
 }
 
 .basic-rhythm-symbol {
   font-size: 40rpx;
-  color: #667eea;
+  color: #ff9f43;
   min-width: 60rpx;
   text-align: center;
 }
@@ -424,7 +474,7 @@ page {
 .basic-rhythm-name {
   font-size: 26rpx;
   font-weight: bold;
-  color: #333;
+  color: #fff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -432,7 +482,7 @@ page {
 
 .basic-rhythm-desc {
   font-size: 22rpx;
-  color: #999;
+  color: rgba(255,255,255,0.6);
 }
 
 /* 节奏型提示符号 */
@@ -472,20 +522,20 @@ page {
 .ts-option {
   flex: 1;
   padding: 20rpx;
-  background: #fff;
+  background: rgba(255,255,255,0.08);
   border-radius: 16rpx;
   text-align: center;
   font-size: 32rpx;
   font-weight: bold;
-  color: #333;
-  border: 2rpx solid transparent;
+  color: #fff;
+  border: 2rpx solid rgba(255,255,255,0.1);
   transition: all 0.3s;
 }
 
 .ts-option.active {
-  border-color: #667eea;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
-  color: #667eea;
+  border-color: #ff9f43;
+  background: linear-gradient(135deg, rgba(255, 159, 67, 0.2) 0%, rgba(238, 90, 36, 0.2) 100%);
+  color: #ff9f43;
 }
 
 /* 速度预设 */
@@ -504,39 +554,39 @@ page {
   flex-direction: column;
   align-items: center;
   padding: 16rpx 24rpx;
-  background: #fff;
+  background: rgba(255,255,255,0.08);
   border-radius: 16rpx;
   min-width: 120rpx;
-  border: 2rpx solid transparent;
+  border: 2rpx solid rgba(255,255,255,0.1);
   transition: all 0.3s;
 }
 
 .tempo-preset.active {
-  border-color: #667eea;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  border-color: #ff9f43;
+  background: linear-gradient(135deg, rgba(255, 159, 67, 0.2) 0%, rgba(238, 90, 36, 0.2) 100%);
 }
 
 .tempo-name {
   font-size: 24rpx;
   font-weight: bold;
-  color: #333;
+  color: #fff;
 }
 
 .tempo-bpm {
   font-size: 28rpx;
-  color: #667eea;
+  color: #ff9f43;
   font-weight: bold;
   margin: 4rpx 0;
 }
 
 .tempo-desc {
   font-size: 20rpx;
-  color: #999;
+  color: rgba(255,255,255,0.6);
 }
 
 /* 设置区 */
 .settings-section {
-  background: #fff;
+  background: rgba(255,255,255,0.08);
   border-radius: 20rpx;
   padding: 8rpx 24rpx;
   margin-bottom: 24rpx;
@@ -547,7 +597,7 @@ page {
   justify-content: space-between;
   align-items: center;
   padding: 20rpx 0;
-  border-bottom: 1rpx solid #f5f5f5;
+  border-bottom: 1rpx solid rgba(255,255,255,0.1);
 }
 
 .setting-item:last-child {
@@ -556,20 +606,20 @@ page {
 
 .setting-label {
   font-size: 28rpx;
-  color: #333;
+  color: #fff;
 }
 
 .setting-switch {
   width: 80rpx;
   height: 40rpx;
   border-radius: 20rpx;
-  background: #ddd;
+  background: rgba(255,255,255,0.2);
   position: relative;
   transition: all 0.3s;
 }
 
 .setting-switch.on {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff9f43 0%, #ee5a24 100%);
 }
 
 .switch-dot {
@@ -597,34 +647,34 @@ page {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #fff;
+  background: rgba(255,255,255,0.08);
   border-radius: 16rpx;
   padding: 20rpx 24rpx;
 }
 
 .stats-label {
   font-size: 26rpx;
-  color: #666;
+  color: rgba(255,255,255,0.6);
 }
 
 .stats-value {
   font-size: 28rpx;
   font-weight: bold;
-  color: #667eea;
+  color: #ff9f43;
 }
 
 /* 编辑提示 */
 .edit-hint {
   text-align: center;
   padding: 12rpx 20rpx;
-  background: rgba(102, 126, 234, 0.1);
+  background: rgba(255, 159, 67, 0.15);
   border-radius: 12rpx;
   margin-bottom: 20rpx;
 }
 
 .edit-hint text {
   font-size: 24rpx;
-  color: #667eea;
+  color: #ff9f43;
 }
 
 /* 重置按钮 */
@@ -636,7 +686,7 @@ page {
 
 /* 图例 */
 .legend-section {
-  background: #fff;
+  background: rgba(255,255,255,0.08);
   border-radius: 16rpx;
   padding: 20rpx;
   margin-bottom: 20rpx;
@@ -644,7 +694,7 @@ page {
 
 .legend-title {
   font-size: 26rpx;
-  color: #333;
+  color: #fff;
   font-weight: bold;
   margin-bottom: 16rpx;
 }
@@ -662,7 +712,7 @@ page {
 
 .legend-item text {
   font-size: 22rpx;
-  color: #666;
+  color: rgba(255,255,255,0.7);
 }
 
 .legend-dot {
@@ -711,16 +761,17 @@ page {
 
 .beat-type-content {
   width: 560rpx;
-  background: #fff;
+  background: linear-gradient(160deg, #2a2018 0%, #1f1812 100%);
   border-radius: 24rpx;
   padding: 32rpx;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.2);
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.4);
+  border: 1rpx solid rgba(255,255,255,0.1);
 }
 
 .beat-type-title {
   font-size: 32rpx;
   font-weight: bold;
-  color: #333;
+  color: #fff;
   text-align: center;
   margin-bottom: 32rpx;
 }
@@ -736,7 +787,7 @@ page {
   align-items: center;
   padding: 24rpx;
   border-radius: 16rpx;
-  background: #f5f5f5;
+  background: rgba(255,255,255,0.08);
   transition: all 0.2s;
 }
 
@@ -782,13 +833,13 @@ page {
 .option-label {
   font-size: 32rpx;
   font-weight: bold;
-  color: #333;
+  color: #fff;
   margin-right: 16rpx;
 }
 
 .option-desc {
   font-size: 24rpx;
-  color: #999;
+  color: rgba(255,255,255,0.6);
 }
 
 .beat-type-cancel {
@@ -796,6 +847,484 @@ page {
   padding: 20rpx;
   text-align: center;
   font-size: 28rpx;
-  color: #999;
-  border-top: 1rpx solid #eee;
+  color: rgba(255,255,255,0.6);
+  border-top: 1rpx solid rgba(255,255,255,0.1);
+}
+
+/* Tap Tempo 新样式 */
+.tap-tempo-section {
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.tap-title-wrapper {
+  justify-content: center;
+  margin-bottom: 12rpx;
+}
+
+.tap-tempo-label {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #ff9f43;
+}
+
+.tap-tempo-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+}
+
+.tap-tempo {
+  min-width: 320rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16rpx 40rpx;
+  background: rgba(255, 159, 67, 0.2);
+  border-radius: 16rpx;
+  border: 2rpx solid rgba(255, 159, 67, 0.3);
+  transition: all 0.15s;
+}
+
+.tap-tempo.tapping {
+  border-color: #ff9f43;
+  background: rgba(255, 159, 67, 0.4);
+}
+
+.tap-tempo:active {
+  transform: scale(0.96);
+  background: rgba(255, 159, 67, 0.5);
+}
+
+.tap-tempo text {
+  font-size: 26rpx;
+  color: #fff;
+}
+
+.tap-reset {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.6);
+  padding: 12rpx 20rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16rpx;
+}
+
+.tap-reset:active {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* 标题提示文字 */
+.section-title-hint {
+  font-size: 22rpx;
+  font-weight: normal;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* 帮助图标 */
+.help-icon {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: rgba(255, 159, 67, 0.3);
+  border: 2rpx solid rgba(255, 159, 67, 0.5);
+  color: #ff9f43;
+  font-size: 28rpx;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.help-icon:active {
+  background: rgba(255, 159, 67, 0.5);
+  transform: scale(0.95);
+}
+
+.help-icon.small {
+  width: 36rpx;
+  height: 36rpx;
+  font-size: 22rpx;
+}
+
+/* 标题包装器 */
+.section-title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+/* 帮助弹窗 */
+.help-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1001;
+  padding: 40rpx;
+  box-sizing: border-box;
+}
+
+.help-content {
+  width: 100%;
+  max-width: 600rpx;
+  background: linear-gradient(160deg, #2a2018 0%, #1f1812 100%);
+  border-radius: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 16rpx 48rpx rgba(0, 0, 0, 0.5);
+  border: 1rpx solid rgba(255, 159, 67, 0.3);
+}
+
+.help-content.rhythm-help {
+  max-width: 650rpx;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.help-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 28rpx;
+  background: linear-gradient(135deg, rgba(255, 159, 67, 0.2) 0%, rgba(238, 90, 36, 0.2) 100%);
+  border-bottom: 1rpx solid rgba(255, 159, 67, 0.2);
+}
+
+.help-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.help-close {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 36rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.help-close:active {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.help-body {
+  padding: 24rpx;
+}
+
+/* Tap Tempo 帮助样式 */
+.help-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.help-step {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff9f43 0%, #ee5a24 100%);
+  color: #fff;
+  font-size: 24rpx;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.help-text {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.5;
+  padding-top: 4rpx;
+}
+
+.help-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+  margin-top: 24rpx;
+  padding: 16rpx 20rpx;
+  background: rgba(102, 126, 234, 0.15);
+  border-radius: 12rpx;
+  border: 1rpx solid rgba(102, 126, 234, 0.3);
+}
+
+.tip-icon {
+  font-size: 28rpx;
+  color: #667eea;
+}
+
+.tip-text {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.5;
+}
+
+/* 节奏型帮助样式 */
+.help-category {
+  margin-bottom: 28rpx;
+}
+
+.help-category:last-child {
+  margin-bottom: 0;
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.category-badge {
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.category-badge.one-beat {
+  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.category-badge.two-beat {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.category-badge.mix-beat {
+  background: linear-gradient(135deg, #ff9f43 0%, #ee5a24 100%);
+}
+
+.category-title {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.rhythm-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.rhythm-example {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 12rpx 16rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12rpx;
+}
+
+.example-symbol {
+  font-size: 32rpx;
+  color: #ff9f43;
+  min-width: 70rpx;
+  text-align: center;
+}
+
+.example-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.example-name {
+  font-size: 24rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.example-desc {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.two-beat-tip {
+  margin-top: 16rpx;
+}
+
+/* 节奏型拍数标签 */
+.rhythm-beats-badge {
+  padding: 4rpx 12rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 16rpx;
+  font-size: 20rpx;
+  color: #fff;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+/* 节奏型提示中的拍数显示 */
+.rhythm-info-beats {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.2);
+  padding: 4rpx 12rpx;
+  border-radius: 12rpx;
+  margin-top: 6rpx;
+  display: inline-block;
+}
+
+/* 拍号帮助弹窗样式 */
+.ts-help-formula {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16rpx;
+  padding: 32rpx;
+  background: rgba(255, 159, 67, 0.1);
+  border-radius: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.ts-help-x,
+.ts-help-y {
+  font-size: 64rpx;
+  font-weight: bold;
+  color: #ff9f43;
+}
+
+.ts-help-slash {
+  font-size: 48rpx;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.ts-help-desc {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.ts-help-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  padding: 16rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12rpx;
+}
+
+.ts-help-label {
+  font-size: 24rpx;
+  color: #ff9f43;
+  font-weight: bold;
+}
+
+.ts-help-text {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.ts-help-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.ts-help-example {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 12rpx 16rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12rpx;
+}
+
+.example-ts {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #ff9f43;
+  min-width: 80rpx;
+  text-align: center;
+}
+
+.example-meaning {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ===== 最近练习 ===== */
+.history-section {
+  margin-top: 24rpx;
+  padding: 20rpx;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 16rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.history-title {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 12rpx;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 159, 67, 0.15);
+  border-radius: 12rpx;
+  border: 1rpx solid rgba(255, 159, 67, 0.3);
+  overflow: hidden;
+}
+
+.history-item-main {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14rpx 20rpx;
+}
+
+.history-item-main:active {
+  background: rgba(255, 159, 67, 0.25);
+}
+
+.history-item-summary {
+  font-size: 24rpx;
+  color: #fff;
+}
+
+.history-item-time {
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.history-item-delete {
+  width: 56rpx;
+  height: 100%;
+  min-height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 107, 107, 0.3);
+  color: #ff6b6b;
+  font-size: 28rpx;
+}
+
+.history-item-delete:active {
+  background: rgba(255, 107, 107, 0.5);
 }

@@ -1,0 +1,392 @@
+/* pages/chord/chord.wxss */
+
+page {
+  background: linear-gradient(160deg, #1a1520 0%, #251a30 40%, #1f1528 70%, #1a1520 100%);
+  min-height: 100vh;
+}
+
+.container {
+  padding: 24rpx;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* 页面标题 */
+.page-header {
+  text-align: center;
+  padding: 32rpx 0 40rpx;
+}
+
+.page-title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 2rpx;
+}
+
+.page-subtitle {
+  display: block;
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 12rpx;
+}
+
+/* 调式选择 */
+.key-section {
+  margin-bottom: 32rpx;
+}
+
+.key-grid {
+  display: flex;
+  justify-content: center;
+  gap: 16rpx;
+  flex-wrap: wrap;
+}
+
+.key-btn {
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 32rpx;
+  font-weight: 600;
+  border: 2rpx solid transparent;
+  transition: all 0.3s;
+}
+
+.key-btn.active {
+  background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 8rpx 24rpx rgba(168, 85, 247, 0.4);
+  transform: scale(1.05);
+}
+
+/* 滑动提示 */
+.swipe-hint {
+  text-align: center;
+  margin-top: 16rpx;
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+/* 和弦列表区域 */
+.chords-section {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 24rpx;
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+}
+
+.section-header {
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #fff;
+}
+
+.chords-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+/* 和弦卡片 */
+.chord-card {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 16rpx;
+  overflow: hidden;
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+  transition: all 0.3s;
+}
+
+.chord-card.expanded {
+  background: rgba(168, 85, 247, 0.12);
+  border-color: rgba(168, 85, 247, 0.3);
+}
+
+.chord-header {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 24rpx;
+}
+
+.chord-degree {
+  width: 80rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #a855f7;
+}
+
+.chord-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.chord-name {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #fff;
+}
+
+.chord-type {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 4rpx;
+}
+
+/* 品位预览 */
+.chord-fret-preview {
+  display: flex;
+  gap: 6rpx;
+}
+
+.fret-num {
+  width: 28rpx;
+  height: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18rpx;
+  color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6rpx;
+}
+
+.no-shape-hint {
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 24rpx;
+}
+
+/* 展开的详情 */
+.chord-detail {
+  padding: 0 24rpx 24rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.08);
+  margin-top: 8rpx;
+}
+
+/* 吉他指法图 */
+.guitar-diagram {
+  position: relative;
+  height: 280rpx;
+  margin: 24rpx 32rpx;
+}
+
+.nut {
+  position: absolute;
+  left: 10%;
+  top: 0;
+  bottom: 40rpx;
+  width: 8rpx;
+  background: linear-gradient(180deg, #f5f5dc, #d4c896);
+  border-radius: 4rpx;
+  z-index: 2;
+}
+
+.fret-number-left {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.6);
+  width: 10%;
+  text-align: center;
+}
+
+.fretboard {
+  position: absolute;
+  left: 10%;
+  right: 0;
+  top: 0;
+  bottom: 40rpx;
+  background: linear-gradient(180deg, #3d2817 0%, #2a1a0f 50%, #3d2817 100%);
+  border-radius: 8rpx;
+}
+
+/* 弦 */
+.strings {
+  position: absolute;
+  top: 8.33%;
+  bottom: 8.33%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.string {
+  height: 2rpx;
+  background: linear-gradient(90deg, #c0a080, #fff8e0, #c0a080);
+}
+
+.string:nth-child(1) { height: 2rpx; }
+.string:nth-child(2) { height: 2rpx; }
+.string:nth-child(3) { height: 3rpx; }
+.string:nth-child(4) { height: 4rpx; }
+.string:nth-child(5) { height: 5rpx; }
+.string:nth-child(6) { height: 6rpx; }
+
+/* 品柱 */
+.frets {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 20%;
+  right: 0;
+  display: flex;
+}
+
+.fret {
+  flex: 1;
+  border-right: 4rpx solid #555;
+}
+
+/* 横按标记 */
+.barre {
+  position: absolute;
+  width: 16rpx;
+  background: linear-gradient(180deg, #333, #555, #333);
+  border-radius: 8rpx;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+
+/* 按弦点 */
+.finger-dots {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+.dot {
+  position: absolute;
+  width: 42rpx;
+  height: 42rpx;
+  background: linear-gradient(135deg, #a855f7, #7c3aed);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 12rpx rgba(168, 85, 247, 0.5);
+  z-index: 5;
+}
+
+.finger-num {
+  font-size: 22rpx;
+  color: #fff;
+  font-weight: 700;
+}
+
+.mute-mark, .open-mark {
+  position: absolute;
+  left: -8%;
+  transform: translateY(-50%);
+  font-size: 28rpx;
+}
+
+.mute-mark {
+  color: #ff6b6b;
+}
+
+.open-mark {
+  color: #43e97b;
+}
+
+/* 弦名标签 */
+.string-labels {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 40rpx;
+  display: flex;
+  padding-left: 10%;
+}
+
+.string-labels text {
+  flex: 1;
+  text-align: center;
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* 播放按钮 */
+.play-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  margin-top: 20rpx;
+  padding: 18rpx;
+  background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+  border-radius: 40rpx;
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 600;
+  box-shadow: 0 6rpx 20rpx rgba(168, 85, 247, 0.4);
+}
+
+.play-btn.playing {
+  background: linear-gradient(135deg, #6b21a8 0%, #581c87 100%);
+}
+
+.play-icon {
+  font-size: 28rpx;
+}
+
+/* 调式说明 */
+.info-section {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 20rpx;
+  padding: 24rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.06);
+}
+
+.info-title {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 16rpx;
+}
+
+.info-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 16rpx;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10rpx;
+}
+
+.degree-label {
+  width: 140rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #a855f7;
+}
+
+.degree-desc {
+  flex: 1;
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.5);
+}
