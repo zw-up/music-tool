@@ -117,23 +117,23 @@
         </view>
         <view class="tool-name">调音器</view>
       </view>
-      <view class="tool-card" bindtap="goToGuitarFretboard">
-        <view class="tool-icon fretimg-icon">
-          <text>G</text>
-        </view>
-        <view class="tool-name">吉他指板图</view>
-      </view>
       <view class="tool-card" bindtap="goToSpectrum">
         <view class="tool-icon spectrum-icon">
           <text>P</text>
         </view>
         <view class="tool-name">钢琴指板图</view>
       </view>
+      <view class="tool-card" bindtap="goToGuitarFretboard">
+        <view class="tool-icon fretimg-icon">
+          <text>G</text>
+        </view>
+        <view class="tool-name">吉他指板图</view>
+      </view>
       <view class="tool-card" bindtap="goToChord">
         <view class="tool-icon chord-icon">
           <text>C</text>
         </view>
-        <view class="tool-name">和弦查询</view>
+        <view class="tool-name">吉他和弦查询</view>
       </view>
     </view>
   </view>
