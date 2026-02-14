@@ -448,39 +448,86 @@ Page({
   // 开始监听
   async startListening() {
     try {
-      await wx.authorize({ scope: 'scope.record' })
+      // 先检查权限状态
+      const setting = await wx.getSetting()
+      const recordAuth = setting.authSetting['scope.record']
 
-      // 确保录音管理器已初始化
-      if (!this._recorderInitialized) {
-        this._initRecorder()
-      }
-
-      // 如果之前的录音还在，先停止
-      if (this.recorderManager) {
-        try {
-          this.recorderManager.stop()
-        } catch (e) {
-          // 忽略停止时的错误（可能本来就没在录音）
-        }
-      }
-
-      // 延迟一下再启动，确保上一次录音已完全停止
-      setTimeout(() => {
-        this.recorderManager.start({
-          duration: 600000,
-          sampleRate: 44100,
-          numberOfChannels: 1,
-          encodeBitRate: 128000,
-          format: 'pcm',
-          frameSize: 1
+      if (recordAuth === false) {
+        // 用户之前明确拒绝过，需要引导去设置页面
+        wx.showModal({
+          title: '需要麦克风权限',
+          content: '调音器需要使用麦克风来检测音高，请在设置中开启麦克风权限',
+          confirmText: '去设置',
+          success: (res) => {
+            if (res.confirm) {
+              wx.openSetting({
+                success: (settingRes) => {
+                  if (settingRes.authSetting['scope.record']) {
+                    // 用户开启了权限，重新开始监听
+                    this.startListening()
+                  }
+                }
+              })
+            }
+          }
         })
-      }, 200)
+        return
+      }
+
+      // 如果权限未请求过（undefined），先请求授权
+      if (recordAuth === undefined) {
+        await wx.authorize({ scope: 'scope.record' })
+      }
+
+      // 权限已获取，开始录音
+      this._startRecording()
 
     } catch (e) {
       console.error('启动监听失败:', e)
       this.setData({ isListening: false })
-      wx.showToast({ title: '请授权麦克风权限', icon: 'none' })
+
+      // 权限被拒绝时，引导用户去设置
+      wx.showModal({
+        title: '需要麦克风权限',
+        content: '调音器需要使用麦克风来检测音高，请允许使用麦克风',
+        confirmText: '去设置',
+        cancelText: '取消',
+        success: (res) => {
+          if (res.confirm) {
+            wx.openSetting()
+          }
+        }
+      })
     }
+  },
+
+  // 实际开始录音
+  _startRecording() {
+    // 确保录音管理器已初始化
+    if (!this._recorderInitialized) {
+      this._initRecorder()
+    }
+
+    // 如果之前的录音还在，先停止
+    if (this.recorderManager) {
+      try {
+        this.recorderManager.stop()
+      } catch (e) {
+        // 忽略停止时的错误（可能本来就没在录音）
+      }
+    }
+
+    // 延迟一下再启动，确保上一次录音已完全停止
+    setTimeout(() => {
+      this.recorderManager.start({
+        duration: 600000,
+        sampleRate: 44100,
+        numberOfChannels: 1,
+        encodeBitRate: 128000,
+        format: 'pcm',
+        frameSize: 1
+      })
+    }, 200)
   },
 
   // 停止监听

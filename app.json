@@ -18,6 +18,12 @@
     "navigationBarTitleText": "胡大王音乐工具集",
     "navigationBarTextStyle": "white"
   },
+  "permission": {
+    "scope.record": {
+      "desc": "调音器需要使用麦克风来检测乐器音高"
+    }
+  },
+  "requiredPrivateInfos": [],
   "resizable": true,
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents"
